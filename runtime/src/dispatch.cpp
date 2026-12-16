@@ -471,6 +471,7 @@ void dispatch(Cpu &c, std::uint32_t, std::uint32_t depth) {
                 [[clang::musttail]] return mu->function(c, entry, depth);
             }
             // Code the build does not have: translate it now, while the game waits, and look again (ee_live.cpp, docs/ee-live.md).
+            if (!translated && cheat_owns_pc(pc)) [[clang::musttail]] return interpret(c, 0u, depth);
             if (translated || !ee::live::translate_missing(pc)) break;
         }
         record_miss(pc);

@@ -249,6 +249,10 @@ private:
             if (options_.probes.count(a)) line(std::format("probe(c, {});", pc(a)));
             const Insn i = at(a);
             const Flow fl = flow(i.op);
+            if (options_.hooks.count(a)) {
+                flush();
+                line(std::format("if (ld32({0}) != {1}) [[unlikely]] {{ c.pc = {0}; [[clang::musttail]] return interpret(c, 0u, depth); }}", pc(a), hex(i.word)));
+            }
             if (fl == Flow::None) {
                 if (const auto t = options_.toggles.find(a); t != options_.toggles.end()) {
                     toggled(i, t->second);
@@ -545,10 +549,10 @@ private:
         const std::uint32_t x = i.rt() == 0 ? i.rs() : i.rs() == 0 ? i.rt() : 0u;
         const std::uint32_t t = i.branch_target(), a = i.pc;
         if (x == 0 || t >= a || !in_unit(t) || !have_label(t)) return 0;
-        if (options_.probes.count(a) || options_.toggles.count(a) || options_.probes.count(a + 4) || options_.toggles.count(a + 4)) return 0;
+        if (options_.probes.count(a) || options_.hooks.count(a) || options_.toggles.count(a) || options_.probes.count(a + 4) || options_.hooks.count(a + 4) || options_.toggles.count(a + 4)) return 0;
         int counts = 0;
         for (std::uint32_t p = t; p < a; p += 4) {
-            if (!p_.is_code(p) || (p != t && labels_.count(p)) || options_.probes.count(p) || options_.toggles.count(p)) return 0;
+            if (!p_.is_code(p) || (p != t && labels_.count(p)) || options_.probes.count(p) || options_.hooks.count(p) || options_.toggles.count(p)) return 0;
             const Insn s = at(p);
             if (s.word == 0u) continue;
             if ((s.op != Addiu && s.op != Addi) || s.rs() != x || s.rt() != x || s.simm() != -1) return 0;
@@ -653,7 +657,7 @@ private:
     bool vu0_flags_unseen(const Insn &i) {
         if (vu0_old_ || vu0_flag_effect(i) != Vu0Flags::Sets) return false;
         return vu0_flags_dead(i.pc, [&](std::uint32_t a, Insn &next) {
-            if (!in_unit(a) || !p_.is_code(a) || labels_.count(a) || options_.probes.count(a) || options_.toggles.count(a)) return false;
+            if (!in_unit(a) || !p_.is_code(a) || labels_.count(a) || options_.probes.count(a) || options_.hooks.count(a) || options_.toggles.count(a)) return false;
             next = at(a);
             return flow(next.op) == Flow::None;
         });
@@ -666,11 +670,11 @@ private:
     bool vu0_known_flushed(std::uint32_t pc, unsigned reg, unsigned lanes) const {
         if (vu0_old_ || known_off_) return false;
         return recomp::vu0_known_flushed(pc, reg, lanes, [&](std::uint32_t a, Insn &prev) {
-            if (labels_.count(a) || options_.probes.count(a) || options_.toggles.count(a)) return false;
+            if (labels_.count(a) || options_.probes.count(a) || options_.hooks.count(a) || options_.toggles.count(a)) return false;
             if (a < base_ + 8u || !in_unit(a - 4u) || !p_.is_code(a - 4u) || !p_.is_code(a - 8u)) return false;
             prev = at(a - 4u);
             if (flow(prev.op) != Flow::None || flow(at(a - 8u).op) != Flow::None) return false;  // a jump, or the delay slot of one
-            return !options_.probes.count(a - 4u) && !options_.toggles.count(a - 4u);
+            return !options_.probes.count(a - 4u) && !options_.hooks.count(a - 4u) && !options_.toggles.count(a - 4u);
         });
     }
     // The K arguments for a call: "<F, KS, KT, KA>" when any is known, else "" (the call stays as it was).
