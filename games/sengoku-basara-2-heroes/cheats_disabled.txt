@@ -1,0 +1,18 @@
+Infinite Health (HP)
+Infinite Basara Gauge
+Battle Drive Always Active
+Battle Drive Max Duration (L2)
+Giant Character Size
+Max Money / Koban (999999)
+Max Experience (999999)
+EXP Multiplier x128
+Max K.O. Counter (99999)
+Max Combo / Hits (99999)
+Unlock All Items
+Unlock All Weapons
+Unlock All Armors
+Unlock Costumes 2 & 3
+Unlock All Music Tracks
+Unlock All Movies
+Disable Tonemap (Graphics)
+Disable Bloom (Graphics)

@@ -1,0 +1,80 @@
+gametitle=Sengoku Basara 2 Heroes (SLPM-66848)
+
+[Infinite Health (HP)]
+patch=1,EE,200F8134,extended,8E010564
+patch=1,EE,200F8138,extended,AE0104F8
+patch=1,EE,201DB36C,extended,0C03E048
+patch=1,EE,200F81A0,extended,0807A0A0
+
+[Infinite Basara Gauge]
+patch=1,EE,200F813C,extended,8E0109BC
+patch=1,EE,200F8140,extended,AE0109B4
+patch=1,EE,201DB36C,extended,0C03E048
+patch=1,EE,200F81A0,extended,0807A0A0
+
+[Battle Drive Always Active]
+patch=1,EE,200F814C,extended,82010A3E
+patch=1,EE,200F8150,extended,A2010A3D
+patch=1,EE,201DB36C,extended,0C03E048
+patch=1,EE,200F81A0,extended,0807A0A0
+
+[Battle Drive Max Duration (L2)]
+patch=1,EE,200F8168,extended,240102D0
+patch=1,EE,200F816C,extended,A6010A40
+patch=1,EE,201DB36C,extended,0C03E048
+patch=1,EE,200F81A0,extended,0807A0A0
+
+[Giant Character Size]
+patch=1,EE,200F8120,extended,3C013FD0
+patch=1,EE,200F8124,extended,AE010020
+patch=1,EE,200F8128,extended,AE010024
+patch=1,EE,200F812C,extended,AE010028
+patch=1,EE,201DB36C,extended,0C03E048
+patch=1,EE,200F81A0,extended,0807A0A0
+
+[Max Money / Koban (999999)]
+patch=1,EE,201E82CC,extended,00000000
+
+[Max Experience (999999)]
+patch=1,EE,201F314C,extended,00000000
+
+[EXP Multiplier x128]
+patch=1,EE,201F314C,extended,10000002
+patch=1,EE,201F3140,extended,001081C0
+
+[Max K.O. Counter (99999)]
+patch=1,EE,201DB1C0,extended,00000000
+
+[Max Combo / Hits (99999)]
+patch=1,EE,201E80C0,extended,00000000
+
+[Unlock All Items]
+patch=1,EE,4051A520,extended,002E0001
+patch=1,EE,E4E4E4E4,extended,00000000
+
+[Unlock All Weapons]
+patch=1,EE,404F1CC8,extended,001E0567
+patch=1,EE,E4E4E4E4,extended,00000000
+patch=1,EE,404F1CCC,extended,001E0567
+patch=1,EE,E4E4E4E4,extended,00000000
+
+[Unlock All Armors]
+patch=1,EE,404F1CD0,extended,001E0567
+patch=1,EE,E4E4E400,extended,00000000
+
+[Unlock Costumes 2 & 3]
+patch=1,EE,404F1CDC,extended,001E0567
+patch=1,EE,00008181,extended,00000000
+
+[Unlock All Music Tracks]
+patch=1,EE,2051A718,extended,FFFFFFFF
+patch=1,EE,2051A71C,extended,0003FFFF
+
+[Unlock All Movies]
+patch=1,EE,2051A720,extended,003FFFFF
+
+[Disable Tonemap (Graphics)]
+patch=1,EE,001A9170,word,8E020000
+
+[Disable Bloom (Graphics)]
+patch=1,EE,004CEB52,byte,0
