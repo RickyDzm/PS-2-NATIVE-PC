@@ -1,0 +1,18 @@
+Infinite Health
+Max Pocket Change
+Always Low Trouble Meter
+Trouble Meter: Low (L1+L2)
+Trouble Meter: High (R1+R2)
+All Status at 100%
+Disable Mission Timer
+Unlock All Collectables
+Bully Hidden Cheat Enabler (P2 Pad)
+Time: Top of Hour (R1+Select)
+Time: End of Hour (R2+Select)
+Time: Set 08:00 AM (L1+Select)
+Time: Set 12:00 PM (L1+Select)
+Time: Set 06:00 PM (L1+Select)
+Time: Set 11:00 PM (L1+Select)
+60 FPS (Use EE Speed 200%)
+Disable Depth of Field (DOF)
+480p Progressive Mode
