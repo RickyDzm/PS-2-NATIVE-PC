@@ -1,97 +1,39 @@
 <p align="center">
-  <img src="assets/logo-ricky-dzm.png" width="220" alt="Ricky_Dzm — The Chill Builder">
+  <img src="docs/banner.jpg" alt="Sengoku Basara 2 Heroes Banner" width="100%" />
 </p>
 
-<h1 align="center">PS 2 NATIVE PC — Ricky_Dzm</h1>
+<h1 align="center">Sengoku Basara 2 Heroes — Native PC Launcher (v1.1)</h1>
 
 <p align="center">
-  Porting game PlayStation 2 agar berjalan <strong>secara native di PC (Windows)</strong> tanpa perlu emulator terpisah.<br>
-  <strong>Bring Your Own Disc:</strong> tidak menyertakan ISO, BIOS, atau file save berhak cipta — cukup pilih file <code>.iso</code> / <code>.bin</code> / <code>.chd</code> milik sendiri dan langsung main.
+  <strong>Serial:</strong> <code>SLPM-66848</code> &nbsp;|&nbsp;
+  <strong>Platform:</strong> Windows (64-bit) &nbsp;|&nbsp;
+  <strong>By:</strong> Ricky_Dzm
 </p>
 
----
+<p align="center">
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.1"><strong>Download v1.1 (Sengoku.Basara.2.Heroes.v1.1.zip)</strong></a>
+</p>
 
-## Daftar Game yang Sudah Dibuat
+<p align="center">
+  <img src="docs/launcher.png" alt="Sengoku Basara 2 Heroes Launcher UI" width="85%" />
+</p>
 
-Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar konfigurasi, patch, dan kodenya tidak tercampur.
+## Fitur Launcher
 
-| # | Judul Game | Serial | Status | Branch / Tag | Unduh Portabel |
-| :-: | :--- | :---: | :---: | :--- | :--- |
-| 1 | **Sengoku Basara 2 Heroes** | `SLPM-66848` | Rilis v1.0 | [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes) · [`sengoku-basara-2-heroes-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.0) | [Sengoku.Basara.2.Heroes.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.0/Sengoku.Basara.2.Heroes.v1.0.zip) (`43.02 MB`) |
-| 2 | **Bully (USA)** | `SLUS-21269` | Rilis v1.0 | [`bully`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully) · [`bully-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.0) | [Bully.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.0/Bully.v1.0.zip) (`36.27 MB`) |
-| 3 | **The Simpsons Game** | `SLUS-21665` | Rilis v1.0 | [`the-simpsons-game`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`the-simpsons-game-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.0) | [The.Simpsons.Game.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.0/The.Simpsons.Game.v1.0.zip) (`39.81 MB`) |
-| 4 | **The Warriors** | `SLUS-21215` | Rilis v1.0 | [`the-warriors`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors) · [`the-warriors-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.0) | [The.Warriors.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.0/The.Warriors.v1.0.zip) (`53.76 MB`) |
+- **Tema Kustom Sengoku Basara 2 Heroes:** Gradasi Fiery Crimson & Imperial Gold dengan banner eksklusif dan badge `Ricky_Dzm`.
+- **18 Cheat Siap Pakai:** Tab **Cheats** dengan counter live (`X/18`), Enable/Disable All, editor kode, dan import `.pnach`.
+- **F1 Quick Menu Modern:** Pause overlay dengan section **SESSION**, **DISPLAY & PICTURE**, **CONTROLS & EXTRAS**, serta toggle switch cheats langsung di dalam game.
+- **Grafis & Performa Lengkap:** Resolusi internal `1x`–`4x (4K)`, Widescreen `16:9`, Mipmapping, Deinterlacing, 2D Sharpness, Picture Style (`F2`), dan pilihan **EE Speed / Frame Pace**.
+- **5 Quick Preset 1-Klik:** `Fast 1x`, `Balanced 2x`, `HD 3x`, `4K 4x`, dan `60 FPS Boost`.
+- **Kontrol & Remap:** Indikator LED hijau real-time (**Keyboard**, **Mouse**, **Controller**), Mouse-as-Stick, dan remap tombol SDL2 Controller (`pad_*`).
+- **Save States & Memory Card:** Kelola quick save (`F5`) / quick load (`F8`) dan buka folder save langsung dari launcher.
+- **Cek Update Otomatis:** Notifikasi tombol **Game Update!** jika rilis baru tersedia di GitHub.
+- **Dropdown Gelap Modern:** UI `ThemedCombo` serasi dengan tema gelap.
 
-> **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
-> - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
-> - **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health (HP), Infinite Basara Gauge, Battle Drive Always Active, Battle Drive Max Duration (L2), Giant Character Size, Max Money / Koban, Max Experience, EXP Multiplier x128, Max K.O. Counter, Max Combo / Hits, Unlock All Items / Weapons / Armors / Costumes 2 & 3 / Music Tracks / Movies, Disable Tonemap, Disable Bloom.
-> - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
+## Cara Pakai
 
-> **Detail Rilis — Bully (USA) (`SLUS-21269`):**
-> - **307 unit C++ + 53 program VU1** terkompilasi native di dalam runner dengan patch **Widescreen 16:9** (`CRC 28703748`).
-> - **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health, Max Pocket Change, Always Low Trouble Meter, Trouble Meter Low/High, All Status at 100%, Disable Mission Timer, Unlock All Collectables, Bully Hidden Cheat Enabler (P2 Pad), 6 preset kontrol jam, 60 FPS (EE Speed 200%), Disable Depth of Field (DOF), dan 480p Progressive Mode.
-> - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
+1. Unduh & ekstrak `Sengoku.Basara.2.Heroes.v1.1.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.1).
+2. Jalankan `Sengoku Basara 2 Heroes Launcher.exe`, lalu pilih file ISO PS2 **Sengoku Basara 2 Heroes** milik sendiri (`Bring Your Own Disc`).
+3. Klik **PLAY GAME**.
 
-> **Detail Rilis — The Simpsons Game (`SLUS-21665`):**
-> - **163 unit C++ + 217 program VU1 + 2 program VU0** terkompilasi native di dalam runner (`CRC BBE4D862`), termasuk cache modul dinamis `ee-live` (`.dll`) untuk jalan tanpa compiler.
-> - **6 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health (Main Character), Infinite Health (Partner), Infinite Blue Power Bar, Max Power Bar After 1 Pick-Up, Infinite Shield Powerup On Pickup, dan `60 FPS (Use EE Speed 150%)`.
-> - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
-
-> **Detail Rilis — The Warriors (`SLUS-21215`):**
-> - **254 unit C++ + 375 program VU1** terkompilasi native di dalam runner dengan patch **Widescreen 16:9** (`CRC B99A75DE`).
-> - **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Max Infinite Health (Slot 1–4), Infinite Rage, Infinite Item Usage, Max Items (Upon Usage), Infinite Time (Timed Missions), Max Money / Flash / Spray Paint / Powercuffs / Handcuff Keys, Max Score, Max Points & Infinite Credits (Armies of the Night), `60 FPS BETA (R2+Up ON / R2+Down OFF)`, dan `480p Progressive Mode`.
-> - Ikon & banner kustom terpasang di launcher, runner `.exe`, dan Hub.
-
----
-
-## Fitur Aplikasi
-
-### 1. Launcher Mandiri & Build Portabel (Tanpa Install)
-- **Zero-Install Portable:** Cukup ekstrak file ZIP, buka `<Nama Game> Launcher.exe`, pilih file disc `.iso` / `.bin` / `.chd`, lalu klik **PLAY GAME**.
-- **Ikon Game Kustom:** Ikon khusus tiap game tertanam pada Launcher, executable `ps2run.exe`, dan jendela game.
-- **Manajemen Save Rapi:** Memory card (`saves\memcard.ps2`), Quick Save states (`saves\states\`), dan pengaturan launcher tersimpan terpisah dalam folder portabel.
-
-### 2. Grafis & Tampilan (HD hingga 4K)
-- **GPU Backend:** Pilihan `Auto (DX12 -> Vulkan)`, `Direct3D 12`, dan `Vulkan`.
-- **Internal Resolution Scaling:** `1x (Native PS2)`, `2x (HD - Fastest)`, `3x (Full HD+ - Smooth)`, hingga `4x (4K - Heavy GPU)`.
-- **Widescreen & Rasio:** Dukungan `Widescreen (16:9)`, `Fullscreen (F11)`, `Overscan Crop` (`Off`, `3%`, `5%`, `7%`, `10%`), serta pemilihan Video Region (`Auto`, `NTSC 60 Hz`, `PAL 50 Hz`).
-- **Kejernihan Gambar & UI:** Pengaturan `2D / UI Sharpness` (`Soft`, `Sharp`, `Sharpest`), `Picture Style (F2)` (`sharp_edges`, `sharp`, `crisp`, `crisp_edges`, `soft`, `soft_edges`), `Mipmapping`, `Deinterlacing`, `Experimental HW Draw`, dan `Apply Patches (patches.txt)`.
-
-### 3. Performa, FPS & Audio Sinkron
-- **EE CPU Speed:** Pilihan kecepatan `100% (Console)`, `150%`, `200% (60fps Boost)`, `300%`, hingga `400%`.
-- **Frame Pace & FPS:** `Default (60 Hz Synced)`, `30 FPS (Console)`, `60 FPS / Off`, `120 FPS (Turbo 2x)`, `240 FPS (Turbo 4x)`, `Unlimited (Turbo)`, dan `Audio Paced`.
-- **Audio Anti-Patah:** Sinkronisasi buffer & time-stretch audio serta jeda audio otomatis saat masuk Quick Menu agar suara tetap stabil tanpa lag.
-- **Multitap:** Opsi mengaktifkan hingga 4 controller pada Port 1.
-
-### 4. Kontrol Keyboard, Mouse & Stick + Indikator Live LED
-- **Indikator Perangkat Real-Time:** Header launcher menampilkan ikon **Keyboard**, **Mouse**, dan **Stick / Pad** lengkap dengan **lampu indikator menyala hijau** saat perangkat aktif/terdeteksi digunakan.
-- **Keymap Keyboard & Mouse (`game\keys.ini`):** Remap seluruh tombol PS2 langsung lewat UI launcher, Reset Defaults, Clear/Set None, serta pengaturan **Mouse-as-Stick** (`off` / `left` / `right`, Speed, Invert, Deadzone).
-- **Auto-Detect Controller (`SDL2`):** Mendukung XInput, DualShock, dan USB Gamepad secara otomatis untuk Player 1 & Player 2 (`Select + Start` atau tombol `Guide / PS` untuk membuka Quick Menu di stik).
-
-### 5. In-Game Quick Menu (`F1`) & Live Cheats
-- **Quick Menu Modern (GDI+):** Tekan `F1` kapan saja di tengah permainan untuk **Resume**, **Quick Save (`F5`)**, **Quick Load (`F8`)**, ubah **Resolution**, **Picture Look (`F2`)**, **2D Text & Menus**, **Overscan Crop**, **Fullscreen (`F11`)**, **Show Controls**, **Change Keymap**, **Cheats Toggle**, dan **Quit Game**.
-- **Live Cheats Manager:** Centang/matikan cheat dari tab **Cheats** di launcher atau langsung dari menu `F1` di dalam game — instruksi asli dipulihkan otomatis saat cheat dimatikan.
-
----
-
-## Cara Memainkan (Pengguna Baru)
-
-1. Unduh paket portabel dari tab **[Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases)** sesuai game yang diinginkan.
-2. Ekstrak file `.zip` ke folder mana saja (tidak perlu instalasi).
-3. Siapkan file `.iso` / `.bin` / `.chd` game PS2 milik sendiri.
-4. Jalankan `<Nama Game> Launcher.exe`, klik **Browse ISO...**, pilih file disc, atur grafis/kontrol bila perlu, lalu klik **PLAY GAME**.
-
----
-
-## Struktur Repository
-
-- `main` — Beranda repo (`README.md`, logo `Ricky_Dzm`, dan engine dasar `ps2-native-recomp`).
-- `<nama-game>` (contoh: [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes)) — Branch khusus per game berisi source modifikasi, `launcher-template/`, serta konfigurasi aman per game (`cheats.pnach`, `hooks.txt`, `patches.txt`, `keys.ini`, `icon.ico`).
-- Tag `<nama-game>-vX.Y` — Penanda versi rilis & tempat file ZIP portabel di GitHub Releases.
-
----
-
-## Kredit & Lisensi
-
-- Dibangun di atas [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp) dan [ps2-web-recomp](https://github.com/snuri00/ps2-web-recomp) oleh Samir Nuri.
-- Kode proyek ini menggunakan lisensi **MIT** (lihat [LICENSE](LICENSE)). Tidak menyertakan aset atau disc game berhak cipta.
+> Tidak menyertakan file ISO, BIOS, atau aset berhak cipta.
