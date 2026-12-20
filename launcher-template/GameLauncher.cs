@@ -1143,7 +1143,7 @@ namespace Ps2NativeLauncher
             var padMap = new TextBox
             {
                 Location = new Point(14, 80),
-                Size = new Size(266, 354),
+                Size = new Size(266, 304),
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
@@ -1167,18 +1167,121 @@ namespace Ps2NativeLauncher
                     "Right Stick  <->  Camera\r\n" +
                     "D-Pad        <->  D-Pad\r\n" +
                     "Select/Start <->  Back / Start\r\n\r\n" +
-                    "Quick Menu on Stick:\r\n" +
-                    "  Hold Select + Start\r\n" +
-                    "  or press Guide / PS button\r\n\r\n" +
-                    "Player 1 uses Keyboard + Stick 1.\r\n" +
-                    "Stick 2 automatically maps P2."
+                    "Quick Menu: Select+Start or Guide\r\n" +
+                    "Stick 1 = P1, Stick 2 = P2."
             };
             stickCard.Controls.Add(padMap);
+
+            var remapPadBtn = new RoundButton("Remap Controller Buttons...", 14, 396, 266, 36)
+            {
+                CornerRadius = 9,
+                IsGradient = true,
+                ColorA = Accent,
+                ColorB = AccentB,
+                TextCol = AccentText,
+                Font = new Font("Segoe UI", 9.0f, FontStyle.Bold)
+            };
+            remapPadBtn.Click += (s, e) => ShowPadRemapDialog();
+            stickCard.Controls.Add(remapPadBtn);
 
             AddHint(stickCard, "Plug in a controller: Stick LED turns GREEN.", 14, 444);
             _controlsPage.Controls.Add(stickCard);
 
             parent.Controls.Add(_controlsPage);
+        }
+
+        private void ShowPadRemapDialog()
+        {
+            var padDefs = new[] {
+                new[] { "cross", "Cross (X)", "a" },
+                new[] { "circle", "Circle (O)", "b" },
+                new[] { "square", "Square ([])", "x" },
+                new[] { "triangle", "Triangle (/\\)", "y" },
+                new[] { "l1", "L1", "leftshoulder" },
+                new[] { "r1", "R1", "rightshoulder" },
+                new[] { "l3", "L3 (Stick Click)", "leftstick" },
+                new[] { "r3", "R3 (Stick Click)", "rightstick" },
+                new[] { "select", "Select", "back" },
+                new[] { "start", "Start", "start" },
+                new[] { "dpad_up", "D-Pad Up", "dpup" },
+                new[] { "dpad_down", "D-Pad Down", "dpdown" },
+                new[] { "dpad_left", "D-Pad Left", "dpleft" },
+                new[] { "dpad_right", "D-Pad Right", "dpright" }
+            };
+            string[] sdlButtons = { "a", "b", "x", "y", "leftshoulder", "rightshoulder", "leftstick", "rightstick", "back", "start", "dpup", "dpdown", "dpleft", "dpright" };
+
+            string keysPath = Path.Combine(ResolveSafe(_manifest.gameDir ?? "game"), "keys.ini");
+            var current = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (File.Exists(keysPath))
+            {
+                foreach (var raw in File.ReadAllLines(keysPath, Encoding.UTF8))
+                {
+                    string t = raw.Trim();
+                    if (t.StartsWith("#") || !t.Contains("=")) continue;
+                    int eq = t.IndexOf('=');
+                    string k = t.Substring(0, eq).Trim();
+                    string v = t.Substring(eq + 1).Trim().ToLowerInvariant();
+                    if (k.StartsWith("pad_", StringComparison.OrdinalIgnoreCase))
+                        current[k.Substring(4)] = v;
+                }
+            }
+
+            using (var dlg = new Form())
+            {
+                dlg.Text = (_manifest.title ?? "Game") + " - Remap Controller (game\\keys.ini)";
+                dlg.Size = new Size(460, 520);
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.BackColor = BgDark;
+                dlg.ForeColor = TextMain;
+
+                var boxes = new List<ComboBox>();
+                for (int i = 0; i < padDefs.Length; i++)
+                {
+                    int y = 16 + i * 30;
+                    dlg.Controls.Add(new Label { Text = padDefs[i][1], Location = new Point(20, y + 4), AutoSize = true, ForeColor = TextMain });
+                    var cb = new ComboBox
+                    {
+                        Location = new Point(210, y), Width = 215,
+                        DropDownStyle = ComboBoxStyle.DropDownList,
+                        BackColor = InputBg, ForeColor = TextMain, FlatStyle = FlatStyle.Flat
+                    };
+                    cb.Items.AddRange(sdlButtons);
+                    string val = current.ContainsKey(padDefs[i][0]) ? current[padDefs[i][0]] : padDefs[i][2];
+                    SelectText(cb, val);
+                    if (cb.SelectedIndex < 0) SelectText(cb, padDefs[i][2]);
+                    dlg.Controls.Add(cb);
+                    boxes.Add(cb);
+                }
+
+                var saveBtn = new RoundButton("Save Controller Map", 20, 442, 180, 34)
+                { CornerRadius = 8, IsGradient = true, ColorA = Accent, ColorB = AccentB, TextCol = AccentText, Font = new Font("Segoe UI", 9.0f, FontStyle.Bold) };
+                saveBtn.Click += (s, e) =>
+                {
+                    try
+                    {
+                        string content = File.Exists(keysPath) ? File.ReadAllText(keysPath, Encoding.UTF8) : "";
+                        for (int i = 0; i < padDefs.Length; i++)
+                            content = SetIniLine(content, "pad_" + padDefs[i][0], boxes[i].Text);
+                        Directory.CreateDirectory(Path.GetDirectoryName(keysPath));
+                        File.WriteAllText(keysPath, content, new UTF8Encoding(false));
+                        _statusLbl.Text = "Saved controller map to game\\keys.ini";
+                    }
+                    catch { }
+                    dlg.Close();
+                };
+
+                var resetBtn = CreateSecondaryButton("Reset Defaults", 210, 442, 120, 34);
+                resetBtn.Click += (s, e) => { for (int i = 0; i < padDefs.Length; i++) SelectText(boxes[i], padDefs[i][2]); };
+
+                var cancelBtn = CreateSecondaryButton("Cancel", 340, 442, 85, 34);
+                cancelBtn.Click += (s, e) => dlg.Close();
+
+                dlg.Controls.AddRange(new Control[] { saveBtn, resetBtn, cancelBtn });
+                dlg.ShowDialog(this);
+            }
         }
 
         private void BuildCheatsPage(Control parent)

@@ -787,14 +787,43 @@ void poll_port(int port) {
     std::uint8_t lx = 0x80, ly = 0x80, rx = 0x80, ry = 0x80;
     if (port == 0) read_keyboard(pressed, lx, ly, rx, ry);
     if (pad) {
-        for (const PadBinding &b : kPadButtons)
-            if (b.button != SDL_CONTROLLER_BUTTON_BACK && SDL_GameControllerGetButton(pad, b.button)) pressed |= b.mask;
+        auto pad_button_for = [](std::uint16_t mask, SDL_GameControllerButton fallback) -> SDL_GameControllerButton {
+            int act = -1;
+            switch (mask) {
+            case kCross: act = keymap::Cross; break;
+            case kCircle: act = keymap::Circle; break;
+            case kSquare: act = keymap::Square; break;
+            case kTriangle: act = keymap::Triangle; break;
+            case kL1: act = keymap::L1; break;
+            case kR1: act = keymap::R1; break;
+            case kL3: act = keymap::L3; break;
+            case kR3: act = keymap::R3; break;
+            case kSelect: act = keymap::Select; break;
+            case kStart: act = keymap::Start; break;
+            case kUp: act = keymap::DpadUp; break;
+            case kDown: act = keymap::DpadDown; break;
+            case kLeft: act = keymap::DpadLeft; break;
+            case kRight: act = keymap::DpadRight; break;
+            default: return fallback;
+            }
+            if (act >= 0 && act <= keymap::Select && !g_keys.pad_map[act].empty()) {
+                const SDL_GameControllerButton mapped = SDL_GameControllerGetButtonFromString(g_keys.pad_map[act].c_str());
+                if (mapped != SDL_CONTROLLER_BUTTON_INVALID) return mapped;
+            }
+            return fallback;
+        };
+        for (const PadBinding &b : kPadButtons) {
+            const SDL_GameControllerButton actual = pad_button_for(b.mask, b.button);
+            if (b.mask != kSelect && SDL_GameControllerGetButton(pad, actual)) pressed |= b.mask;
+        }
         // Select, then Start opens the quick menu, and the game must get neither. So the game gets this Select late: once it has been
         // held for 300 ms without Start, or as a short press when it is let go without Start. (Start first and then Select would
         // already have reached the game: the way is Select first.) A Select of the keyboard (Tab) is not held back.
         static Uint32 select_since[4] = {}, select_tap_until[4] = {};
         static bool select_combo[4] = {};
-        const bool sel = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_BACK), st = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_START);
+        const SDL_GameControllerButton sel_btn = pad_button_for(kSelect, SDL_CONTROLLER_BUTTON_BACK);
+        const SDL_GameControllerButton st_btn = pad_button_for(kStart, SDL_CONTROLLER_BUTTON_START);
+        const bool sel = SDL_GameControllerGetButton(pad, sel_btn), st = SDL_GameControllerGetButton(pad, st_btn);
         const Uint32 now = SDL_GetTicks();
         bool select_to_game = false;
         if (sel) {
