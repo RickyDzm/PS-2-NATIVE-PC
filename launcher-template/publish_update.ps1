@@ -52,7 +52,7 @@ if (-not $SkipHub) {
 
 Write-Host "[2/4] Compiling launchers & syncing ps2run.exe..." -ForegroundColor Cyan
 foreach ($g in $Games) {
-    $gDir = Join-Path $GamesDir $g.Slug
+    $gDir = Join-Path $GamesDir $g.Base
     if (-not (Test-Path $gDir)) { continue }
     $built = Join-Path $Repo "build\native-$($g.Slug)\ps2run.exe"
     $dest = Join-Path $gDir "game\ps2run.exe"
@@ -92,7 +92,7 @@ if (-not $SkipHub) {
 }
 
 foreach ($g in $Games) {
-    $srcRoot = Join-Path $GamesDir $g.Slug
+    $srcRoot = Join-Path $GamesDir $g.Base
     $templateZip = Get-ChildItem $RelDir -Filter "$($g.Base) v*.zip" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
     if (-not $templateZip) { continue }
     $outZip = Join-Path $RelDir "$($g.Base) $Version.zip"
