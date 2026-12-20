@@ -89,6 +89,7 @@ if (-not $SkipHub) {
         $zf.Dispose()
     }
     Write-Host "  Created $hubZip"
+    Get-ChildItem $RelDir -Filter "PS2 Native Hub v*.zip" | Where-Object { $_.FullName -ne $hubZip } | Remove-Item -Force -ErrorAction SilentlyContinue
 }
 
 foreach ($g in $Games) {
@@ -113,6 +114,7 @@ foreach ($g in $Games) {
         $zNew.Dispose()
     }
     Move-Item -Force $tmp $outZip
+    Get-ChildItem $RelDir -Filter "$($g.Base) v*.zip" | Where-Object { $_.FullName -ne $outZip } | Remove-Item -Force -ErrorAction SilentlyContinue
     Write-Host "  Created $outZip"
 }
 
