@@ -11,6 +11,12 @@
 
 ---
 
+## All-in-One Hub (Opsional)
+
+Unduh **[PS2.Native.Hub.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.0/PS2.Native.Hub.v1.0.zip)** (`277.6 KB`) — [Halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ps2-native-hub-v1.0). Ekstrak di folder induk tempat `Games\` berada agar semua game portabel yang sudah diunduh tampil rapi dalam satu aplikasi.
+
+---
+
 ## Daftar Game yang Sudah Dibuat
 
 Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar konfigurasi, patch, dan kodenya tidak tercampur.
