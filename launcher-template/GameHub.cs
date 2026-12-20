@@ -66,6 +66,7 @@ namespace Ps2NativeHub
         public bool HasUpdate;
         public string Tag;
         public string ReleaseTag;
+        public string VersionLabel;
         public string SizeLabel;
         public string DownloadUrl;
         public string ReleaseUrl;
@@ -426,20 +427,39 @@ namespace Ps2NativeHub
                     g.DrawPath(pen, cardPath);
             }
 
-            // Status pill on top-right for uninstalled or updatable cards
-            if (!Entry.IsInstalled || Entry.HasUpdate)
+            // Status / Version pill on top-right of card
             {
-                string pillText = _busy ? (Entry.HasUpdate ? "Updating" : "Downloading") : (Entry.HasUpdate ? "Update" : "Available");
-                Color rim = Entry.HasUpdate ? Color.FromArgb(245, 158, 11) : Entry.AccentB;
-                var pillRect = new Rectangle(Width - 102, 14, 86, 22);
+                string pillText;
+                Color rim = Entry.AccentB;
+                Color bgFill = Color.FromArgb(195, 16, 20, 32);
+                if (_busy)
+                {
+                    pillText = Entry.HasUpdate ? "Updating" : "Downloading";
+                }
+                else if (Entry.HasUpdate)
+                {
+                    pillText = "Update";
+                    rim = Color.FromArgb(245, 158, 11);
+                    bgFill = Color.FromArgb(225, 120, 53, 15);
+                }
+                else if (!Entry.IsInstalled)
+                {
+                    pillText = string.IsNullOrEmpty(Entry.VersionLabel) ? "Available" : Entry.VersionLabel;
+                }
+                else
+                {
+                    pillText = string.IsNullOrEmpty(Entry.VersionLabel) ? "Installed" : Entry.VersionLabel;
+                }
+                int pw = pillText.Length > 7 ? 86 : 62;
+                var pillRect = new Rectangle(Width - pw - 16, 14, pw, 22);
                 using (var pp = HubForm.RoundPath(pillRect, 11))
                 {
-                    using (var br = new SolidBrush(Entry.HasUpdate ? Color.FromArgb(225, 120, 53, 15) : Color.FromArgb(190, 16, 20, 32)))
+                    using (var br = new SolidBrush(bgFill))
                         g.FillPath(br, pp);
                     using (var pen = new Pen(rim, 1.1f))
                         g.DrawPath(pen, pp);
                 }
-                TextRenderer.DrawText(g, pillText, new Font("Segoe UI", 7.4f, FontStyle.Bold), pillRect,
+                TextRenderer.DrawText(g, pillText, new Font("Segoe UI", 7.6f, FontStyle.Bold), pillRect,
                     Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }
 
@@ -498,7 +518,7 @@ namespace Ps2NativeHub
     {
         [DllImport("user32.dll")] private static extern bool SetProcessDPIAware();
 
-        private const string AppVersion = "v1.1.1";
+        private const string AppVersion = "v1.1.2";
         private const string ReleasesApiUrl = "https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50";
         private readonly string _rootDir;
         private readonly string _gamesDir;
@@ -744,6 +764,15 @@ namespace Ps2NativeHub
             return sb.ToString();
         }
 
+        private static string ExtractVersionLabel(string tag)
+        {
+            if (string.IsNullOrEmpty(tag)) return "";
+            int vIdx = tag.LastIndexOf("-v", StringComparison.OrdinalIgnoreCase);
+            if (vIdx >= 0 && vIdx + 2 < tag.Length && char.IsDigit(tag[vIdx + 2]))
+                return tag.Substring(vIdx + 1);
+            return "";
+        }
+
         private static string StripVersionKey(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";
@@ -981,6 +1010,7 @@ namespace Ps2NativeHub
                         IsInstalled = true,
                         HasUpdate = hasUpdate,
                         ReleaseTag = rem != null ? rem.Tag : knownTag,
+                        VersionLabel = ExtractVersionLabel(lv != null && !string.IsNullOrEmpty(lv.tag) ? lv.tag : (rem != null ? rem.Tag : knownTag)),
                         DownloadUrl = rem != null ? rem.DownloadUrl : "",
                         ReleaseUrl = rem != null ? rem.HtmlUrl : "",
                         RemoteUpdatedAt = rem != null ? rem.UpdatedAt : "",
@@ -1025,6 +1055,7 @@ namespace Ps2NativeHub
                     Serial = c.Serial,
                     Tag = c.Tag,
                     ReleaseTag = rem != null ? rem.Tag : c.ReleaseTag,
+                    VersionLabel = ExtractVersionLabel(rem != null ? rem.Tag : c.ReleaseTag),
                     SizeLabel = szLabel,
                     DownloadUrl = rem != null ? rem.DownloadUrl : c.DownloadUrl,
                     ReleaseUrl = rem != null ? rem.HtmlUrl : c.ReleaseUrl,
@@ -1051,6 +1082,7 @@ namespace Ps2NativeHub
                     Serial = "PS2",
                     Tag = tagLetters,
                     ReleaseTag = r.Tag,
+                    VersionLabel = ExtractVersionLabel(r.Tag),
                     SizeLabel = r.Size > 0 ? string.Format("{0:0.0} MB", r.Size / 1048576.0) : "Release ZIP",
                     DownloadUrl = r.DownloadUrl,
                     ReleaseUrl = r.HtmlUrl,
