@@ -67,6 +67,9 @@ foreach ($g in $Games) {
         /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll `
         "/out:$out" "$TplDir\GameLauncher.cs"
     if ($LASTEXITCODE -ne 0) { throw "Launcher compile failed for $($g.Slug)" }
+    # Keep local .hub_version.json in sync so PS2 Native Hub immediately displays the built version
+    $verJson = @{ tag = "$($g.TagBase)-$Version"; updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); size = 0 } | ConvertTo-Json -Compress
+    [System.IO.File]::WriteAllText((Join-Path $gDir ".hub_version.json"), $verJson, $Utf8NoBom)
 }
 
 Write-Host "[3/4] Packaging $Version ZIPs in $RelDir..." -ForegroundColor Cyan
