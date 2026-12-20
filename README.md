@@ -22,7 +22,7 @@
 ## Fitur Launcher
 
 - **Tema Kustom Captain Tsubasa:** Gradasi Samurai Royal Blue & Blazing Drive Gold dengan banner stadion anime dan badge `Ricky_Dzm`.
-- **4 Cheat Siap Pakai:** `TP Max`, `Stamina Maximum (Tsubasa)`, `Skill / Sphere Power Max`, dan `Experience Multiplier 256x` (tab **Cheats** dengan counter live `X/4`, Enable/Disable All, editor kode, dan import `.pnach`).
+- **8 Cheat Siap Pakai:** `TP Max`, `Stamina Maximum (Tsubasa)`, `Skill / Sphere Power Max`, `Experience Multiplier 256x`, `Infinite Special / Unlimited Shot`, `Shoot Command Always Visible`, `Ability Limit Break`, dan `My Captain Stats Bonus x255` (tab **Cheats** dengan counter live `X/8`, Enable/Disable All, editor kode, dan import `.pnach`).
 - **F1 Quick Menu 100% Solid:** Pause overlay kontras tinggi (nol tembus logo game) dengan section **SESSION**, **DISPLAY & PICTURE**, **CONTROLS & EXTRAS**, dan toggle switch cheats.
 - **Grafis & Performa Lengkap:** Resolusi internal `1x`–`4x (4K)`, Widescreen `16:9`, Mipmapping, Deinterlacing, 2D Sharpness, Picture Style (`F2`), dan pilihan **EE Speed / Frame Pace**.
 - **5 Quick Preset 1-Klik:** `Fast 1x`, `Balanced 2x`, `HD 3x`, `4K 4x`, dan `60 FPS Boost`.
