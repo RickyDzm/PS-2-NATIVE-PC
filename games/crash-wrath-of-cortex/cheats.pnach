@@ -7,6 +7,23 @@ patch=1,EE,10648D30,extended,00000063
 patch=1,EE,201CC0CC,extended,00000000
 patch=1,EE,201CC0C0,extended,24020063
 
+[Invincible (Kebal - v1.0, Select Off)]
+patch=1,EE,E001FFFE,extended,11D56642
+patch=1,EE,1059AD5E,extended,00000087
+
+[Invincible (Kebal - v1.1)]
+patch=1,EE,1059C41E,extended,00000064
+
+[Select to Stop Invincibility (v1.1)]
+patch=1,EE,D1D4F5C2,extended,0000FFFE
+patch=1,EE,1059C41E,extended,00000001
+
+[Super Jump / Moon Jump (Hold X)]
+patch=1,EE,D1D56642,extended,0000BFFF
+patch=1,EE,20649770,extended,BA400000
+patch=1,EE,D1D56642,extended,0010BFFF
+patch=1,EE,20649770,extended,BBA3D70B
+
 [Always Low Time / Freeze Timer]
 patch=1,EE,205ADCBC,extended,00000000
 

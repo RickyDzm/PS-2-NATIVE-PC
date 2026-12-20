@@ -1,5 +1,9 @@
 Infinite Lives (99)
 Max Lives Always 99
+Invincible (Kebal - v1.0, Select Off)
+Invincible (Kebal - v1.1)
+Select to Stop Invincibility (v1.1)
+Super Jump / Moon Jump (Hold X)
 Always Low Time / Freeze Timer
 All Powers Unlocked
 Unlock All Worlds / Levels
