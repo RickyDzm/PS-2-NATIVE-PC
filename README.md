@@ -2,7 +2,7 @@
   <img src="docs/banner.jpg" alt="The Warriors Banner" width="100%" />
 </p>
 
-<h1 align="center">The Warriors — Native PC Launcher (v1.2)</h1>
+<h1 align="center">The Warriors — Native PC Launcher (v1.2.1)</h1>
 
 <p align="center">
   <strong>Serial:</strong> <code>SLUS-21215</code> &nbsp;|&nbsp;
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2"><strong>Download v1.2 (The Warriors v1.2.zip)</strong></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.1"><strong>Download v1.2.1 (The Warriors v1.2.zip)</strong></a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@
 
 ## Cara Pakai
 
-1. Unduh & ekstrak `The.Warriors.v1.2.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2).
+1. Unduh & ekstrak `The.Warriors.v1.2.1.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.1).
 2. Jalankan `The Warriors Launcher.exe`, lalu pilih file ISO PS2 **The Warriors (USA)** milik sendiri (`Bring Your Own Disc`).
 3. Klik **PLAY GAME**.
 
