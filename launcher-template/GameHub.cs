@@ -755,6 +755,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Captain Tsubasa",
+                Serial = "SLPS-25691",
+                Tag = "CTB",
+                ReleaseTag = "captain-tsubasa-v1.2.1",
+                SizeLabel = "22.6 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/captain-tsubasa-v1.2.1/Captain.Tsubasa.v1.2.1.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.1",
+                AccentA = Color.FromArgb(14, 165, 233),
+                AccentB = Color.FromArgb(250, 204, 21)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
@@ -1002,6 +1014,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-21215")) { a = Color.FromArgb(225, 29, 72); b = Color.FromArgb(245, 158, 11); }
                     else if (ser.Contains("SLUS-20238")) { a = Color.FromArgb(249, 115, 22); b = Color.FromArgb(6, 182, 212); }
                     else if (ser.Contains("SLUS-21376")) { a = Color.FromArgb(234, 88, 12); b = Color.FromArgb(100, 116, 139); }
+                    else if (ser.Contains("SLPS-25691")) { a = Color.FromArgb(14, 165, 233); b = Color.FromArgb(250, 204, 21); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";

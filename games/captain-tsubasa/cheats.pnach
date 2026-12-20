@@ -1,0 +1,14 @@
+gametitle=Captain Tsubasa (Indonesia) [SLPS-25691]
+
+[TP Max]
+patch=1,EE,202E77C0,extended,00000003
+patch=1,EE,202E77C4,extended,00000064
+
+[Stamina Maximum (Tsubasa)]
+patch=1,EE,202E6B20,extended,42000000
+
+[Skill / Sphere Power Max]
+patch=1,EE,202E6B2C,extended,42000000
+
+[Experience Multiplier 256x]
+patch=1,EE,2022BFC8,extended,00000000

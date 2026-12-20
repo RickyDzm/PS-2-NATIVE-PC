@@ -837,6 +837,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(148, 163, 184);
                 AccentSoft = Color.FromArgb(251, 146, 60);
             }
+            else if (serial.Contains("SLPS-25691") || title.Contains("tsubasa"))
+            {
+                // Captain Tsubasa: Samurai Royal Blue -> Blazing Drive Gold on midnight stadium navy
+                BgDark = Color.FromArgb(11, 17, 32);
+                HeaderBg = Color.FromArgb(15, 24, 46);
+                CardBg = Color.FromArgb(20, 31, 56);
+                CardBorder = Color.FromArgb(46, 74, 122);
+                InputBg = Color.FromArgb(28, 42, 74);
+                Accent = Color.FromArgb(14, 165, 233);
+                AccentB = Color.FromArgb(250, 204, 21);
+                AccentSoft = Color.FromArgb(125, 211, 252);
+            }
             else if (iconImg != null)
             {
                 Color sampled = SampleAccentFromIcon(iconImg);
