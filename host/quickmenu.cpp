@@ -178,32 +178,33 @@ float measure_str_w(Gdiplus::Graphics &g, const std::string &text, const Gdiplus
 }
 
 struct Theme {
-    Gdiplus::Color bg_top{245, 16, 21, 34};
-    Gdiplus::Color bg_bot{245, 11, 14, 24};
-    Gdiplus::Color border{225, 68, 84, 122};
-    Gdiplus::Color divider{165, 52, 66, 98};
-    Gdiplus::Color title{255, 248, 250, 254};
-    Gdiplus::Color subtitle{255, 148, 164, 194};
+    Gdiplus::Color bg_top{255, 16, 20, 32};
+    Gdiplus::Color bg_bot{255, 11, 14, 22};
+    Gdiplus::Color border{255, 86, 108, 152};
+    Gdiplus::Color divider{255, 44, 56, 84};
+    Gdiplus::Color title{255, 250, 252, 255};
+    Gdiplus::Color subtitle{255, 166, 182, 212};
     Gdiplus::Color section{255, 245, 198, 92};
-    Gdiplus::Color text{255, 228, 234, 244};
-    Gdiplus::Color muted{255, 148, 163, 188};
+    Gdiplus::Color text{255, 238, 242, 250};
+    Gdiplus::Color muted{255, 156, 172, 198};
     Gdiplus::Color accent{255, 59, 130, 246};
     Gdiplus::Color accent_b{255, 245, 176, 36};
-    Gdiplus::Color accent_bright{255, 125, 185, 252};
-    Gdiplus::Color bar_fill_a{240, 37, 99, 235};
-    Gdiplus::Color bar_fill_b{235, 29, 78, 216};
-    Gdiplus::Color bar_border{255, 125, 185, 252};
-    Gdiplus::Color danger_fill{245, 220, 38, 38};
+    Gdiplus::Color accent_bright{255, 147, 197, 253};
+    Gdiplus::Color bar_fill_a{255, 37, 99, 235};
+    Gdiplus::Color bar_fill_b{255, 29, 78, 216};
+    Gdiplus::Color bar_border{255, 147, 197, 253};
+    Gdiplus::Color row_alt{255, 22, 28, 44};
+    Gdiplus::Color danger_fill{255, 220, 38, 38};
     Gdiplus::Color danger_border{255, 252, 165, 165};
-    Gdiplus::Color warn_fill{230, 180, 83, 9};
-    Gdiplus::Color key_bg{220, 30, 38, 56};
-    Gdiplus::Color key_bg_lit{195, 18, 52, 138};
-    Gdiplus::Color key_border{220, 88, 108, 148};
-    Gdiplus::Color val_pill{215, 28, 36, 54};
-    Gdiplus::Color badge_bg{220, 28, 42, 72};
-    Gdiplus::Color track_bg{160, 42, 54, 80};
-    Gdiplus::Color on_green{245, 22, 163, 74};
-    Gdiplus::Color off_slate{210, 56, 68, 94};
+    Gdiplus::Color warn_fill{255, 180, 83, 9};
+    Gdiplus::Color key_bg{255, 32, 41, 62};
+    Gdiplus::Color key_bg_lit{255, 20, 58, 148};
+    Gdiplus::Color key_border{255, 96, 118, 160};
+    Gdiplus::Color val_pill{255, 30, 39, 58};
+    Gdiplus::Color badge_bg{255, 28, 42, 72};
+    Gdiplus::Color track_bg{255, 36, 46, 70};
+    Gdiplus::Color on_green{255, 22, 163, 74};
+    Gdiplus::Color off_slate{255, 62, 75, 102};
 };
 
 void paint_panel_shell(Gdiplus::Graphics &g, int w, int h, const Theme &t) {
@@ -502,7 +503,7 @@ void Menu::draw_keys(int window_width, int window_height, const Values &values, 
             const Gdiplus::Color brd = capture_row ? Gdiplus::Color(255, 251, 191, 36) : armed_danger ? t.danger_border : t.bar_border;
             fill_round_rect(g, px, ry + 1.0f, pw - (n > shown ? 10.0f * sc : 0.0f), rh - 2.0f, 6.0f, fill, brd, 1.0f);
         } else if ((index % 2) == 1 && index < n) {
-            fill_round_rect(g, px, ry + 1.0f, pw - (n > shown ? 10.0f * sc : 0.0f), rh - 2.0f, 6.0f, Gdiplus::Color(40, 255, 255, 255), Gdiplus::Color(0, 0, 0, 0));
+            fill_round_rect(g, px, ry + 1.0f, pw - (n > shown ? 10.0f * sc : 0.0f), rh - 2.0f, 6.0f, t.row_alt, Gdiplus::Color(0, 0, 0, 0));
         }
         const Gdiplus::Color fg = lit ? Gdiplus::Color(255, 255, 255, 255) : t.text;
         draw_str(g, left, lit ? bold_f : row_f, fg, px + 10.0f * sc, ry, pw * 0.48f, rh, Gdiplus::StringAlignmentNear);
@@ -671,7 +672,7 @@ void Menu::draw_cheats(int window_width, int window_height, const Values &values
             if (lit) {
                 fill_round_rect(g, px, ry + 1.5f, row_w, rh - 3.0f, 7.0f, t.bar_fill_a, t.bar_border, 1.0f);
             } else if ((idx % 2) == 1) {
-                fill_round_rect(g, px, ry + 1.5f, row_w, rh - 3.0f, 7.0f, Gdiplus::Color(32, 255, 255, 255), Gdiplus::Color(0, 0, 0, 0));
+                fill_round_rect(g, px, ry + 1.5f, row_w, rh - 3.0f, 7.0f, t.row_alt, Gdiplus::Color(0, 0, 0, 0));
             }
             draw_str(g, row.name, lit ? bold_f : row_f, lit ? Gdiplus::Color(255, 255, 255, 255) : t.text,
                      px + 12.0f * sc, ry, row_w - 72.0f * sc, rh, Gdiplus::StringAlignmentNear);

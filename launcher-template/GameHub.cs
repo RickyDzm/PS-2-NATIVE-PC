@@ -518,7 +518,7 @@ namespace Ps2NativeHub
     {
         [DllImport("user32.dll")] private static extern bool SetProcessDPIAware();
 
-        private const string AppVersion = "v1.1.2";
+        private const string AppVersion = "v1.2";
         private const string ReleasesApiUrl = "https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50";
         private readonly string _rootDir;
         private readonly string _gamesDir;
