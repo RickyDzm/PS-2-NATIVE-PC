@@ -277,10 +277,17 @@ namespace Ps2NativeHub
                     try
                     {
                         Directory.CreateDirectory(_gamesDir);
-                        string topDir = ExtractZipSafe(tempZip, _gamesDir);
-                        string targetFolder = !string.IsNullOrEmpty(Entry.FolderPath) && Directory.Exists(Entry.FolderPath)
-                            ? Entry.FolderPath
-                            : (!string.IsNullOrEmpty(topDir) ? Path.Combine(_gamesDir, topDir) : null);
+                        string targetFolder;
+                        if (isUpdate && !string.IsNullOrEmpty(Entry.FolderPath) && Directory.Exists(Entry.FolderPath))
+                        {
+                            ExtractZipSafe(tempZip, Entry.FolderPath, true);
+                            targetFolder = Entry.FolderPath;
+                        }
+                        else
+                        {
+                            string topDir = ExtractZipSafe(tempZip, _gamesDir, false);
+                            targetFolder = !string.IsNullOrEmpty(topDir) ? Path.Combine(_gamesDir, topDir) : null;
+                        }
                         if (!string.IsNullOrEmpty(targetFolder) && Directory.Exists(targetFolder))
                         {
                             var info = new LocalVersionInfo
@@ -324,7 +331,7 @@ namespace Ps2NativeHub
             wc.DownloadFileAsync(new Uri(Entry.DownloadUrl), tempZip);
         }
 
-        private static string ExtractZipSafe(string zipPath, string destDir)
+        private static string ExtractZipSafe(string zipPath, string destDir, bool stripTopDir)
         {
             string baseFull = Path.GetFullPath(destDir);
             if (!baseFull.EndsWith(Path.DirectorySeparatorChar.ToString()))
@@ -335,12 +342,12 @@ namespace Ps2NativeHub
                 foreach (var entry in archive.Entries)
                 {
                     if (string.IsNullOrEmpty(entry.Name)) continue;
-                    if (topDir == null)
-                    {
-                        int slash = entry.FullName.IndexOfAny(new[] { '/', '\\' });
-                        if (slash > 0) topDir = entry.FullName.Substring(0, slash);
-                    }
-                    string fullDest = Path.GetFullPath(Path.Combine(baseFull, entry.FullName));
+                    string relName = entry.FullName;
+                    int slash = relName.IndexOfAny(new[] { '/', '\\' });
+                    if (topDir == null && slash > 0) topDir = relName.Substring(0, slash);
+                    if (stripTopDir && slash > 0) relName = relName.Substring(slash + 1);
+                    if (string.IsNullOrEmpty(relName)) continue;
+                    string fullDest = Path.GetFullPath(Path.Combine(baseFull, relName));
                     if (!fullDest.StartsWith(baseFull, StringComparison.OrdinalIgnoreCase)) continue;
                     string parent = Path.GetDirectoryName(fullDest);
                     if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
@@ -491,7 +498,7 @@ namespace Ps2NativeHub
     {
         [DllImport("user32.dll")] private static extern bool SetProcessDPIAware();
 
-        private const string AppVersion = "v1.1";
+        private const string AppVersion = "v1.1.1";
         private const string ReleasesApiUrl = "https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50";
         private readonly string _rootDir;
         private readonly string _gamesDir;
@@ -737,15 +744,25 @@ namespace Ps2NativeHub
             return sb.ToString();
         }
 
+        private static string StripVersionKey(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            string lower = s.Trim().ToLowerInvariant();
+            int vIdx = lower.LastIndexOf("-v");
+            if (vIdx > 0 && vIdx + 2 < lower.Length && char.IsDigit(lower[vIdx + 2]))
+                lower = lower.Substring(0, vIdx);
+            return NormalizeKey(lower);
+        }
+
         private static List<RemoteRelease> ParseReleasesJson(string json)
         {
-            var list = new List<RemoteRelease>();
-            if (string.IsNullOrEmpty(json)) return list;
+            var latestByBase = new Dictionary<string, RemoteRelease>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(json)) return new List<RemoteRelease>();
             try
             {
                 var js = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
                 var arr = js.DeserializeObject(json) as object[];
-                if (arr == null) return list;
+                if (arr == null) return new List<RemoteRelease>();
                 foreach (var item in arr)
                 {
                     var d = item as Dictionary<string, object>;
@@ -775,12 +792,27 @@ namespace Ps2NativeHub
                             }
                         }
                     }
-                    if (!string.IsNullOrEmpty(tag) && !string.IsNullOrEmpty(dl))
-                        list.Add(new RemoteRelease { Tag = tag, Name = name, HtmlUrl = html, DownloadUrl = dl, UpdatedAt = updated, Size = sz });
+                    if (string.IsNullOrEmpty(tag) || string.IsNullOrEmpty(dl)) continue;
+                    string baseKey = StripVersionKey(tag);
+                    if (string.IsNullOrEmpty(baseKey)) continue;
+                    var rr = new RemoteRelease { Tag = tag, Name = name, HtmlUrl = html, DownloadUrl = dl, UpdatedAt = updated, Size = sz };
+                    RemoteRelease prev;
+                    if (!latestByBase.TryGetValue(baseKey, out prev))
+                    {
+                        latestByBase[baseKey] = rr;
+                    }
+                    else
+                    {
+                        DateTime dtNew, dtOld;
+                        bool okNew = DateTime.TryParse(rr.UpdatedAt, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out dtNew);
+                        bool okOld = DateTime.TryParse(prev.UpdatedAt, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out dtOld);
+                        if ((okNew && okOld && dtNew > dtOld) || (okNew && !okOld))
+                            latestByBase[baseKey] = rr;
+                    }
                 }
             }
             catch { }
-            return list;
+            return new List<RemoteRelease>(latestByBase.Values);
         }
 
         private void LoadCachedReleases()
@@ -859,17 +891,15 @@ namespace Ps2NativeHub
 
         private RemoteRelease FindRemoteFor(string serial, string title, string releaseTag)
         {
-            if (!string.IsNullOrEmpty(releaseTag))
-            {
-                foreach (var r in _remoteReleases)
-                    if (string.Equals(r.Tag, releaseTag, StringComparison.OrdinalIgnoreCase)) return r;
-            }
-            string nt = NormalizeKey(title);
+            string baseFromTag = StripVersionKey(releaseTag);
+            string baseFromTitle = NormalizeKey(title);
             foreach (var r in _remoteReleases)
             {
                 if (r.Tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase)) continue;
-                string rtag = NormalizeKey(r.Tag);
-                if (!string.IsNullOrEmpty(nt) && (rtag.StartsWith(nt) || nt.StartsWith(rtag.Replace("v10", ""))))
+                string rb = StripVersionKey(r.Tag);
+                if (!string.IsNullOrEmpty(baseFromTag) && string.Equals(rb, baseFromTag, StringComparison.OrdinalIgnoreCase))
+                    return r;
+                if (!string.IsNullOrEmpty(baseFromTitle) && (string.Equals(rb, baseFromTitle, StringComparison.OrdinalIgnoreCase) || baseFromTitle.StartsWith(rb) || rb.StartsWith(baseFromTitle)))
                     return r;
             }
             return null;
@@ -878,8 +908,8 @@ namespace Ps2NativeHub
         private void ScanGames()
         {
             _allGames.Clear();
-            var installedSerials = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var matchedTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var installedBySerial = new Dictionary<string, GameEntry>(StringComparer.OrdinalIgnoreCase);
+            var matchedBaseKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var js = new JavaScriptSerializer();
 
             if (Directory.Exists(_gamesDir))
@@ -913,7 +943,6 @@ namespace Ps2NativeHub
 
                     Color a = Color.FromArgb(59, 130, 246), b = Color.FromArgb(6, 182, 212);
                     string ser = (m.serial ?? "").ToUpperInvariant();
-                    if (!string.IsNullOrEmpty(ser)) installedSerials.Add(ser);
                     if (ser.Contains("SLPM-66848")) { a = Color.FromArgb(230, 57, 70); b = Color.FromArgb(245, 158, 11); }
                     else if (ser.Contains("SLUS-21269")) { a = Color.FromArgb(59, 130, 246); b = Color.FromArgb(245, 176, 36); }
                     else if (ser.Contains("SLUS-21665")) { a = Color.FromArgb(236, 72, 153); b = Color.FromArgb(14, 165, 233); }
@@ -927,7 +956,7 @@ namespace Ps2NativeHub
                             if (string.Equals(c.Serial, ser, StringComparison.OrdinalIgnoreCase)) { knownTag = c.ReleaseTag; break; }
                     }
                     RemoteRelease rem = FindRemoteFor(ser, titleText, knownTag);
-                    if (rem != null) matchedTags.Add(rem.Tag);
+                    if (rem != null) matchedBaseKeys.Add(StripVersionKey(rem.Tag));
 
                     bool hasUpdate = false;
                     if (rem != null && lv != null && !string.IsNullOrEmpty(lv.updatedAt))
@@ -940,7 +969,7 @@ namespace Ps2NativeHub
                         if (File.Exists(bp)) { try { using (var tmp = Image.FromFile(bp)) banner = new Bitmap(tmp); } catch { } break; }
                     }
 
-                    _allGames.Add(new GameEntry
+                    var ge = new GameEntry
                     {
                         FolderPath = dir,
                         LauncherExe = exes.Length > 0 ? exes[0] : "",
@@ -960,15 +989,35 @@ namespace Ps2NativeHub
                         BannerImg = banner,
                         AccentA = a,
                         AccentB = b
-                    });
+                    };
+
+                    string dedupeKey = !string.IsNullOrEmpty(ser) ? ser : NormalizeKey(titleText);
+                    GameEntry existing;
+                    if (!installedBySerial.TryGetValue(dedupeKey, out existing))
+                    {
+                        installedBySerial[dedupeKey] = ge;
+                    }
+                    else
+                    {
+                        bool newHasVer = File.Exists(vf);
+                        bool oldHasVer = File.Exists(Path.Combine(existing.FolderPath, ".hub_version.json"));
+                        if ((newHasVer && !oldHasVer) ||
+                            (newHasVer == oldHasVer && Directory.GetLastWriteTimeUtc(dir) > Directory.GetLastWriteTimeUtc(existing.FolderPath)))
+                        {
+                            installedBySerial[dedupeKey] = ge;
+                        }
+                    }
                 }
             }
 
+            foreach (var ge in installedBySerial.Values)
+                _allGames.Add(ge);
+
             foreach (var c in OfficialCatalog)
             {
-                if (installedSerials.Contains(c.Serial)) continue;
+                if (installedBySerial.ContainsKey(c.Serial)) continue;
                 RemoteRelease rem = FindRemoteFor(c.Serial, c.Title, c.ReleaseTag);
-                if (rem != null) matchedTags.Add(rem.Tag);
+                if (rem != null) matchedBaseKeys.Add(StripVersionKey(rem.Tag));
                 string szLabel = rem != null && rem.Size > 0 ? string.Format("{0:0.0} MB", rem.Size / 1048576.0) : c.SizeLabel;
                 _allGames.Add(new GameEntry
                 {
@@ -991,7 +1040,7 @@ namespace Ps2NativeHub
             foreach (var r in _remoteReleases)
             {
                 if (r.Tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase)) continue;
-                if (matchedTags.Contains(r.Tag)) continue;
+                if (matchedBaseKeys.Contains(StripVersionKey(r.Tag))) continue;
                 string cleanTitle = r.Name;
                 int dash = cleanTitle.IndexOf(" - Native", StringComparison.OrdinalIgnoreCase);
                 if (dash > 0) cleanTitle = cleanTitle.Substring(0, dash).Trim();
