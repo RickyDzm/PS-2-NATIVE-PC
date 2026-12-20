@@ -78,10 +78,16 @@ RowContent build_row(int i, const Values &v, bool quit_armed) {
         r.label = "Change Keymap";
         r.value = "Configure >";
         break;
-    case Command::cheats:
+    case Command::cheats: {
+        int active = 0;
+        for (const auto &c : v.cheat_rows) if (c.enabled) ++active;
         r.label = "Cheats";
-        r.value = "Toggle >";
+        if (!v.cheat_rows.empty())
+            r.value = std::to_string(active) + "/" + std::to_string(v.cheat_rows.size()) + " ON  >";
+        else
+            r.value = "Toggle  >";
         break;
+    }
     case Command::quit:
         r.label = quit_armed ? "Confirm Quit? Press Enter / Cross again" : "Quit Game";
         r.is_danger = quit_armed;
@@ -172,26 +178,32 @@ float measure_str_w(Gdiplus::Graphics &g, const std::string &text, const Gdiplus
 }
 
 struct Theme {
-    Gdiplus::Color bg_top{242, 16, 20, 30};
-    Gdiplus::Color bg_bot{242, 12, 15, 23};
-    Gdiplus::Color border{225, 60, 74, 104};
-    Gdiplus::Color divider{180, 46, 56, 80};
-    Gdiplus::Color title{255, 244, 247, 253};
-    Gdiplus::Color subtitle{255, 148, 163, 188};
-    Gdiplus::Color text{255, 226, 232, 242};
-    Gdiplus::Color muted{255, 148, 162, 184};
-    Gdiplus::Color accent{255, 47, 128, 237};
-    Gdiplus::Color accent_bright{255, 96, 165, 250};
-    Gdiplus::Color bar_fill{245, 37, 99, 235};
-    Gdiplus::Color bar_border{255, 96, 165, 250};
+    Gdiplus::Color bg_top{245, 16, 21, 34};
+    Gdiplus::Color bg_bot{245, 11, 14, 24};
+    Gdiplus::Color border{225, 68, 84, 122};
+    Gdiplus::Color divider{165, 52, 66, 98};
+    Gdiplus::Color title{255, 248, 250, 254};
+    Gdiplus::Color subtitle{255, 148, 164, 194};
+    Gdiplus::Color section{255, 245, 198, 92};
+    Gdiplus::Color text{255, 228, 234, 244};
+    Gdiplus::Color muted{255, 148, 163, 188};
+    Gdiplus::Color accent{255, 59, 130, 246};
+    Gdiplus::Color accent_b{255, 245, 176, 36};
+    Gdiplus::Color accent_bright{255, 125, 185, 252};
+    Gdiplus::Color bar_fill_a{240, 37, 99, 235};
+    Gdiplus::Color bar_fill_b{235, 29, 78, 216};
+    Gdiplus::Color bar_border{255, 125, 185, 252};
     Gdiplus::Color danger_fill{245, 220, 38, 38};
-    Gdiplus::Color danger_border{255, 248, 113, 113};
+    Gdiplus::Color danger_border{255, 252, 165, 165};
     Gdiplus::Color warn_fill{230, 180, 83, 9};
-    Gdiplus::Color key_bg{220, 34, 42, 60};
-    Gdiplus::Color key_bg_lit{190, 20, 62, 165};
-    Gdiplus::Color key_border{210, 78, 92, 124};
-    Gdiplus::Color val_pill{200, 31, 38, 54};
-    Gdiplus::Color badge_bg{210, 29, 53, 87};
+    Gdiplus::Color key_bg{220, 30, 38, 56};
+    Gdiplus::Color key_bg_lit{195, 18, 52, 138};
+    Gdiplus::Color key_border{220, 88, 108, 148};
+    Gdiplus::Color val_pill{215, 28, 36, 54};
+    Gdiplus::Color badge_bg{220, 28, 42, 72};
+    Gdiplus::Color track_bg{160, 42, 54, 80};
+    Gdiplus::Color on_green{245, 22, 163, 74};
+    Gdiplus::Color off_slate{210, 56, 68, 94};
 };
 
 void paint_panel_shell(Gdiplus::Graphics &g, int w, int h, const Theme &t) {
@@ -203,8 +215,34 @@ void paint_panel_shell(Gdiplus::Graphics &g, int w, int h, const Theme &t) {
     add_round_rect(panel, 1.0f, 1.0f, static_cast<float>(w - 2), static_cast<float>(h - 2), 14.0f);
     Gdiplus::LinearGradientBrush grad(Gdiplus::PointF(0.0f, 0.0f), Gdiplus::PointF(0.0f, static_cast<float>(h)), t.bg_top, t.bg_bot);
     g.FillPath(&grad, &panel);
-    Gdiplus::Pen border(t.border, 1.5f);
+
+    // Top dual-gradient accent strip clipped to rounded panel shell
+    const auto st = g.Save();
+    g.SetClip(&panel);
+    Gdiplus::LinearGradientBrush strip(Gdiplus::PointF(0.0f, 0.0f), Gdiplus::PointF(static_cast<float>(w), 0.0f), t.accent_b, t.accent);
+    g.FillRectangle(&strip, 0.0f, 0.0f, static_cast<float>(w), 4.0f);
+    g.Restore(st);
+
+    Gdiplus::Pen border(t.border, 1.4f);
     g.DrawPath(&border, &panel);
+}
+
+void draw_scrollbar(Gdiplus::Graphics &g, float x, float y, float h, int total, int shown, int top, const Theme &t) {
+    if (total <= shown || h <= 0.0f) return;
+    fill_round_rect(g, x, y, 5.0f, h, 2.5f, t.track_bg, Gdiplus::Color(0, 0, 0, 0));
+    const float thumb_h = std::max(22.0f, h * static_cast<float>(shown) / static_cast<float>(total));
+    const float range = std::max(1, total - shown);
+    const float thumb_y = y + (h - thumb_h) * (static_cast<float>(top) / range);
+    fill_round_rect(g, x, thumb_y, 5.0f, thumb_h, 2.5f, t.accent_bright, Gdiplus::Color(0, 0, 0, 0));
+}
+
+void draw_toggle_pill(Gdiplus::Graphics &g, float x, float y, float w, float h, bool on, const Theme &t) {
+    fill_round_rect(g, x, y, w, h, h * 0.5f, on ? t.on_green : t.off_slate,
+                    on ? Gdiplus::Color(255, 74, 222, 128) : Gdiplus::Color(180, 96, 114, 148), 1.0f);
+    const float d = h - 6.0f;
+    const float cx = on ? (x + w - d - 3.0f) : (x + 3.0f);
+    Gdiplus::SolidBrush dot(Gdiplus::Color(255, 255, 255, 255));
+    g.FillEllipse(&dot, cx, y + 3.0f, d, d);
 }
 
 #else
@@ -390,8 +428,15 @@ bool Menu::select_at(int x, int y) {
         selected_ = now;
         return true;
     }
-    if (entry_h_ <= 0 || x < entry_x_ || x >= entry_x_ + entry_w_ || y < entry_y_ || y >= entry_y_ + kEntries * entry_h_) return false;
-    const int now = (y - entry_y_) / entry_h_;
+    if (entry_h_ <= 0 || x < entry_x_ || x >= entry_x_ + entry_w_) return false;
+    int now = -1;
+    for (int i = 0; i < kEntries; ++i) {
+        if (y >= main_row_y_[i] && y < main_row_y_[i] + entry_h_) {
+            now = i;
+            break;
+        }
+    }
+    if (now < 0) return false;
     if (now != selected_) quit_armed_ = false;
     selected_ = now;
     return true;
@@ -453,23 +498,25 @@ void Menu::draw_keys(int window_width, int window_height, const Values &values, 
         const float ry = y;
         const float rh = static_cast<float>(row_h);
         if (lit) {
-            const Gdiplus::Color fill = capture_row ? t.warn_fill : armed_danger ? t.danger_fill : t.bar_fill;
+            const Gdiplus::Color fill = capture_row ? t.warn_fill : armed_danger ? t.danger_fill : t.bar_fill_a;
             const Gdiplus::Color brd = capture_row ? Gdiplus::Color(255, 251, 191, 36) : armed_danger ? t.danger_border : t.bar_border;
-            fill_round_rect(g, px, ry + 1.0f, pw, rh - 2.0f, 6.0f, fill, brd, 1.0f);
+            fill_round_rect(g, px, ry + 1.0f, pw - (n > shown ? 10.0f * sc : 0.0f), rh - 2.0f, 6.0f, fill, brd, 1.0f);
         } else if ((index % 2) == 1 && index < n) {
-            fill_round_rect(g, px, ry + 1.0f, pw, rh - 2.0f, 6.0f, Gdiplus::Color(45, 255, 255, 255), Gdiplus::Color(0, 0, 0, 0));
+            fill_round_rect(g, px, ry + 1.0f, pw - (n > shown ? 10.0f * sc : 0.0f), rh - 2.0f, 6.0f, Gdiplus::Color(40, 255, 255, 255), Gdiplus::Color(0, 0, 0, 0));
         }
         const Gdiplus::Color fg = lit ? Gdiplus::Color(255, 255, 255, 255) : t.text;
-        draw_str(g, left, lit ? bold_f : row_f, fg, px + 10.0f * sc, ry, pw * 0.50f, rh, Gdiplus::StringAlignmentNear);
+        draw_str(g, left, lit ? bold_f : row_f, fg, px + 10.0f * sc, ry, pw * 0.48f, rh, Gdiplus::StringAlignmentNear);
         if (!right.empty()) {
-            const float kw = std::min(pw * 0.44f, std::max(64.0f * sc, measure_str_w(g, right, small_f) + 16.0f * sc));
-            const float kx = px + pw - kw - 8.0f * sc;
+            const float right_pad = (n > shown ? 16.0f : 8.0f) * sc;
+            const float kw = std::min(pw * 0.42f, std::max(64.0f * sc, measure_str_w(g, right, small_f) + 16.0f * sc));
+            const float kx = px + pw - kw - right_pad;
             fill_round_rect(g, kx, ry + 4.0f * sc, kw, rh - 8.0f * sc, 5.0f, lit ? t.key_bg_lit : t.val_pill, Gdiplus::Color(0, 0, 0, 0));
             draw_str(g, right, small_f, lit ? Gdiplus::Color(255, 255, 255, 255) : t.accent_bright, kx + 4.0f, ry, kw - 8.0f, rh, Gdiplus::StringAlignmentCenter);
         }
         y += rh;
     };
 
+    const float list_start_y = y;
     for (int r = 0; r < shown; ++r) {
         const int idx = top_ + r;
         const Values::KeyRow &row = values.key_rows[idx];
@@ -478,6 +525,7 @@ void Menu::draw_keys(int window_width, int window_height, const Values &values, 
         else
             draw_key_row(idx, row.label, row.keys, false, false);
     }
+    draw_scrollbar(g, px + pw - 6.0f * sc, list_start_y + 2.0f, shown * static_cast<float>(row_h) - 4.0f, n, shown, top_, t);
 
     y += 8.0f * sc;
     footer_y_ = out.y + static_cast<int>(y);
@@ -584,11 +632,17 @@ void Menu::draw_cheats(int window_width, int window_height, const Values &values
     const float pw = static_cast<float>(out.width - 2 * pad);
     float y = static_cast<float>(pad);
 
-    draw_str(g, "Cheats (game\\cheats.pnach)", title_f, t.title, px, y, pw * 0.75f, 28.0f * sc, Gdiplus::StringAlignmentNear);
-    if (n > shown) {
-        const std::string range = std::to_string(top_ + 1) + "-" + std::to_string(top_ + shown) + " / " + std::to_string(n);
-        fill_round_rect(g, px + pw - 74.0f * sc, y + 3.0f * sc, 74.0f * sc, 22.0f * sc, 6.0f, t.badge_bg, Gdiplus::Color(0, 0, 0, 0));
-        draw_str(g, range, small_f, t.accent_bright, px + pw - 74.0f * sc, y + 3.0f * sc, 74.0f * sc, 22.0f * sc, Gdiplus::StringAlignmentCenter);
+    int active_cheats = 0;
+    for (const auto &ch : values.cheat_rows) if (ch.enabled) ++active_cheats;
+    draw_str(g, "Cheats", title_f, t.title, px, y, pw * 0.50f, 28.0f * sc, Gdiplus::StringAlignmentNear);
+    {
+        const std::string badge = std::to_string(active_cheats) + " / " + std::to_string(n) + " ON";
+        const float bw = 78.0f * sc;
+        fill_round_rect(g, px + pw - bw, y + 3.0f * sc, bw, 22.0f * sc, 11.0f,
+                        active_cheats > 0 ? Gdiplus::Color(220, 20, 83, 45) : t.badge_bg,
+                        active_cheats > 0 ? Gdiplus::Color(255, 74, 222, 128) : Gdiplus::Color(0, 0, 0, 0), 1.0f);
+        draw_str(g, badge, small_f, active_cheats > 0 ? Gdiplus::Color(255, 134, 239, 172) : t.accent_bright,
+                 px + pw - bw, y + 3.0f * sc, bw, 22.0f * sc, Gdiplus::StringAlignmentCenter);
     }
     y += 34.0f * sc;
     {
@@ -606,6 +660,8 @@ void Menu::draw_cheats(int window_width, int window_height, const Values &values
         draw_str(g, "No cheats found. Add cheats in Launcher -> Cheats tab.", row_f, t.muted, px + 8.0f * sc, y, pw - 16.0f * sc, static_cast<float>(row_h), Gdiplus::StringAlignmentCenter);
         y += static_cast<float>(row_h);
     } else {
+        const float list_start_y = y;
+        const float row_w = pw - (n > shown ? 12.0f * sc : 0.0f);
         for (int r = 0; r < shown; ++r) {
             const int idx = top_ + r;
             const Values::CheatRow &row = values.cheat_rows[idx];
@@ -613,21 +669,21 @@ void Menu::draw_cheats(int window_width, int window_height, const Values &values
             const float ry = y;
             const float rh = static_cast<float>(row_h);
             if (lit) {
-                fill_round_rect(g, px, ry + 1.5f, pw, rh - 3.0f, 7.0f, t.bar_fill, t.bar_border, 1.0f);
+                fill_round_rect(g, px, ry + 1.5f, row_w, rh - 3.0f, 7.0f, t.bar_fill_a, t.bar_border, 1.0f);
             } else if ((idx % 2) == 1) {
-                fill_round_rect(g, px, ry + 1.5f, pw, rh - 3.0f, 7.0f, Gdiplus::Color(38, 255, 255, 255), Gdiplus::Color(0, 0, 0, 0));
+                fill_round_rect(g, px, ry + 1.5f, row_w, rh - 3.0f, 7.0f, Gdiplus::Color(32, 255, 255, 255), Gdiplus::Color(0, 0, 0, 0));
             }
             draw_str(g, row.name, lit ? bold_f : row_f, lit ? Gdiplus::Color(255, 255, 255, 255) : t.text,
-                     px + 12.0f * sc, ry, pw - 96.0f * sc, rh, Gdiplus::StringAlignmentNear);
+                     px + 12.0f * sc, ry, row_w - 72.0f * sc, rh, Gdiplus::StringAlignmentNear);
 
-            const float bw = 58.0f * sc;
-            const float bx = px + pw - bw - 8.0f * sc;
-            const Gdiplus::Color pill_bg = row.enabled ? Gdiplus::Color(230, 22, 163, 74) : (lit ? t.key_bg_lit : t.val_pill);
-            const Gdiplus::Color pill_fg = row.enabled ? Gdiplus::Color(255, 255, 255, 255) : t.muted;
-            fill_round_rect(g, bx, ry + 5.0f * sc, bw, rh - 10.0f * sc, 5.0f, pill_bg, Gdiplus::Color(0, 0, 0, 0));
-            draw_str(g, row.enabled ? "ON" : "OFF", small_f, pill_fg, bx, ry, bw, rh, Gdiplus::StringAlignmentCenter);
+            const float tw = 44.0f * sc;
+            const float th = 22.0f * sc;
+            const float tx = px + row_w - tw - 10.0f * sc;
+            const float ty = ry + (rh - th) * 0.5f;
+            draw_toggle_pill(g, tx, ty, tw, th, row.enabled, t);
             y += rh;
         }
+        draw_scrollbar(g, px + pw - 6.0f * sc, list_start_y + 2.0f, shown * static_cast<float>(row_h) - 4.0f, n, shown, top_, t);
     }
 
     y += 10.0f * sc;
@@ -635,7 +691,7 @@ void Menu::draw_cheats(int window_width, int window_height, const Values &values
     {
         const bool lit = selected_ == n;
         const float rh = static_cast<float>(row_h);
-        if (lit) fill_round_rect(g, px, y + 1.5f, pw, rh - 3.0f, 7.0f, t.bar_fill, t.bar_border, 1.0f);
+        if (lit) fill_round_rect(g, px, y + 1.5f, pw, rh - 3.0f, 7.0f, t.bar_fill_a, t.bar_border, 1.0f);
         draw_str(g, "Back to Quick Menu", lit ? bold_f : row_f, lit ? Gdiplus::Color(255, 255, 255, 255) : t.text,
                  px + 12.0f * sc, y, pw - 24.0f * sc, rh, Gdiplus::StringAlignmentNear);
         y += rh;
@@ -709,14 +765,18 @@ void Menu::draw(int window_width, int window_height, const Values &values, Pictu
 
 #ifdef _WIN32
     ensure_gdiplus();
-    const float sc = std::clamp(std::min(static_cast<float>(window_height) / 640.0f, static_cast<float>(window_width) / 960.0f), 0.72f, 1.85f);
+    const float sc = std::clamp(std::min(static_cast<float>(window_height) / 690.0f, static_cast<float>(window_width) / 960.0f), 0.72f, 1.85f);
     const int pad = static_cast<int>(20.0f * sc);
-    const int hdr_h = static_cast<int>(48.0f * sc);
-    const int row_h = static_cast<int>(34.0f * sc);
+    const int hdr_h = static_cast<int>(56.0f * sc);
+    const int row_h = static_cast<int>(33.0f * sc);
+    const int sec_h = static_cast<int>(20.0f * sc);
+    const int sec_gap = static_cast<int>(6.0f * sc);
     const int foot_h = static_cast<int>(38.0f * sc);
 
-    out.width = std::clamp(static_cast<int>(540.0f * sc), 340, std::max(340, window_width - 32));
-    out.height = pad + hdr_h + kEntries * row_h + foot_h + pad;
+    // 3 section headers (at rows 0, 3, 8) + small separator before Quit (row 11)
+    const int total_sec = 3 * sec_h + 2 * sec_gap + static_cast<int>(8.0f * sc);
+    out.width = std::clamp(static_cast<int>(560.0f * sc), 360, std::max(360, window_width - 32));
+    out.height = pad + hdr_h + total_sec + kEntries * row_h + foot_h + pad;
     out.x = std::max(0, (window_width - out.width) / 2);
     out.y = std::max(0, (window_height - out.height) / 2);
 
@@ -726,54 +786,83 @@ void Menu::draw(int window_width, int window_height, const Values &values, Pictu
     paint_panel_shell(g, out.width, out.height, t);
 
     Gdiplus::FontFamily segoe(L"Segoe UI");
-    Gdiplus::Font title_f(&segoe, 16.0f * sc, Gdiplus::FontStyleBold, Gdiplus::UnitPixel);
-    Gdiplus::Font row_f(&segoe, 13.5f * sc, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
-    Gdiplus::Font bold_f(&segoe, 13.5f * sc, Gdiplus::FontStyleBold, Gdiplus::UnitPixel);
-    Gdiplus::Font small_f(&segoe, 11.2f * sc, Gdiplus::FontStyleBold, Gdiplus::UnitPixel);
-    Gdiplus::Font hint_f(&segoe, 11.0f * sc, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    Gdiplus::Font title_f(&segoe, 17.5f * sc, Gdiplus::FontStyleBold, Gdiplus::UnitPixel);
+    Gdiplus::Font sub_f(&segoe, 10.8f * sc, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    Gdiplus::Font sec_f(&segoe, 9.8f * sc, Gdiplus::FontStyleBold, Gdiplus::UnitPixel);
+    Gdiplus::Font row_f(&segoe, 13.0f * sc, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    Gdiplus::Font bold_f(&segoe, 13.0f * sc, Gdiplus::FontStyleBold, Gdiplus::UnitPixel);
+    Gdiplus::Font small_f(&segoe, 10.8f * sc, Gdiplus::FontStyleBold, Gdiplus::UnitPixel);
+    Gdiplus::Font hint_f(&segoe, 10.6f * sc, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
 
     const float px = static_cast<float>(pad);
     const float pw = static_cast<float>(out.width - 2 * pad);
-    float y = static_cast<float>(pad);
+    float y = static_cast<float>(pad + 2);
 
-    draw_str(g, "Quick Menu", title_f, t.title, px, y, pw * 0.65f, 28.0f * sc, Gdiplus::StringAlignmentNear);
-    const float p_w = 68.0f * sc;
-    fill_round_rect(g, px + pw - p_w, y + 3.0f * sc, p_w, 22.0f * sc, 6.0f, t.badge_bg, Gdiplus::Color(0, 0, 0, 0));
-    draw_str(g, "PAUSED", small_f, t.accent_bright, px + pw - p_w, y + 3.0f * sc, p_w, 22.0f * sc, Gdiplus::StringAlignmentCenter);
+    draw_str(g, "Quick Menu", title_f, t.title, px, y, pw * 0.65f, 24.0f * sc, Gdiplus::StringAlignmentNear);
+    draw_str(g, "Game paused  •  F1 or Esc to resume", sub_f, t.subtitle, px, y + 23.0f * sc, pw * 0.72f, 16.0f * sc, Gdiplus::StringAlignmentNear);
+    const float p_w = 74.0f * sc;
+    fill_round_rect(g, px + pw - p_w, y + 4.0f * sc, p_w, 22.0f * sc, 11.0f, t.badge_bg, t.accent_b, 1.1f);
+    draw_str(g, "PAUSED", small_f, t.section, px + pw - p_w, y + 4.0f * sc, p_w, 22.0f * sc, Gdiplus::StringAlignmentCenter);
 
-    y += 34.0f * sc;
+    y += 45.0f * sc;
     {
         Gdiplus::Pen div(t.divider, 1.0f);
         g.DrawLine(&div, px, y, px + pw, y);
     }
-    y += 10.0f * sc;
+    y += 9.0f * sc;
 
     entry_x_ = out.x + pad;
     entry_y_ = out.y + static_cast<int>(y);
     entry_w_ = out.width - 2 * pad;
     entry_h_ = row_h;
 
+    const auto draw_section = [&](const char *name) {
+        draw_str(g, name, sec_f, t.section, px + 6.0f * sc, y, pw - 12.0f * sc, static_cast<float>(sec_h), Gdiplus::StringAlignmentNear);
+        y += static_cast<float>(sec_h);
+    };
+
     for (int i = 0; i < kEntries; ++i) {
+        if (i == 0) draw_section("SESSION");
+        else if (i == 3) { y += static_cast<float>(sec_gap); draw_section("DISPLAY & PICTURE"); }
+        else if (i == 8) { y += static_cast<float>(sec_gap); draw_section("CONTROLS & EXTRAS"); }
+        else if (i == kEntries - 1) {
+            y += 4.0f * sc;
+            Gdiplus::Pen sdiv(Gdiplus::Color(110, 72, 88, 124), 1.0f);
+            g.DrawLine(&sdiv, px + 6.0f * sc, y, px + pw - 6.0f * sc, y);
+            y += 4.0f * sc;
+        }
+
+        main_row_y_[i] = out.y + static_cast<int>(y);
         const RowContent r = build_row(i, values, quit_armed_);
         const bool lit = i == selected_;
         const float ry = y;
         const float rh = static_cast<float>(row_h);
 
         if (lit) {
-            const Gdiplus::Color fill = r.is_danger ? t.danger_fill : t.bar_fill;
-            const Gdiplus::Color brd = r.is_danger ? t.danger_border : t.bar_border;
-            fill_round_rect(g, px, ry + 1.5f, pw, rh - 3.0f, 7.0f, fill, brd, 1.0f);
-            fill_round_rect(g, px + 3.0f, ry + 6.0f * sc, 3.0f * sc, rh - 12.0f * sc, 1.5f,
-                            r.is_danger ? Gdiplus::Color(255, 254, 202, 202) : t.accent_bright, Gdiplus::Color(0, 0, 0, 0));
+            Gdiplus::GraphicsPath rpath;
+            add_round_rect(rpath, px, ry + 1.5f, pw, rh - 3.0f, 7.0f);
+            if (r.is_danger) {
+                Gdiplus::SolidBrush br(t.danger_fill);
+                g.FillPath(&br, &rpath);
+                Gdiplus::Pen pen(t.danger_border, 1.0f);
+                g.DrawPath(&pen, &rpath);
+            } else {
+                Gdiplus::LinearGradientBrush br(Gdiplus::PointF(px, ry), Gdiplus::PointF(px + pw, ry), t.bar_fill_a, t.bar_fill_b);
+                g.FillPath(&br, &rpath);
+                Gdiplus::Pen pen(t.bar_border, 1.0f);
+                g.DrawPath(&pen, &rpath);
+            }
+            fill_round_rect(g, px + 4.0f, ry + 7.0f * sc, 3.0f * sc, rh - 14.0f * sc, 1.5f,
+                            r.is_danger ? Gdiplus::Color(255, 254, 202, 202) : t.accent_b, Gdiplus::Color(0, 0, 0, 0));
         }
 
         const Gdiplus::Color fg = lit ? Gdiplus::Color(255, 255, 255, 255) : (r.is_danger ? t.danger_border : t.text);
-        const float left_w = r.value.empty() ? pw - 60.0f * sc : pw * 0.45f;
-        draw_str(g, r.label, lit ? bold_f : row_f, fg, px + 12.0f * sc, ry, left_w, rh, Gdiplus::StringAlignmentNear);
+        const float left_w = r.value.empty() ? pw - 60.0f * sc : pw * 0.44f;
+        draw_str(g, r.label, lit ? bold_f : row_f, fg, px + 14.0f * sc, ry, left_w, rh, Gdiplus::StringAlignmentNear);
 
         float right_edge = px + pw - 8.0f * sc;
         if (!r.hotkey.empty()) {
-            const float kw = std::max(30.0f * sc, measure_str_w(g, r.hotkey, small_f) + 14.0f * sc);
+            const float kw = std::max(32.0f * sc, measure_str_w(g, r.hotkey, small_f) + 14.0f * sc);
             const float kx = right_edge - kw;
             fill_round_rect(g, kx, ry + 6.0f * sc, kw, rh - 12.0f * sc, 5.0f,
                             lit ? t.key_bg_lit : t.key_bg, lit ? Gdiplus::Color(0, 0, 0, 0) : t.key_border, 1.0f);
@@ -782,18 +871,12 @@ void Menu::draw(int window_width, int window_height, const Values &values, Pictu
         }
 
         if (!r.value.empty()) {
-            const float vw = std::min(right_edge - (px + pw * 0.44f), std::max(72.0f * sc, measure_str_w(g, r.value, row_f) + 18.0f * sc));
+            const float vw = std::min(right_edge - (px + pw * 0.43f), std::max(76.0f * sc, measure_str_w(g, r.value, row_f) + 20.0f * sc));
             const float vx = right_edge - vw;
             fill_round_rect(g, vx, ry + 5.0f * sc, vw, rh - 10.0f * sc, 6.0f,
                             lit ? t.key_bg_lit : t.val_pill, Gdiplus::Color(0, 0, 0, 0));
             const Gdiplus::Color vc = lit ? Gdiplus::Color(255, 255, 255, 255) : (r.is_subtle ? t.muted : t.accent_bright);
             draw_str(g, r.value, lit ? bold_f : row_f, vc, vx + 4.0f, ry, vw - 8.0f, rh, Gdiplus::StringAlignmentCenter);
-        }
-
-        // Subtle separator before Quit Game
-        if (i == kEntries - 2) {
-            Gdiplus::Pen sdiv(Gdiplus::Color(90, 60, 74, 104), 1.0f);
-            g.DrawLine(&sdiv, px + 8.0f * sc, ry + rh, px + pw - 8.0f * sc, ry + rh);
         }
         y += rh;
     }
@@ -804,7 +887,7 @@ void Menu::draw(int window_width, int window_height, const Values &values, Pictu
         g.DrawLine(&div, px, y, px + pw, y);
     }
     y += 8.0f * sc;
-    draw_str(g, "Left/Right: Change   |   Enter/Cross: Select   |   F1/Esc/Circle: Resume", hint_f, t.muted, px, y, pw, 20.0f * sc, Gdiplus::StringAlignmentCenter);
+    draw_str(g, "Left/Right: Change   •   Enter/Cross: Select   •   F1/Esc/Circle: Resume", hint_f, t.muted, px, y, pw, 20.0f * sc, Gdiplus::StringAlignmentCenter);
 
     copy_argb_to_rgba(bmp, out.width, out.height, out);
 #else
@@ -875,7 +958,7 @@ void Menu::draw_note(int window_width, int window_height, const std::string &tex
     g.SetTextRenderingHint(Gdiplus::TextRenderingHintAntiAliasGridFit);
     g.Clear(Gdiplus::Color(0, 0, 0, 0));
     const Theme t;
-    fill_round_rect(g, 1.0f, 1.0f, static_cast<float>(out.width - 2), static_cast<float>(out.height - 2), 10.0f, t.bg_top, t.accent_bright, 1.5f);
+    fill_round_rect(g, 1.0f, 1.0f, static_cast<float>(out.width - 2), static_cast<float>(out.height - 2), 10.0f, t.bg_top, t.accent_b, 1.4f);
     draw_str(g, text, f, t.title, 8.0f, 0.0f, static_cast<float>(out.width - 16), static_cast<float>(out.height), Gdiplus::StringAlignmentCenter);
     copy_argb_to_rgba(bmp, out.width, out.height, out);
 #else

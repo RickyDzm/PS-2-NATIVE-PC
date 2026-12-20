@@ -89,6 +89,7 @@ private:
     int rows_y_ = 0, footer_y_ = 0;
     // where the last drawing put the entries, for the mouse
     int entry_x_ = 0, entry_y_ = 0, entry_w_ = 0, entry_h_ = 0;
+    int main_row_y_[12]{};
 };
 
 }  // namespace quickmenu

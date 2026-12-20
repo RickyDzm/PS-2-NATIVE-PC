@@ -52,6 +52,81 @@ namespace Ps2NativeLauncher
 
     internal enum DeviceKind { Keyboard, Mouse, Stick }
 
+    internal sealed class ThemedCombo : ComboBox
+    {
+        public Color BoxBg { get; set; }
+        public Color BoxBorder { get; set; }
+        public Color BoxHover { get; set; }
+        public Color BoxText { get; set; }
+        public Color BoxAccent { get; set; }
+        private bool _hover;
+
+        public ThemedCombo()
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList;
+            DrawMode = DrawMode.OwnerDrawFixed;
+            FlatStyle = FlatStyle.Flat;
+            ItemHeight = 22;
+            BoxBg = Color.FromArgb(30, 36, 54);
+            BoxBorder = Color.FromArgb(72, 86, 114);
+            BoxHover = Color.FromArgb(120, 150, 200);
+            BoxText = Color.White;
+            BoxAccent = Color.FromArgb(59, 130, 246);
+            Font = new Font("Segoe UI", 9.2f);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+
+        protected override void OnDrawItem(DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            bool sel = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+            using (var br = new SolidBrush(sel ? BoxAccent : BoxBg))
+                e.Graphics.FillRectangle(br, e.Bounds);
+            var textRect = new Rectangle(e.Bounds.X + 8, e.Bounds.Y, Math.Max(1, e.Bounds.Width - 14), e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, Items[e.Index].ToString(), Font, textRect,
+                sel ? Color.White : BoxText, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg == 0x000F) // WM_PAINT
+            {
+                using (var g = Graphics.FromHwnd(Handle))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                    var rc = new Rectangle(0, 0, Width - 1, Height - 1);
+                    using (var bg = new SolidBrush(BoxBg))
+                        g.FillRectangle(bg, 0, 0, Width, Height);
+                    using (var pen = new Pen(_hover || Focused ? BoxHover : BoxBorder, 1.2f))
+                        g.DrawRectangle(pen, rc);
+
+                    // Subtle arrow divider and crisp vector chevron
+                    int btnW = 24;
+                    using (var sep = new Pen(Color.FromArgb(90, BoxBorder.R, BoxBorder.G, BoxBorder.B), 1f))
+                        g.DrawLine(sep, Width - btnW, 5, Width - btnW, Height - 6);
+                    int cx = Width - btnW / 2;
+                    int cy = Height / 2;
+                    using (var ap = new Pen(BoxText, 1.6f))
+                    {
+                        ap.StartCap = LineCap.Round;
+                        ap.EndCap = LineCap.Round;
+                        g.DrawLines(ap, new[] { new Point(cx - 4, cy - 2), new Point(cx, cy + 2), new Point(cx + 4, cy - 2) });
+                    }
+
+                    if (SelectedIndex >= 0 && SelectedIndex < Items.Count)
+                    {
+                        var tr = new Rectangle(9, 1, Math.Max(1, Width - btnW - 12), Height - 2);
+                        TextRenderer.DrawText(g, Items[SelectedIndex].ToString(), Font, tr, BoxText,
+                            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                    }
+                }
+            }
+        }
+    }
+
     internal sealed class RoundButton : Control
     {
         public Color ColorA { get; set; }
@@ -560,6 +635,8 @@ namespace Ps2NativeLauncher
         private CheckBox _multitapChk;
         private RoundButton _playBtn;
         private Label _statusLbl;
+        private RoundButton[] _presetBtns;
+        private int _activePresetIdx = -1;
 
         // Controls & Keymap tab controls
         private ListView _keyList;
@@ -830,13 +907,13 @@ namespace Ps2NativeLauncher
                     }
                 }
 
-                // Smooth left-to-right readability gradient + bottom fade into canvas
+                // Smooth layered readability scrim + bottom fade into canvas (keeps busy banners crisp)
                 using (var leftFade = new LinearGradientBrush(new Rectangle(0, 0, header.Width, header.Height),
-                    Color.FromArgb(235, BgDark), Color.FromArgb(45, HeaderBg), 0f))
+                    Color.FromArgb(242, BgDark), Color.FromArgb(115, HeaderBg), 0f))
                     g.FillRectangle(leftFade, full);
-                using (var botFade = new LinearGradientBrush(new Rectangle(0, header.Height - 72, header.Width, 72),
+                using (var botFade = new LinearGradientBrush(new Rectangle(0, header.Height - 78, header.Width, 78),
                     Color.FromArgb(0, BgDark), BgDark, 90f))
-                    g.FillRectangle(botFade, 0, header.Height - 72, header.Width, 72);
+                    g.FillRectangle(botFade, 0, header.Height - 78, header.Width, 78);
 
                 // Vibrant top gradient accent strip (4px)
                 using (var topBar = new LinearGradientBrush(new Rectangle(0, 0, header.Width, 4), Accent, AccentB, 0f))
@@ -877,8 +954,8 @@ namespace Ps2NativeLauncher
                 {
                     var pill = new Rectangle(header.Width - 208, 22, 184, 52);
                     using (var pp = CreateRoundPath(pill, 26))
-                    using (var pbg = new SolidBrush(Color.FromArgb(175, BgDark.R, BgDark.G, BgDark.B)))
-                    using (var prim = new Pen(Color.FromArgb(170, 245, 176, 36), 1.4f))
+                    using (var pbg = new SolidBrush(Color.FromArgb(215, BgDark.R, BgDark.G, BgDark.B)))
+                    using (var prim = new Pen(Color.FromArgb(200, 245, 176, 36), 1.5f))
                     {
                         g.FillPath(pbg, pp);
                         g.DrawPath(prim, pp);
@@ -928,9 +1005,9 @@ namespace Ps2NativeLauncher
             header.Controls.Add(subLbl);
 
             // Big, Colorful Visual Device Indicator Cards (easy to spot at a glance!)
-            _kbBadge = new DeviceBadge(DeviceKind.Keyboard, "Keyboard") { Location = new Point(358, 102), Size = new Size(156, 56), AccentA = Accent, AccentB = AccentB };
-            _mouseBadge = new DeviceBadge(DeviceKind.Mouse, "Mouse") { Location = new Point(522, 102), Size = new Size(156, 56), AccentA = Accent, AccentB = AccentB };
-            _stickBadge = new DeviceBadge(DeviceKind.Stick, "Controller") { Location = new Point(686, 102), Size = new Size(156, 56), AccentA = Accent, AccentB = AccentB };
+            _kbBadge = new DeviceBadge(DeviceKind.Keyboard, "Keyboard") { Location = new Point(378, 102), Size = new Size(148, 56), AccentA = Accent, AccentB = AccentB };
+            _mouseBadge = new DeviceBadge(DeviceKind.Mouse, "Mouse") { Location = new Point(534, 102), Size = new Size(148, 56), AccentA = Accent, AccentB = AccentB };
+            _stickBadge = new DeviceBadge(DeviceKind.Stick, "Controller") { Location = new Point(690, 102), Size = new Size(148, 56), AccentA = Accent, AccentB = AccentB };
             _kbBadge.Click += (s, e) => SwitchTab(1);
             _mouseBadge.Click += (s, e) => SwitchTab(1);
             _stickBadge.Click += (s, e) => SwitchTab(1);
@@ -939,9 +1016,9 @@ namespace Ps2NativeLauncher
             header.Controls.Add(_stickBadge);
 
             // Rounded Pill Navigation Tabs
-            _tabPlayBtn = CreateTabButton("Play & Graphics", 22, 112, 124);
-            _tabControlsBtn = CreateTabButton("Controls", 152, 112, 92);
-            _tabCheatsBtn = CreateTabButton("Cheats", 250, 112, 84);
+            _tabPlayBtn = CreateTabButton("Play & Graphics", 22, 112, 126);
+            _tabControlsBtn = CreateTabButton("Controls", 154, 112, 88);
+            _tabCheatsBtn = CreateTabButton("Cheats", 248, 112, 114);
             _tabPlayBtn.Click += (s, e) => SwitchTab(0);
             _tabControlsBtn.Click += (s, e) => SwitchTab(1);
             _tabCheatsBtn.Click += (s, e) => SwitchTab(2);
@@ -1079,16 +1156,17 @@ namespace Ps2NativeLauncher
             _paceBox = AddCombo(perfCard, 578, 36, 222, new[] { "Default (60 Hz Synced)", "30 FPS (Console)", "60 FPS / Off", "120 FPS (Turbo 2x)", "240 FPS (Turbo 4x)", "Unlimited (Turbo)", "Audio Paced" });
 
             AddLabel(perfCard, "Quick Preset:", 16, 76);
-            var p1 = CreateSecondaryButton("Fast 1x", 112, 71, 78, 26);
-            var p2 = CreateSecondaryButton("Balanced 2x", 196, 71, 96, 26);
-            var p3 = CreateSecondaryButton("HD 3x", 298, 71, 76, 26);
-            var p4 = CreateSecondaryButton("4K 4x", 380, 71, 76, 26);
-            var p5 = CreateSecondaryButton("60 FPS Boost", 462, 71, 108, 26);
-            p1.Click += (s, e) => ApplyPreset(1, 1, 100, 0, "Fast 1x preset applied");
-            p2.Click += (s, e) => ApplyPreset(2, 1, 100, 0, "Balanced 2x preset applied");
-            p3.Click += (s, e) => ApplyPreset(3, 1, 100, 0, "HD 3x preset applied");
-            p4.Click += (s, e) => ApplyPreset(4, 2, 100, 0, "4K 4x preset applied (heavy GPU)");
-            p5.Click += (s, e) => ApplyPreset(2, 1, 200, 2, "60 FPS Boost preset applied (2x + EE 200%)");
+            var p1 = CreateSecondaryButton("Fast 1x", 112, 70, 78, 28);
+            var p2 = CreateSecondaryButton("Balanced 2x", 196, 70, 96, 28);
+            var p3 = CreateSecondaryButton("HD 3x", 298, 70, 76, 28);
+            var p4 = CreateSecondaryButton("4K 4x", 380, 70, 76, 28);
+            var p5 = CreateSecondaryButton("60 FPS Boost", 462, 70, 112, 28);
+            _presetBtns = new[] { p1, p2, p3, p4, p5 };
+            p1.Click += (s, e) => { ApplyPreset(1, 1, 100, 0, "Fast 1x preset applied"); SetActivePreset(0); };
+            p2.Click += (s, e) => { ApplyPreset(2, 1, 100, 0, "Balanced 2x preset applied"); SetActivePreset(1); };
+            p3.Click += (s, e) => { ApplyPreset(3, 1, 100, 0, "HD 3x preset applied"); SetActivePreset(2); };
+            p4.Click += (s, e) => { ApplyPreset(4, 2, 100, 0, "4K 4x preset applied (heavy GPU)"); SetActivePreset(3); };
+            p5.Click += (s, e) => { ApplyPreset(2, 1, 200, 2, "60 FPS Boost preset applied (2x + EE 200%)"); SetActivePreset(4); };
             perfCard.Controls.AddRange(new Control[] { p1, p2, p3, p4, p5 });
 
             _multitapChk = AddCheck(perfCard, "Enable Multitap (up to 4 Sticks on Port 1)", 16, 104, false);
@@ -1523,17 +1601,56 @@ namespace Ps2NativeLauncher
             parent.Controls.Add(new Label { Text = text, UseMnemonic = false, ForeColor = TextMuted, BackColor = CardBg, Font = new Font("Segoe UI", 8.2f), AutoSize = true, Location = new Point(x, y) });
         }
 
-        private static ComboBox AddCombo(Control parent, int x, int y, int w, string[] items)
+        private ComboBox AddCombo(Control parent, int x, int y, int w, string[] items)
         {
-            var cb = new ComboBox
+            var cb = new ThemedCombo
             {
-                Location = new Point(x, y), Width = w, DropDownStyle = ComboBoxStyle.DropDownList,
-                BackColor = InputBg, ForeColor = TextMain, FlatStyle = FlatStyle.Flat
+                Location = new Point(x, y),
+                Width = w,
+                Height = 26,
+                BoxBg = InputBg,
+                BoxBorder = CardBorder,
+                BoxHover = AccentB,
+                BoxText = TextMain,
+                BoxAccent = Accent
             };
             cb.Items.AddRange(items);
             cb.SelectedIndex = 0;
             parent.Controls.Add(cb);
             return cb;
+        }
+
+        private void SetActivePreset(int idx)
+        {
+            _activePresetIdx = idx;
+            if (_presetBtns == null) return;
+            for (int i = 0; i < _presetBtns.Length; i++)
+            {
+                bool on = i == _activePresetIdx;
+                _presetBtns[i].IsGradient = on;
+                _presetBtns[i].ColorA = on ? Accent : InputBg;
+                _presetBtns[i].ColorB = on ? AccentB : InputBg;
+                _presetBtns[i].BorderCol = on ? AccentB : CardBorder;
+                _presetBtns[i].TextCol = on ? AccentText : TextMain;
+                _presetBtns[i].Invalidate();
+            }
+        }
+
+        private void UpdateCheatsTabBadge()
+        {
+            if (_tabCheatsBtn == null) return;
+            int total = _cheats.Count;
+            if (total == 0)
+            {
+                _tabCheatsBtn.Text = "Cheats";
+            }
+            else
+            {
+                int on = 0;
+                foreach (var c in _cheats) if (c.Enabled) on++;
+                _tabCheatsBtn.Text = "Cheats (" + on + "/" + total + ")";
+            }
+            _tabCheatsBtn.Invalidate();
         }
 
         private static CheckBox AddCheck(Control parent, string text, int x, int y, bool checkedVal)
@@ -1914,6 +2031,7 @@ namespace Ps2NativeLauncher
             foreach (var c in _cheats)
                 _cheatList.Items.Add(c.Name, c.Enabled);
             _cheatList.EndUpdate();
+            UpdateCheatsTabBadge();
         }
 
         private void SaveCheats()
@@ -1942,6 +2060,7 @@ namespace Ps2NativeLauncher
                 File.WriteAllText(Path.Combine(gameDir, "cheats_disabled.txt"), dis.ToString(), new UTF8Encoding(false));
             }
             catch { }
+            UpdateCheatsTabBadge();
         }
 
         private void ShowSelectedCheat()
