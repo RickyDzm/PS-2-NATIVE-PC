@@ -19,7 +19,8 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 | :-: | :--- | :---: | :---: | :--- | :--- |
 | 1 | **Sengoku Basara 2 Heroes** | `SLPM-66848` | Rilis v1.0 | [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes) · [`sengoku-basara-2-heroes-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.0) | [Sengoku.Basara.2.Heroes.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.0/Sengoku.Basara.2.Heroes.v1.0.zip) (`43.02 MB`) |
 | 2 | **Bully (USA)** | `SLUS-21269` | Rilis v1.0 | [`bully`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully) · [`bully-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.0) | [Bully.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.0/Bully.v1.0.zip) (`36.27 MB`) |
-| 3 | **The Simpsons Game** | `SLUS-21665` | Rilis v1.0 | [`the-simpsons-game`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`the-simpsons-game-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.0) | [The.Simpsons.Game.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.0/The.Simpsons.Game.v1.0.zip) (`39.15 MB`) |
+| 3 | **The Simpsons Game** | `SLUS-21665` | Rilis v1.0 | [`the-simpsons-game`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`the-simpsons-game-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.0) | [The.Simpsons.Game.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.0/The.Simpsons.Game.v1.0.zip) (`39.81 MB`) |
+| 4 | **The Warriors** | `SLUS-21215` | Rilis v1.0 | [`the-warriors`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors) · [`the-warriors-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.0) | [The.Warriors.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.0/The.Warriors.v1.0.zip) (`53.76 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
@@ -35,6 +36,11 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 > - **163 unit C++ + 217 program VU1 + 2 program VU0** terkompilasi native di dalam runner (`CRC BBE4D862`), termasuk cache modul dinamis `ee-live` (`.dll`) untuk jalan tanpa compiler.
 > - **6 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health (Main Character), Infinite Health (Partner), Infinite Blue Power Bar, Max Power Bar After 1 Pick-Up, Infinite Shield Powerup On Pickup, dan `60 FPS (Use EE Speed 150%)`.
 > - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
+
+> **Detail Rilis — The Warriors (`SLUS-21215`):**
+> - **254 unit C++ + 375 program VU1** terkompilasi native di dalam runner dengan patch **Widescreen 16:9** (`CRC B99A75DE`).
+> - **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Max Infinite Health (Slot 1–4), Infinite Rage, Infinite Item Usage, Max Items (Upon Usage), Infinite Time (Timed Missions), Max Money / Flash / Spray Paint / Powercuffs / Handcuff Keys, Max Score, Max Points & Infinite Credits (Armies of the Night), `60 FPS BETA (R2+Up ON / R2+Down OFF)`, dan `480p Progressive Mode`.
+> - Ikon & banner kustom terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
 
