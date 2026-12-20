@@ -88,11 +88,15 @@ foreach ($dirName in @('vu1', 'vu0', 'overlays', 'programs')) {
         Copy-Item -Path (Join-Path $src '*') -Destination $dst -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
-foreach ($fileName in @('entries.txt', 'patches.txt', 'toggles.txt', 'hooks.txt', 'keys.ini', 'cheats.pnach', 'cheats_disabled.txt', 'icon.ico', 'banner.jpg', 'banner.png')) {
+foreach ($fileName in @('entries.txt', 'patches.txt', 'toggles.txt', 'hooks.txt', 'keys.ini', 'cheats.pnach', 'cheats_disabled.txt', 'icon.ico', 'banner.jpg', 'banner.png', 'creator_logo.png')) {
     $src = Join-Path $gameSrcDir $fileName
     if (Test-Path -LiteralPath $src) {
         Copy-Item -LiteralPath $src -Destination (Join-Path $gameDstDir $fileName) -Force
     }
+}
+$sharedLogo = Join-Path $PSScriptRoot 'creator_logo.png'
+if ((Test-Path -LiteralPath $sharedLogo) -and -not (Test-Path -LiteralPath (Join-Path $gameDstDir 'creator_logo.png'))) {
+    Copy-Item -LiteralPath $sharedLogo -Destination (Join-Path $gameDstDir 'creator_logo.png') -Force
 }
 if ($IncludeEeLive) {
     $eeSrc = Join-Path $gameSrcDir 'ee-live'

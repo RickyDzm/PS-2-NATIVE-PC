@@ -490,6 +490,7 @@ namespace Ps2NativeLauncher
         private Color AccentText = Color.White;
         private Image _heroIcon;
         private Image _bannerArt;
+        private Image _creatorLogo;
 
         private static readonly KeyActionDef[] KeyActions =
         {
@@ -653,6 +654,10 @@ namespace Ps2NativeLauncher
                 {
                     string bp = Path.Combine(gameDir, bn);
                     if (File.Exists(bp)) { using (var tmp = Image.FromFile(bp)) _bannerArt = new Bitmap(tmp); break; }
+                }
+                foreach (var cl in new[] { Path.Combine(gameDir, "creator_logo.png"), Path.Combine(_baseDir, "creator_logo.png") })
+                {
+                    if (File.Exists(cl)) { using (var tmp = Image.FromFile(cl)) _creatorLogo = new Bitmap(tmp); break; }
                 }
             }
             catch { }
@@ -868,6 +873,32 @@ namespace Ps2NativeLauncher
                         badgeRect, AccentText, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                 }
 
+                // Creator signature pill badge (top-right of hero banner)
+                {
+                    var pill = new Rectangle(header.Width - 208, 22, 184, 52);
+                    using (var pp = CreateRoundPath(pill, 26))
+                    using (var pbg = new SolidBrush(Color.FromArgb(175, BgDark.R, BgDark.G, BgDark.B)))
+                    using (var prim = new Pen(Color.FromArgb(170, 245, 176, 36), 1.4f))
+                    {
+                        g.FillPath(pbg, pp);
+                        g.DrawPath(prim, pp);
+                    }
+                    if (_creatorLogo != null)
+                    {
+                        var lr = new Rectangle(pill.X + 6, pill.Y + 6, 40, 40);
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(_creatorLogo, lr);
+                    }
+                    using (var fName = new Font("Segoe UI", 9.6f, FontStyle.Bold))
+                    using (var fSub = new Font("Segoe UI", 7.2f, FontStyle.Bold))
+                    using (var brGold = new SolidBrush(Color.FromArgb(252, 211, 77)))
+                    using (var brSub = new SolidBrush(Color.FromArgb(200, 212, 232)))
+                    {
+                        g.DrawString("Ricky_Dzm", fName, Brushes.White, pill.X + 52, pill.Y + 9);
+                        g.DrawString("THE CHILL BUILDER", fSub, brGold, pill.X + 53, pill.Y + 28);
+                    }
+                }
+
                 // Subtle bottom divider line
                 using (var div = new Pen(Color.FromArgb(140, CardBorder), 1f))
                     g.DrawLine(div, 22, header.Height - 1, header.Width - 22, header.Height - 1);
@@ -934,6 +965,17 @@ namespace Ps2NativeLauncher
                 Location = new Point(22, 10)
             };
             footer.Controls.Add(hotkeyLbl);
+
+            var wmLbl = new Label
+            {
+                Text = "Port by Ricky_Dzm",
+                UseMnemonic = false,
+                ForeColor = Color.FromArgb(245, 198, 92),
+                Font = new Font("Segoe UI", 8.0f, FontStyle.Bold),
+                AutoSize = true,
+                Location = new Point(734, 10)
+            };
+            footer.Controls.Add(wmLbl);
 
             var openBtn = CreateSecondaryButton("Open saves", 22, 34, 106, 36);
             openBtn.Click += (s, e) => OpenSavesFolder();

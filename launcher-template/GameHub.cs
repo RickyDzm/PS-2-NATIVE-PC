@@ -235,14 +235,23 @@ namespace Ps2NativeHub
         private FlowLayoutPanel _grid;
         private TextBox _searchBox;
         private Label _countLbl;
+        private Image _creatorLogo;
 
         public HubForm(string rootDir)
         {
             _rootDir = rootDir;
             _gamesDir = Path.Combine(rootDir, "Games");
 
+            try
+            {
+                Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                string logoPath = Path.Combine(rootDir, "creator_logo.png");
+                if (File.Exists(logoPath)) using (var tmp = Image.FromFile(logoPath)) _creatorLogo = new Bitmap(tmp);
+            }
+            catch { }
+
             Text = "PS2 Native PC Hub - Ricky_Dzm";
-            ClientSize = new Size(1010, 620);
+            ClientSize = new Size(1010, 646);
             MinimumSize = new Size(760, 500);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(14, 17, 26);
@@ -268,14 +277,21 @@ namespace Ps2NativeHub
 
         private void BuildUi()
         {
-            var header = new Panel { Dock = DockStyle.Top, Width = 1010, Height = 84, BackColor = Color.FromArgb(20, 24, 38) };
+            var header = new Panel { Dock = DockStyle.Top, Width = 1010, Height = 88, BackColor = Color.FromArgb(20, 24, 38) };
             header.Paint += (s, e) =>
             {
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
                 using (var top = new LinearGradientBrush(new Rectangle(0, 0, header.Width, 4),
-                    Color.FromArgb(236, 72, 153), Color.FromArgb(14, 165, 233), 0f))
-                    e.Graphics.FillRectangle(top, 0, 0, header.Width, 4);
+                    Color.FromArgb(245, 176, 36), Color.FromArgb(236, 72, 153), 0f))
+                    g.FillRectangle(top, 0, 0, header.Width, 4);
+                if (_creatorLogo != null)
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.DrawImage(_creatorLogo, new Rectangle(22, 16, 56, 56));
+                }
                 using (var pen = new Pen(Color.FromArgb(46, 56, 82)))
-                    e.Graphics.DrawLine(pen, 0, header.Height - 1, header.Width, header.Height - 1);
+                    g.DrawLine(pen, 0, header.Height - 1, header.Width, header.Height - 1);
             };
 
             var title = new Label
@@ -284,16 +300,16 @@ namespace Ps2NativeHub
                 Font = new Font("Segoe UI", 19f, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
-                Location = new Point(24, 16),
+                Location = new Point(90, 17),
                 BackColor = Color.Transparent
             };
             _countLbl = new Label
             {
                 Text = "0 games ready",
                 Font = new Font("Segoe UI", 8.8f),
-                ForeColor = Color.FromArgb(164, 178, 204),
+                ForeColor = Color.FromArgb(245, 198, 92),
                 AutoSize = true,
-                Location = new Point(26, 52),
+                Location = new Point(92, 53),
                 BackColor = Color.Transparent
             };
 
@@ -316,6 +332,23 @@ namespace Ps2NativeHub
 
             header.Controls.AddRange(new Control[] { title, _countLbl, _searchBox, refreshBtn, openBtn });
             Controls.Add(header);
+
+            var footer = new Panel { Dock = DockStyle.Bottom, Height = 30, BackColor = Color.FromArgb(18, 22, 34) };
+            footer.Paint += (s, e) =>
+            {
+                using (var pen = new Pen(Color.FromArgb(42, 52, 76)))
+                    e.Graphics.DrawLine(pen, 0, 0, footer.Width, 0);
+            };
+            var wm = new Label
+            {
+                Text = "Built by Ricky_Dzm  •  The Chill Builder  •  Ngulik • Build • Repeat",
+                Font = new Font("Segoe UI", 8.0f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(245, 198, 92),
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+            footer.Controls.Add(wm);
+            Controls.Add(footer);
 
             _grid = new FlowLayoutPanel
             {
@@ -430,7 +463,7 @@ namespace Ps2NativeHub
                 _grid.Controls.Add(new GameCard(g));
                 shown++;
             }
-            _countLbl.Text = shown + (shown == 1 ? " game ready" : " games ready");
+            _countLbl.Text = "Ricky_Dzm  •  " + shown + (shown == 1 ? " game ready" : " games ready");
             _grid.ResumeLayout();
         }
 
