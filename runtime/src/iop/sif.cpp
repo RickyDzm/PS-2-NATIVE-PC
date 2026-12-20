@@ -710,6 +710,7 @@ void command(std::uint32_t src, std::uint32_t size) {
 
 bool g_fileio_async = false;
 std::uint32_t g_fileio_result = 0;
+std::map<int, std::pair<std::vector<ps2::disc::DirEntry>, std::size_t>> g_open_dirs;
 char g_loadfile_version[4] = {'3', '0', '0', '0'};
 
 void read_reboot_image(const std::string &image_path) {
@@ -1276,6 +1277,46 @@ bool fileio_async(std::uint32_t method, std::uint32_t args, std::uint32_t, std::
         fileio_reply(args, 23, {result, 0, 0, 0});
         return true;
     }
+    case 9: {
+        const std::string path = text(12);
+        if (!path.starts_with("cdrom")) {
+            fileio_reply(args, 9, {static_cast<std::uint32_t>(-19), 0, 0, 0});
+            return true;
+        }
+        static int next_dfd = 100;
+        const int dfd = next_dfd++;
+        auto &dirs = g_open_dirs;
+        dirs[dfd] = {ps2::disc::list_dir(path), 0};
+        fileio_reply(args, 9, {static_cast<std::uint32_t>(dfd), 0, 0, 0});
+        return true;
+    }
+    case 10: {
+        const int dfd = static_cast<int>(word(12));
+        g_open_dirs.erase(dfd);
+        fileio_reply(args, 10, {0, 0, 0, 0});
+        return true;
+    }
+    case 11: {
+        const int dfd = static_cast<int>(word(12));
+        const std::uint32_t dst = word(16) & (kRamSize - 1);
+        auto it = g_open_dirs.find(dfd);
+        if (it == g_open_dirs.end() || it->second.second >= it->second.first.size()) {
+            fileio_reply(args, 11, {0, 0, 0, 0});
+            return true;
+        }
+        const auto &e = it->second.first[it->second.second++];
+        if (dst + 320 <= kRamSize) {
+            std::memset(g_ram + dst, 0, 320);
+            store<std::uint32_t>(g_ram + dst + 0, e.directory ? 0x1000u : 0x2000u);
+            store<std::uint32_t>(g_ram + dst + 8, e.size);
+            const std::string name = e.directory ? e.name : e.name + ";1";
+            const std::size_t nlen = std::min<std::size_t>(name.size(), 255);
+            std::memcpy(g_ram + dst + 64, name.data(), nlen);
+            watch_span(dst, 320, "sif:dread");
+        }
+        fileio_reply(args, 11, {1, 0, 0, 0});
+        return true;
+    }
     default:
         std::fprintf(stderr, "[fileio] async method %u\n", method);
         fileio_reply(args, method, {static_cast<std::uint32_t>(-1), 0, 0, 0});
@@ -1634,6 +1675,7 @@ void reset() {
     g_iop_rpc_packet_reply.fill(0);
     g_fileio_async = false;
     g_fileio_result = 0;
+    g_open_dirs.clear();
 }
 
 std::uint32_t get_reg(std::uint32_t reg) {
