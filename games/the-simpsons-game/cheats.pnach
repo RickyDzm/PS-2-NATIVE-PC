@@ -1,0 +1,7 @@
+gametitle=The Simpsons Game [NTSC-U] (SLUS-21665)
+
+[60 FPS (Use EE Speed 150%)]
+patch=1,EE,002158A4,word,14800011
+
+[Infinite Blue Power Bar]
+patch=1,EE,0029E274,word,00000000
