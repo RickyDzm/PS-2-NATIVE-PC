@@ -597,6 +597,7 @@ namespace Ps2NativeLauncher
             new KeyActionDef("rage", "Rage (L3 + R3)", "Special Combos", "V")
         };
 
+        private const string AppVersion = "v1.1";
         private readonly string _baseDir;
         private readonly string _settingsPath;
         private readonly GameManifest _manifest;
@@ -714,7 +715,7 @@ namespace Ps2NativeLauncher
             _manifest = manifest;
             _settingsPath = Path.Combine(_baseDir, "launcher_settings.json");
 
-            Text = string.IsNullOrWhiteSpace(manifest.title) ? "PS2 Native Game Launcher" : manifest.title + " - Launcher";
+            Text = (string.IsNullOrWhiteSpace(manifest.title) ? "PS2 Native Game Launcher" : manifest.title + " - Launcher") + " " + AppVersion;
             try
             {
                 string gameDir = Path.Combine(_baseDir, manifest.gameDir ?? "game");
@@ -1048,12 +1049,12 @@ namespace Ps2NativeLauncher
 
             var wmLbl = new Label
             {
-                Text = "Port by Ricky_Dzm",
+                Text = "Port by Ricky_Dzm  â€¢  " + AppVersion,
                 UseMnemonic = false,
                 ForeColor = Color.FromArgb(245, 198, 92),
                 Font = new Font("Segoe UI", 8.0f, FontStyle.Bold),
                 AutoSize = true,
-                Location = new Point(734, 10)
+                Location = new Point(698, 10)
             };
             footer.Controls.Add(wmLbl);
 
