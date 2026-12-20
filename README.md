@@ -22,7 +22,7 @@
 ## Fitur Launcher
 
 - **Tema Kustom Crash Bandicoot:** Gradasi Wumpa Orange & Elemental Cyan dengan banner kuil hutan elemen dan badge `Ricky_Dzm`.
-- **20 Cheat Siap Pakai:** Tab **Cheats** dengan counter live (`X/20`), Enable/Disable All, editor kode, dan import `.pnach`.
+- **10 Cheat Siap Pakai:** Tab **Cheats** dengan counter live (`X/10`), Enable/Disable All, editor kode, dan import `.pnach`.
 - **F1 Quick Menu 100% Solid:** Pause overlay kontras tinggi (nol tembus logo game) dengan section **SESSION**, **DISPLAY & PICTURE**, **CONTROLS & EXTRAS**, dan toggle switch cheats.
 - **Grafis & Performa Lengkap:** Resolusi internal `1x`–`4x (4K)`, Widescreen `16:9`, Mipmapping, Deinterlacing, 2D Sharpness, Picture Style (`F2`), dan pilihan **EE Speed / Frame Pace**.
 - **5 Quick Preset 1-Klik:** `Fast 1x`, `Balanced 2x`, `HD 3x`, `4K 4x`, dan `60 FPS Boost`.

@@ -3,20 +3,9 @@ gametitle=Crash Bandicoot: The Wrath of Cortex
 [Infinite Lives (99)]
 patch=1,EE,10648D30,extended,00000063
 
-[Max Lives Always 99]
-patch=1,EE,201CC0CC,extended,00000000
-patch=1,EE,201CC0C0,extended,24020063
-
-[Invincible (Kebal - v1.0, Select Off)]
+[Invincible (Kebal, Select Off)]
 patch=1,EE,E001FFFE,extended,11D56642
 patch=1,EE,1059AD5E,extended,00000087
-
-[Invincible (Kebal - v1.1)]
-patch=1,EE,1059C41E,extended,00000064
-
-[Select to Stop Invincibility (v1.1)]
-patch=1,EE,D1D4F5C2,extended,0000FFFE
-patch=1,EE,1059C41E,extended,00000001
 
 [Super Jump / Moon Jump (Hold X)]
 patch=1,EE,D1D56642,extended,0000BFFF
@@ -44,27 +33,6 @@ patch=1,EE,201F9400,extended,00000000
 
 [Stage 1 - All Items (Arctic Antics)]
 patch=1,EE,705A6E64,extended,001003FF
-
-[Stage 1 - Crystal]
-patch=1,EE,705A6E64,extended,00000008
-
-[Stage 1 - Clear Gem]
-patch=1,EE,705A6E64,extended,00000020
-
-[Stage 1 - Red Gem]
-patch=1,EE,705A6E64,extended,00000040
-
-[Stage 1 - Green Gem]
-patch=1,EE,705A6E64,extended,00000080
-
-[Stage 1 - Blue Gem]
-patch=1,EE,705A6E65,extended,00000001
-
-[Stage 1 - Yellow Gem]
-patch=1,EE,705A6E65,extended,00000002
-
-[Stage 1 - Purple Gem]
-patch=1,EE,705A6E65,extended,00000004
 
 [Widescreen 16:9 Hack]
 patch=1,EE,20113500,extended,3C013F11
