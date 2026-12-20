@@ -23,10 +23,11 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 
 | # | Judul Game | Serial | Status | Branch / Tag | Unduh Portabel |
 | :-: | :--- | :---: | :---: | :--- | :--- |
-| 1 | **Sengoku Basara 2 Heroes** | `SLPM-66848` | Rilis v1.2 | [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes) · [`sengoku-basara-2-heroes-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2.1) | [Sengoku.Basara.2.Heroes.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.2.1/Sengoku.Basara.2.Heroes.v1.2.1.zip) (`43.02 MB`) |
-| 2 | **Bully (USA)** | `SLUS-21269` | Rilis v1.2 | [`bully`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully) · [`bully-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.2.1) | [Bully.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.2.1/Bully.v1.2.1.zip) (`36.27 MB`) |
-| 3 | **The Simpsons Game** | `SLUS-21665` | Rilis v1.2 | [`the-simpsons-game`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`the-simpsons-game-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.2.1) | [The.Simpsons.Game.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.2.1/The.Simpsons.Game.v1.2.1.zip) (`39.81 MB`) |
-| 4 | **The Warriors** | `SLUS-21215` | Rilis v1.2 | [`the-warriors`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors) · [`the-warriors-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.1) | [The.Warriors.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.1/The.Warriors.v1.2.1.zip) (`53.76 MB`) |
+| 1 | **Sengoku Basara 2 Heroes** | `SLPM-66848` | Rilis v1.2.1 | [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes) · [`sengoku-basara-2-heroes-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2.1) | [Sengoku.Basara.2.Heroes.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.2.1/Sengoku.Basara.2.Heroes.v1.2.1.zip) (`43.02 MB`) |
+| 2 | **Bully (USA)** | `SLUS-21269` | Rilis v1.2.1 | [`bully`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully) · [`bully-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.2.1) | [Bully.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.2.1/Bully.v1.2.1.zip) (`36.27 MB`) |
+| 3 | **The Simpsons Game** | `SLUS-21665` | Rilis v1.2.1 | [`the-simpsons-game`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`the-simpsons-game-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.2.1) | [The.Simpsons.Game.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.2.1/The.Simpsons.Game.v1.2.1.zip) (`39.81 MB`) |
+| 4 | **The Warriors** | `SLUS-21215` | Rilis v1.2.1 | [`the-warriors`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors) · [`the-warriors-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.1) | [The.Warriors.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.1/The.Warriors.v1.2.1.zip) (`53.76 MB`) |
+| 5 | **Crash Bandicoot: The Wrath of Cortex** | `SLUS-20238` | Rilis v1.2.1 | [`crash-bandicoot-wrath-of-cortex`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-bandicoot-wrath-of-cortex) · [`crash-wrath-of-cortex-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.1) | [Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-wrath-of-cortex-v1.2.1/Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.1.zip) (`27.24 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
@@ -47,6 +48,11 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 > - **254 unit C++ + 375 program VU1** terkompilasi native di dalam runner dengan patch **Widescreen 16:9** (`CRC B99A75DE`).
 > - **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Max Infinite Health (Slot 1–4), Infinite Rage, Infinite Item Usage, Max Items (Upon Usage), Infinite Time (Timed Missions), Max Money / Flash / Spray Paint / Powercuffs / Handcuff Keys, Max Score, Max Points & Infinite Credits (Armies of the Night), `60 FPS BETA (R2+Up ON / R2+Down OFF)`, dan `480p Progressive Mode`.
 > - Ikon & banner kustom terpasang di launcher, runner `.exe`, dan Hub.
+
+> **Detail Rilis — Crash Bandicoot: The Wrath of Cortex (`SLUS-20238`):**
+> - **95 unit C++ + 335 program VU1** terkompilasi native di dalam runner (`CRC 67040242`), berjalan **60 FPS stabil**.
+> - **10 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`, termasuk Invincible & Super Jump hasil dekripsi **OmniConvertCS**): Infinite Lives (99), Invincible (Kebal, Select Off), Super Jump / Moon Jump (Hold X), Always Low Time / Freeze Timer, All Powers Unlocked, Unlock All Worlds / Levels, Get Wumpa/Lives/Masks Anywhere, Hit Anywhere With Spin, Stage 1 - All Items (Arctic Antics), dan Widescreen 16:9 Hack.
+> - Ikon & banner kustom tema **Wumpa Orange → Elemental Cyan** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
 
