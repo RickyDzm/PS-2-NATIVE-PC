@@ -4,8 +4,11 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.IO.Compression;
+using System.Net;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
@@ -20,6 +23,18 @@ namespace Ps2NativeHub
         public string quickDir { get; set; }
     }
 
+    internal sealed class CatalogGame
+    {
+        public string Title;
+        public string Serial;
+        public string Tag;
+        public string SizeLabel;
+        public string DownloadUrl;
+        public string ReleaseUrl;
+        public Color AccentA;
+        public Color AccentB;
+    }
+
     internal sealed class GameEntry
     {
         public string FolderPath;
@@ -29,6 +44,11 @@ namespace Ps2NativeHub
         public int CheatCount;
         public int StateCount;
         public bool HasMemcard;
+        public bool IsInstalled;
+        public string Tag;
+        public string SizeLabel;
+        public string DownloadUrl;
+        public string ReleaseUrl;
         public Image IconImg;
         public Image BannerImg;
         public Color AccentA;
@@ -73,12 +93,14 @@ namespace Ps2NativeHub
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var r = new Rectangle(1, 1, Width - 3, Height - 3);
-            int d = _hover ? 20 : 0;
+            int d = _hover && Enabled ? 20 : 0;
             using (var p = HubForm.RoundPath(r, Radius))
             {
                 if (IsGradient)
                 {
-                    using (var br = new LinearGradientBrush(r, Shift(ColorA, d), Shift(ColorB, d), 10f))
+                    Color ca = Enabled ? Shift(ColorA, d) : Color.FromArgb(46, 54, 74);
+                    Color cb = Enabled ? Shift(ColorB, d) : Color.FromArgb(46, 54, 74);
+                    using (var br = new LinearGradientBrush(r, ca, cb, 10f))
                         g.FillPath(br, p);
                 }
                 else
@@ -89,7 +111,7 @@ namespace Ps2NativeHub
                         g.DrawPath(pen, p);
                 }
             }
-            TextRenderer.DrawText(g, Text, Font, r, TextCol,
+            TextRenderer.DrawText(g, Text, Font, r, Enabled ? TextCol : Color.FromArgb(180, 192, 214),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
     }
@@ -97,18 +119,25 @@ namespace Ps2NativeHub
     internal sealed class GameCard : Panel
     {
         public GameEntry Entry { get; private set; }
+        private readonly string _gamesDir;
+        private readonly Action _onInstalled;
+        private readonly HubButton _primaryBtn;
         private bool _hover;
+        private bool _busy;
+        private string _statusOverride;
 
-        public GameCard(GameEntry entry)
+        public GameCard(GameEntry entry, string gamesDir, Action onInstalled)
         {
             Entry = entry;
+            _gamesDir = gamesDir;
+            _onInstalled = onInstalled;
             Size = new Size(304, 240);
             Margin = new Padding(10);
             BackColor = Color.FromArgb(14, 17, 26);
             Cursor = Cursors.Hand;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
 
-            var playBtn = new HubButton("PLAY", 16, 186, 178, 38)
+            _primaryBtn = new HubButton(entry.IsInstalled ? "PLAY" : "Download", 16, 186, 178, 38)
             {
                 IsGradient = true,
                 ColorA = entry.AccentA,
@@ -117,22 +146,156 @@ namespace Ps2NativeHub
                 Font = new Font("Segoe UI", 9.8f, FontStyle.Bold),
                 Radius = 9
             };
-            playBtn.Click += (s, e) => Launch(entry);
+            _primaryBtn.Click += (s, e) =>
+            {
+                if (Entry.IsInstalled) Launch(Entry);
+                else StartDownload();
+            };
 
-            var dirBtn = new HubButton("Folder", 202, 186, 86, 38)
+            var secBtn = new HubButton(entry.IsInstalled ? "Folder" : "GitHub", 202, 186, 86, 38)
             {
                 ColorA = Color.FromArgb(32, 38, 54),
                 TextCol = Color.FromArgb(224, 232, 246),
                 Font = new Font("Segoe UI", 8.8f, FontStyle.Bold),
                 Radius = 9
             };
-            dirBtn.Click += (s, e) => OpenDir(entry.FolderPath);
+            secBtn.Click += (s, e) =>
+            {
+                if (Entry.IsInstalled) OpenDir(Entry.FolderPath);
+                else OpenUrl(Entry.ReleaseUrl);
+            };
 
-            Controls.Add(playBtn);
-            Controls.Add(dirBtn);
+            Controls.Add(_primaryBtn);
+            Controls.Add(secBtn);
             MouseEnter += (s, e) => { _hover = true; Invalidate(); };
             MouseLeave += (s, e) => { _hover = false; Invalidate(); };
-            DoubleClick += (s, e) => Launch(entry);
+            DoubleClick += (s, e) => { if (Entry.IsInstalled) Launch(Entry); };
+        }
+
+        private static void OpenUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return;
+            try { Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true }); } catch { }
+        }
+
+        private void StartDownload()
+        {
+            if (_busy || string.IsNullOrEmpty(Entry.DownloadUrl)) return;
+            _busy = true;
+            _primaryBtn.Enabled = false;
+            _primaryBtn.Text = "Starting...";
+            _statusOverride = "Connecting to GitHub...";
+            Invalidate();
+
+            string safeName = (Entry.Serial ?? "game").Replace(" ", "_") + ".zip";
+            string tempZip = Path.Combine(Path.GetTempPath(), "ps2hub_" + safeName);
+            try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls; } catch { }
+
+            var wc = new WebClient();
+            wc.Headers.Add("User-Agent", "PS2NativeHub-RickyDzm/1.0");
+            wc.DownloadProgressChanged += (s, ev) =>
+            {
+                if (IsDisposed) return;
+                BeginInvoke((Action)(() =>
+                {
+                    if (IsDisposed) return;
+                    _primaryBtn.Text = "Downloading " + ev.ProgressPercentage + "%";
+                    double mbDone = ev.BytesReceived / 1048576.0;
+                    double mbTotal = ev.TotalBytesToReceive > 0 ? ev.TotalBytesToReceive / 1048576.0 : 0;
+                    _statusOverride = mbTotal > 0
+                        ? string.Format("{0:0.0} / {1:0.0} MB", mbDone, mbTotal)
+                        : string.Format("{0:0.0} MB downloaded", mbDone);
+                    Invalidate();
+                }));
+            };
+            wc.DownloadFileCompleted += (s, ev) =>
+            {
+                wc.Dispose();
+                if (ev.Error != null || ev.Cancelled)
+                {
+                    try { if (File.Exists(tempZip)) File.Delete(tempZip); } catch { }
+                    if (!IsDisposed)
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            _busy = false;
+                            _primaryBtn.Enabled = true;
+                            _primaryBtn.Text = "Download";
+                            _statusOverride = null;
+                            Invalidate();
+                            if (ev.Error != null)
+                                MessageBox.Show("Download gagal: " + ev.Error.Message + "\n\nCoba klik tombol GitHub untuk download manual.",
+                                    Entry.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        }));
+                    }
+                    return;
+                }
+
+                if (!IsDisposed)
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        _primaryBtn.Text = "Extracting...";
+                        _statusOverride = "Extracting files...";
+                        Invalidate();
+                    }));
+                }
+
+                Task.Run(() =>
+                {
+                    string extractErr = null;
+                    try
+                    {
+                        Directory.CreateDirectory(_gamesDir);
+                        ExtractZipSafe(tempZip, _gamesDir);
+                    }
+                    catch (Exception ex) { extractErr = ex.Message; }
+                    finally
+                    {
+                        try { if (File.Exists(tempZip)) File.Delete(tempZip); } catch { }
+                    }
+
+                    if (!IsDisposed)
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            _busy = false;
+                            if (extractErr != null)
+                            {
+                                _primaryBtn.Enabled = true;
+                                _primaryBtn.Text = "Download";
+                                _statusOverride = null;
+                                Invalidate();
+                                MessageBox.Show("Extract gagal: " + extractErr, Entry.Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            }
+                            else if (_onInstalled != null)
+                            {
+                                _onInstalled();
+                            }
+                        }));
+                    }
+                });
+            };
+            wc.DownloadFileAsync(new Uri(Entry.DownloadUrl), tempZip);
+        }
+
+        private static void ExtractZipSafe(string zipPath, string destDir)
+        {
+            string baseFull = Path.GetFullPath(destDir);
+            if (!baseFull.EndsWith(Path.DirectorySeparatorChar.ToString()))
+                baseFull += Path.DirectorySeparatorChar;
+            using (var archive = ZipFile.OpenRead(zipPath))
+            {
+                foreach (var entry in archive.Entries)
+                {
+                    if (string.IsNullOrEmpty(entry.Name)) continue;
+                    string fullDest = Path.GetFullPath(Path.Combine(baseFull, entry.FullName));
+                    if (!fullDest.StartsWith(baseFull, StringComparison.OrdinalIgnoreCase)) continue;
+                    string parent = Path.GetDirectoryName(fullDest);
+                    if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+                    entry.ExtractToFile(fullDest, true);
+                }
+            }
         }
 
         private static void Launch(GameEntry e)
@@ -169,6 +332,7 @@ namespace Ps2NativeHub
                 var st = g.Save();
                 g.SetClip(cardPath);
                 var bannerRect = new Rectangle(0, 0, Width, 112);
+                g.SetClip(bannerRect, CombineMode.Intersect);
                 using (var grad = new LinearGradientBrush(bannerRect, Color.FromArgb(30, 36, 56), Entry.AccentA, 15f))
                     g.FillRectangle(grad, bannerRect);
                 if (Entry.BannerImg != null)
@@ -187,6 +351,12 @@ namespace Ps2NativeHub
                         g.DrawImage(Entry.IconImg, new Rectangle(Width - 150, -30, 170, 170), 0, 0, Entry.IconImg.Width, Entry.IconImg.Height, GraphicsUnit.Pixel, ia);
                     }
                 }
+                else if (!Entry.IsInstalled && !string.IsNullOrEmpty(Entry.Tag))
+                {
+                    using (var f = new Font("Segoe UI", 40f, FontStyle.Bold))
+                    using (var br = new SolidBrush(Color.FromArgb(42, 255, 255, 255)))
+                        g.DrawString(Entry.Tag, f, br, Width - 138, 40);
+                }
                 using (var fade = new LinearGradientBrush(new Rectangle(0, 50, Width, 64), Color.FromArgb(0, 24, 29, 44), Color.FromArgb(24, 29, 44), 90f))
                     g.FillRectangle(fade, 0, 50, Width, 64);
                 using (var topBar = new LinearGradientBrush(new Rectangle(0, 0, Width, 4), Entry.AccentA, Entry.AccentB, 0f))
@@ -195,6 +365,22 @@ namespace Ps2NativeHub
 
                 using (var pen = new Pen(_hover ? Entry.AccentB : Color.FromArgb(52, 64, 92), _hover ? 2f : 1.1f))
                     g.DrawPath(pen, cardPath);
+            }
+
+            // Status pill on top-right for uninstalled cards
+            if (!Entry.IsInstalled)
+            {
+                string pillText = _busy ? "Downloading" : "Available";
+                var pillRect = new Rectangle(Width - 102, 14, 86, 22);
+                using (var pp = HubForm.RoundPath(pillRect, 11))
+                {
+                    using (var br = new SolidBrush(Color.FromArgb(190, 16, 20, 32)))
+                        g.FillPath(br, pp);
+                    using (var pen = new Pen(Entry.AccentB, 1f))
+                        g.DrawPath(pen, pp);
+                }
+                TextRenderer.DrawText(g, pillText, new Font("Segoe UI", 7.4f, FontStyle.Bold), pillRect,
+                    Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }
 
             // Floating icon badge
@@ -212,16 +398,39 @@ namespace Ps2NativeHub
                         g.DrawPath(rim, ip);
                 }
             }
+            else if (!Entry.IsInstalled)
+            {
+                using (var ip = HubForm.RoundPath(iconBox, 12))
+                {
+                    using (var br = new LinearGradientBrush(iconBox, Entry.AccentA, Entry.AccentB, 45f))
+                        g.FillPath(br, ip);
+                    using (var rim = new Pen(Color.FromArgb(180, 255, 255, 255), 1.4f))
+                        g.DrawPath(rim, ip);
+                }
+                TextRenderer.DrawText(g, "↓", new Font("Segoe UI", 20f, FontStyle.Bold), iconBox,
+                    Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            }
 
-            // Title & Serial pill
+            // Title & meta line
             TextRenderer.DrawText(g, Entry.Title, new Font("Segoe UI", 12.2f, FontStyle.Bold),
                 new Rectangle(16, 124, Width - 32, 26), Color.White, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
-            string meta = string.Format("{0}   •   {1} cheats   •   {2} states",
-                string.IsNullOrEmpty(Entry.Serial) ? "PS2" : Entry.Serial,
-                Entry.CheatCount, Entry.StateCount);
+            string meta;
+            if (!string.IsNullOrEmpty(_statusOverride))
+                meta = _statusOverride;
+            else if (Entry.IsInstalled)
+                meta = string.Format("{0}   •   {1} cheats   •   {2} states",
+                    string.IsNullOrEmpty(Entry.Serial) ? "PS2" : Entry.Serial,
+                    Entry.CheatCount, Entry.StateCount);
+            else
+                meta = string.Format("{0}   •   {1}   •   Not installed",
+                    string.IsNullOrEmpty(Entry.Serial) ? "PS2" : Entry.Serial,
+                    string.IsNullOrEmpty(Entry.SizeLabel) ? "Release ZIP" : Entry.SizeLabel);
+
             TextRenderer.DrawText(g, meta, new Font("Segoe UI", 8.2f),
-                new Rectangle(16, 152, Width - 32, 20), Color.FromArgb(164, 178, 204), TextFormatFlags.Left | TextFormatFlags.NoPrefix);
+                new Rectangle(16, 152, Width - 32, 20),
+                Entry.IsInstalled ? Color.FromArgb(164, 178, 204) : Color.FromArgb(245, 198, 92),
+                TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
     }
 
@@ -328,7 +537,7 @@ namespace Ps2NativeHub
 
             var openBtn = new HubButton("Games", 936, 26, 62, 32)
             { ColorA = Color.FromArgb(36, 44, 66), Font = new Font("Segoe UI", 8.8f, FontStyle.Bold), Anchor = AnchorStyles.Top | AnchorStyles.Right };
-            openBtn.Click += (s, e) => { try { Process.Start("explorer.exe", "\"" + _gamesDir + "\""); } catch { } };
+            openBtn.Click += (s, e) => { try { Directory.CreateDirectory(_gamesDir); Process.Start("explorer.exe", "\"" + _gamesDir + "\""); } catch { } };
 
             header.Controls.AddRange(new Control[] { title, _countLbl, _searchBox, refreshBtn, openBtn });
             Controls.Add(header);
@@ -390,64 +599,140 @@ namespace Ps2NativeHub
             try { using (var ico = new Icon(icoPath, 48, 48)) return ico.ToBitmap(); } catch { return null; }
         }
 
+        private static readonly CatalogGame[] OfficialCatalog = new[]
+        {
+            new CatalogGame
+            {
+                Title = "Bully (USA)",
+                Serial = "SLUS-21269",
+                Tag = "BLY",
+                SizeLabel = "36.9 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.0/Bully.v1.0.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.0",
+                AccentA = Color.FromArgb(59, 130, 246),
+                AccentB = Color.FromArgb(245, 176, 36)
+            },
+            new CatalogGame
+            {
+                Title = "Sengoku Basara 2 Heroes",
+                Serial = "SLPM-66848",
+                Tag = "SB2",
+                SizeLabel = "43.7 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.0/Sengoku.Basara.2.Heroes.v1.0.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.0",
+                AccentA = Color.FromArgb(230, 57, 70),
+                AccentB = Color.FromArgb(245, 158, 11)
+            },
+            new CatalogGame
+            {
+                Title = "The Simpsons Game",
+                Serial = "SLUS-21665",
+                Tag = "TSG",
+                SizeLabel = "39.9 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.0/The.Simpsons.Game.v1.0.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.0",
+                AccentA = Color.FromArgb(236, 72, 153),
+                AccentB = Color.FromArgb(14, 165, 233)
+            },
+            new CatalogGame
+            {
+                Title = "The Warriors",
+                Serial = "SLUS-21215",
+                Tag = "TWR",
+                SizeLabel = "53.9 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.0/The.Warriors.v1.0.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.0",
+                AccentA = Color.FromArgb(225, 29, 72),
+                AccentB = Color.FromArgb(245, 158, 11)
+            }
+        };
+
         private void ScanGames()
         {
             _allGames.Clear();
-            if (!Directory.Exists(_gamesDir)) return;
-            var js = new JavaScriptSerializer();
-            foreach (var dir in Directory.GetDirectories(_gamesDir))
+            var installedSerials = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            if (Directory.Exists(_gamesDir))
             {
-                string mj = Path.Combine(dir, "game.json");
-                if (!File.Exists(mj)) continue;
-                HubGameManifest m = null;
-                try { m = js.Deserialize<HubGameManifest>(File.ReadAllText(mj, Encoding.UTF8)); } catch { }
-                if (m == null) continue;
-
-                string gd = Path.Combine(dir, m.gameDir ?? "game");
-                string sd = Path.Combine(dir, m.quickDir ?? "saves\\states");
-                string[] exes = Directory.GetFiles(dir, "*Launcher.exe");
-                int cheats = 0;
-                string cp = Path.Combine(gd, "cheats.pnach");
-                if (File.Exists(cp))
+                var js = new JavaScriptSerializer();
+                foreach (var dir in Directory.GetDirectories(_gamesDir))
                 {
-                    foreach (var line in File.ReadAllLines(cp))
+                    string mj = Path.Combine(dir, "game.json");
+                    if (!File.Exists(mj)) continue;
+                    HubGameManifest m = null;
+                    try { m = js.Deserialize<HubGameManifest>(File.ReadAllText(mj, Encoding.UTF8)); } catch { }
+                    if (m == null) continue;
+
+                    string gd = Path.Combine(dir, m.gameDir ?? "game");
+                    string sd = Path.Combine(dir, m.quickDir ?? "saves\\states");
+                    string[] exes = Directory.GetFiles(dir, "*Launcher.exe");
+                    int cheats = 0;
+                    string cp = Path.Combine(gd, "cheats.pnach");
+                    if (File.Exists(cp))
                     {
-                        string t = line.Trim();
-                        if (t.StartsWith("[") && t.EndsWith("]") && t.Length > 2) cheats++;
+                        foreach (var line in File.ReadAllLines(cp))
+                        {
+                            string t = line.Trim();
+                            if (t.StartsWith("[") && t.EndsWith("]") && t.Length > 2) cheats++;
+                        }
                     }
+                    int states = Directory.Exists(sd) ? Directory.GetFiles(sd, "*.state").Length : 0;
+
+                    Color a = Color.FromArgb(59, 130, 246), b = Color.FromArgb(6, 182, 212);
+                    string ser = (m.serial ?? "").ToUpperInvariant();
+                    if (!string.IsNullOrEmpty(ser)) installedSerials.Add(ser);
+                    if (ser.Contains("SLPM-66848")) { a = Color.FromArgb(230, 57, 70); b = Color.FromArgb(245, 158, 11); }
+                    else if (ser.Contains("SLUS-21269")) { a = Color.FromArgb(59, 130, 246); b = Color.FromArgb(245, 176, 36); }
+                    else if (ser.Contains("SLUS-21665")) { a = Color.FromArgb(236, 72, 153); b = Color.FromArgb(14, 165, 233); }
+                    else if (ser.Contains("SLUS-21215")) { a = Color.FromArgb(225, 29, 72); b = Color.FromArgb(245, 158, 11); }
+
+                    Image banner = null;
+                    foreach (var bn in new[] { "banner.jpg", "banner.png" })
+                    {
+                        string bp = Path.Combine(gd, bn);
+                        if (File.Exists(bp)) { try { using (var tmp = Image.FromFile(bp)) banner = new Bitmap(tmp); } catch { } break; }
+                    }
+
+                    _allGames.Add(new GameEntry
+                    {
+                        FolderPath = dir,
+                        LauncherExe = exes.Length > 0 ? exes[0] : "",
+                        Title = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title,
+                        Serial = m.serial ?? "",
+                        CheatCount = cheats,
+                        StateCount = states,
+                        HasMemcard = File.Exists(Path.Combine(dir, m.memcard ?? "saves\\memcard.ps2")),
+                        IsInstalled = true,
+                        IconImg = LoadBestIcon(Path.Combine(gd, "icon.ico")),
+                        BannerImg = banner,
+                        AccentA = a,
+                        AccentB = b
+                    });
                 }
-                int states = Directory.Exists(sd) ? Directory.GetFiles(sd, "*.state").Length : 0;
+            }
 
-                Color a = Color.FromArgb(59, 130, 246), b = Color.FromArgb(6, 182, 212);
-                string ser = (m.serial ?? "").ToUpperInvariant();
-                if (ser.Contains("SLPM-66848")) { a = Color.FromArgb(230, 57, 70); b = Color.FromArgb(245, 158, 11); }
-                else if (ser.Contains("SLUS-21269")) { a = Color.FromArgb(59, 130, 246); b = Color.FromArgb(245, 176, 36); }
-                else if (ser.Contains("SLUS-21665")) { a = Color.FromArgb(236, 72, 153); b = Color.FromArgb(14, 165, 233); }
-                else if (ser.Contains("SLUS-21215")) { a = Color.FromArgb(225, 29, 72); b = Color.FromArgb(245, 158, 11); }
-
-                Image banner = null;
-                foreach (var bn in new[] { "banner.jpg", "banner.png" })
-                {
-                    string bp = Path.Combine(gd, bn);
-                    if (File.Exists(bp)) { try { using (var tmp = Image.FromFile(bp)) banner = new Bitmap(tmp); } catch { } break; }
-                }
-
+            foreach (var c in OfficialCatalog)
+            {
+                if (installedSerials.Contains(c.Serial)) continue;
                 _allGames.Add(new GameEntry
                 {
-                    FolderPath = dir,
-                    LauncherExe = exes.Length > 0 ? exes[0] : "",
-                    Title = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title,
-                    Serial = m.serial ?? "",
-                    CheatCount = cheats,
-                    StateCount = states,
-                    HasMemcard = File.Exists(Path.Combine(dir, m.memcard ?? "saves\\memcard.ps2")),
-                    IconImg = LoadBestIcon(Path.Combine(gd, "icon.ico")),
-                    BannerImg = banner,
-                    AccentA = a,
-                    AccentB = b
+                    Title = c.Title,
+                    Serial = c.Serial,
+                    Tag = c.Tag,
+                    SizeLabel = c.SizeLabel,
+                    DownloadUrl = c.DownloadUrl,
+                    ReleaseUrl = c.ReleaseUrl,
+                    IsInstalled = false,
+                    AccentA = c.AccentA,
+                    AccentB = c.AccentB
                 });
             }
-            _allGames.Sort((x, y) => string.Compare(x.Title, y.Title, StringComparison.OrdinalIgnoreCase));
+
+            _allGames.Sort((x, y) =>
+            {
+                if (x.IsInstalled != y.IsInstalled) return x.IsInstalled ? -1 : 1;
+                return string.Compare(x.Title, y.Title, StringComparison.OrdinalIgnoreCase);
+            });
         }
 
         private void RenderGrid()
@@ -455,15 +740,18 @@ namespace Ps2NativeHub
             _grid.SuspendLayout();
             _grid.Controls.Clear();
             string q = (_searchBox.Text ?? "").Trim().ToLowerInvariant();
-            int shown = 0;
+            int installed = 0, available = 0;
             foreach (var g in _allGames)
             {
                 if (!string.IsNullOrEmpty(q) && !g.Title.ToLowerInvariant().Contains(q) && !g.Serial.ToLowerInvariant().Contains(q))
                     continue;
-                _grid.Controls.Add(new GameCard(g));
-                shown++;
+                _grid.Controls.Add(new GameCard(g, _gamesDir, () => { ScanGames(); RenderGrid(); }));
+                if (g.IsInstalled) installed++; else available++;
             }
-            _countLbl.Text = "Ricky_Dzm  •  " + shown + (shown == 1 ? " game ready" : " games ready");
+            if (available == 0)
+                _countLbl.Text = "Ricky_Dzm  •  " + installed + (installed == 1 ? " game ready" : " games ready");
+            else
+                _countLbl.Text = "Ricky_Dzm  •  " + installed + " installed  •  " + available + " available to download";
             _grid.ResumeLayout();
         }
 
