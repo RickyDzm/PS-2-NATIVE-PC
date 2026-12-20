@@ -22,7 +22,7 @@
 ## Fitur Launcher
 
 - **Tema Kustom Black:** Gradasi Gunmetal Steel & Tactical Amber dengan banner jembatan perang sinematik dan badge `Ricky_Dzm`.
-- **8 Cheat Siap Pakai (`CRC 5C891FF1`):** `60 FPS Patch`, `Infinite Health`, `Infinite Ammo & No Reload`, `Infinite Grenades`, `Infinite Health Packs`, `Unlock All Levels / Missions`, `All Levels Completed`, dan `Widescreen 16:9 Hack` (tab **Cheats** dengan counter live `X/8`, Enable/Disable All, editor kode, dan import `.pnach`).
+- **9 Cheat Siap Pakai (`CRC 5C891FF1`):** `60 FPS Patch`, `Infinite Health`, `Infinite Ammo & No Reload`, `Infinite Grenades`, `Infinite Health Packs`, `Rapid Fire`, `Unlock All Levels / Missions`, `All Levels Completed`, dan `Widescreen 16:9 Hack` (tab **Cheats** dengan counter live `X/9`, Enable/Disable All, editor kode, dan import `.pnach`).
 - **F1 Quick Menu 100% Solid:** Pause overlay kontras tinggi (nol tembus logo game) dengan section **SESSION**, **DISPLAY & PICTURE**, **CONTROLS & EXTRAS**, dan toggle switch cheats.
 - **Grafis & Performa Lengkap:** Resolusi internal `1x`–`4x (4K)`, Widescreen `16:9`, Mipmapping, Deinterlacing, 2D Sharpness, Picture Style (`F2`), dan pilihan **EE Speed / Frame Pace**.
 - **5 Quick Preset 1-Klik:** `Fast 1x`, `Balanced 2x`, `HD 3x`, `4K 4x`, dan `60 FPS Boost`.
