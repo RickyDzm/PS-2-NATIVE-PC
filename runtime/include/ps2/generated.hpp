@@ -49,6 +49,7 @@ void add_modules(const ModuleInfo *modules, std::uint32_t count);
 bool window_module_in_place(std::uint32_t pc);
 
 void dispatch(Cpu &c, std::uint32_t entry, std::uint32_t depth);
+void interpret(Cpu &c, std::uint32_t entry, std::uint32_t depth);
 void call(Cpu &c, std::uint32_t target, std::uint32_t depth);
 void bad_entry(Cpu &c, std::uint32_t unit_base);
 bool preempt(Cpu &c);

@@ -1,0 +1,147 @@
+param(
+    [string]$Version = "",
+    [switch]$Upload,
+    [switch]$SkipHub
+)
+
+$ErrorActionPreference = "Stop"
+$Root = "D:\PS 2 NATIVE"
+$Repo = Join-Path $Root "ps2-native-recomp"
+$GamesDir = Join-Path $Root "Games"
+$RelDir = Join-Path $Root "Releases"
+$TplDir = Join-Path $Repo "launcher-template"
+$VerFile = Join-Path $TplDir "version.txt"
+$Csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+$GhRepo = "RickyDzm/PS-2-NATIVE-PC"
+
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    if (Test-Path $VerFile) { $Version = (Get-Content $VerFile -Raw).Trim() }
+    else { $Version = "v1.1" }
+}
+if (-not $Version.StartsWith("v")) { $Version = "v$Version" }
+Set-Content -Path $VerFile -Value $Version -Encoding UTF8
+
+# Sync AppVersion constant inside GameHub.cs & GameLauncher.cs (UTF-8 safe)
+$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+foreach ($cs in @("GameHub.cs", "GameLauncher.cs")) {
+    $p = Join-Path $TplDir $cs
+    if (Test-Path $p) {
+        $txt = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8)
+        $txt = [System.Text.RegularExpressions.Regex]::Replace($txt, 'private const string AppVersion = "[^"]+";', "private const string AppVersion = `"$Version`";")
+        [System.IO.File]::WriteAllText($p, $txt, $Utf8NoBom)
+    }
+}
+
+Write-Host "=== Publishing $Version ===" -ForegroundColor Yellow
+
+$Games = @(
+    @{ Slug = "bully";                   Base = "Bully";                   Title = "Bully (USA) - Native PC Port $Version";                   TagBase = "bully";                   Launcher = "Bully Launcher.exe" },
+    @{ Slug = "sengoku-basara-2-heroes"; Base = "Sengoku Basara 2 Heroes"; Title = "Sengoku Basara 2 Heroes - Native PC Port $Version";       TagBase = "sengoku-basara-2-heroes"; Launcher = "Sengoku Basara 2 Heroes Launcher.exe" },
+    @{ Slug = "the-simpsons-game";       Base = "The Simpsons Game";       Title = "The Simpsons Game - Native PC Port $Version";             TagBase = "the-simpsons-game";       Launcher = "The Simpsons Game Launcher.exe" },
+    @{ Slug = "the-warriors";            Base = "The Warriors";            Title = "The Warriors - Native PC Port $Version";                  TagBase = "the-warriors";            Launcher = "The Warriors Launcher.exe" }
+)
+
+if (-not $SkipHub) {
+    Write-Host "[1/4] Compiling PS2 Native Hub.exe ($Version)..." -ForegroundColor Cyan
+    & $Csc /nologo /codepage:65001 /target:winexe /optimize+ "/win32icon:$TplDir\creator_logo.ico" `
+        /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll `
+        /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll `
+        "/out:$Root\PS2 Native Hub.exe" "$TplDir\GameHub.cs"
+    if ($LASTEXITCODE -ne 0) { throw "Hub compile failed" }
+}
+
+Write-Host "[2/4] Compiling launchers & syncing ps2run.exe..." -ForegroundColor Cyan
+foreach ($g in $Games) {
+    $gDir = Join-Path $GamesDir $g.Base
+    if (-not (Test-Path $gDir)) { continue }
+    $built = Join-Path $Repo "build\native-$($g.Slug)\ps2run.exe"
+    $dest = Join-Path $gDir "game\ps2run.exe"
+    if ((Test-Path $built) -and ((-not (Test-Path $dest)) -or ((Get-Item $built).LastWriteTimeUtc -gt (Get-Item $dest).LastWriteTimeUtc))) {
+        Copy-Item -Force $built $dest
+        Write-Host "  Synced newer ps2run.exe -> $($g.Slug)" -ForegroundColor Green
+    }
+    $ico = Join-Path $gDir "game\icon.ico"
+    $out = Join-Path $gDir $g.Launcher
+    & $Csc /nologo /codepage:65001 /target:winexe /optimize+ "/win32icon:$ico" `
+        /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll `
+        "/out:$out" "$TplDir\GameLauncher.cs"
+    if ($LASTEXITCODE -ne 0) { throw "Launcher compile failed for $($g.Slug)" }
+}
+
+Write-Host "[3/4] Packaging $Version ZIPs in $RelDir..." -ForegroundColor Cyan
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+$hubZip = Join-Path $RelDir "PS2 Native Hub $Version.zip"
+if (-not $SkipHub) {
+    if (Test-Path $hubZip) { Remove-Item -Force $hubZip }
+    $zf = [System.IO.Compression.ZipFile]::Open($hubZip, "Create")
+    try {
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zf, "$Root\PS2 Native Hub.exe", "PS2 Native Hub.exe", "Optimal") | Out-Null
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zf, "$Root\creator_logo.png", "creator_logo.png", "Optimal") | Out-Null
+        $entry = $zf.CreateEntry("README-Hub.txt")
+        $sw = New-Object System.IO.StreamWriter($entry.Open(), (New-Object System.Text.UTF8Encoding($false)))
+        $sw.WriteLine("PS2 Native PC Hub $Version - by Ricky_Dzm")
+        $sw.WriteLine("Auto-updates catalog & checks game/Hub updates from GitHub Releases.")
+        $sw.WriteLine("Repo: https://github.com/$GhRepo")
+        $sw.Dispose()
+    } finally {
+        $zf.Dispose()
+    }
+    Write-Host "  Created $hubZip"
+}
+
+foreach ($g in $Games) {
+    $srcRoot = Join-Path $GamesDir $g.Base
+    $templateZip = Get-ChildItem $RelDir -Filter "$($g.Base) v*.zip" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+    if (-not $templateZip) { continue }
+    $outZip = Join-Path $RelDir "$($g.Base) $Version.zip"
+    $tmp = "$outZip.tmp"
+    $zOld = [System.IO.Compression.ZipFile]::OpenRead($templateZip.FullName)
+    $zNew = [System.IO.Compression.ZipFile]::Open($tmp, "Create")
+    try {
+        foreach ($item in $zOld.Entries) {
+            if ($item.FullName.EndsWith("/")) { continue }
+            $rel = ($item.FullName -split "/", 2)[1]
+            $local = Join-Path $srcRoot ($rel -replace "/", "\")
+            if (Test-Path $local -PathType Leaf) {
+                [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zNew, $local, $item.FullName, "Optimal") | Out-Null
+            }
+        }
+    } finally {
+        $zOld.Dispose()
+        $zNew.Dispose()
+    }
+    Move-Item -Force $tmp $outZip
+    Write-Host "  Created $outZip"
+}
+
+if ($Upload) {
+    Write-Host "[4/4] Publishing $Version to GitHub Releases ($GhRepo)..." -ForegroundColor Cyan
+    function Publish-One($tag, $title, $zipPath) {
+        $exists = $false
+        try {
+            $null = gh release view $tag --repo $GhRepo 2>$null
+            if ($LASTEXITCODE -eq 0) { $exists = $true }
+        } catch {}
+        if ($exists) {
+            gh release upload $tag $zipPath --repo $GhRepo --clobber
+            Write-Host "  Updated existing release $tag" -ForegroundColor Green
+        } else {
+            gh release create $tag $zipPath --repo $GhRepo --target the-warriors --title $title --notes "Release $Version - UI/UX Launcher & F1 Quick Menu upgrade + dynamic auto-update check."
+            Write-Host "  Created new release $tag" -ForegroundColor Green
+        }
+    }
+    if (-not $SkipHub) {
+        Publish-One "ps2-native-hub-$Version" "PS2 Native PC Hub $Version - Ricky_Dzm" $hubZip
+    }
+    foreach ($g in $Games) {
+        $outZip = Join-Path $RelDir "$($g.Base) $Version.zip"
+        if (Test-Path $outZip) {
+            Publish-One "$($g.TagBase)-$Version" $g.Title $outZip
+        }
+    }
+    Write-Host "All $Version releases published!" -ForegroundColor Green
+} else {
+    Write-Host "[4/4] Skipped upload. Pass -Upload to publish to GitHub Releases." -ForegroundColor Yellow
+}

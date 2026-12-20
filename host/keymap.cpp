@@ -304,6 +304,16 @@ void parse(const std::string &text, Config &config, std::vector<std::string> &pr
             else config.mouse_speed = v;
             continue;
         }
+        if (name_with_underscore.rfind("pad_", 0) == 0) {
+            const std::string sub = name_with_underscore.substr(4);
+            auto pit = actions.find(sub);
+            if (pit != actions.end() && pit->second <= Select) {
+                config.pad_map[pit->second] = squash(value);
+            } else {
+                bad("unknown controller button '" + trim(line.substr(0, eq)) + "', ignored");
+            }
+            continue;
+        }
         auto it = actions.find(name_with_underscore);
         if (it == actions.end()) it = actions.find(name);
         if (it == actions.end()) {

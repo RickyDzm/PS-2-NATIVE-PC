@@ -196,7 +196,7 @@ else
       # programs (ln is BusyBox's, Python, ps2run) when the name has [ ] ' * or ? in it, as in "Game [NTSC].iso"
       if [ "$windows" = 0 ]; then dir=$(cd "$(dirname "$source_path")" && pwd); else dir=$(cd "$(dirname "$source_path")" && pwd -W); fi
       image="$dir/$(basename "$source_path")"
-      if [ "$windows" = 0 ]; then ln -s "$image" "$iso"; else ln "$image" "$iso" 2> /dev/null || iso=$image; fi ;;
+      if [ "$windows" = 0 ]; then ln -s "$image" "$iso"; else iso="$image"; fi ;;
   esac
 fi
 "${py[@]}" -I "$here/disc.py" extract "$iso" "$game/disc" SYSTEM.CNF > /dev/null
@@ -258,6 +258,8 @@ fi
 echo "${elf#$ROOT/}"
 toggles=()
 [ ! -f "$game/toggles.txt" ] || toggles=(--toggles "$game/toggles.txt")  # instructions a patch switches at run time (pnach.py)
+hooks=()
+[ ! -f "$game/hooks.txt" ] || hooks=(--hooks "$game/hooks.txt")
 modules=()
 if grep -q SNR2 "$elf" || grep -qa xff2 "$elf"; then
   "${py[@]}" -I "$here/disc.py" modules "$iso" "$game/modules"
@@ -278,7 +280,7 @@ count_programs() { if [ -d "$game/programs" ]; then find "$game/programs" -type 
 translate() {
   local programs=()
   [ ! -d "$game/programs" ] || programs=(--programs "$game/programs")
-  "$tools/eerecomp" "$elf" --entries "$game/entries.txt" "${modules[@]}" "${overlays[@]}" "${programs[@]}" "${toggles[@]}" --out "$generated" | tail -1
+  "$tools/eerecomp" "$elf" --entries "$game/entries.txt" "${modules[@]}" "${overlays[@]}" "${programs[@]}" "${toggles[@]}" "${hooks[@]}" --out "$generated" | tail -1
 }
 
 echo "== [3/6] machine code to C++"

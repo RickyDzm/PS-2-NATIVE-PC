@@ -1,0 +1,67 @@
+gametitle=The Warriors [NTSC-U] (SLUS-21215)
+
+[Max Infinite Health (Slot 1)]
+patch=1,EE,2065A684,extended,09C409C4
+
+[Max Infinite Health (Slot 2)]
+patch=1,EE,2065A804,extended,09C409C4
+
+[Max Infinite Health (Slot 3)]
+patch=1,EE,2065A984,extended,09C409C4
+
+[Max Infinite Health (Slot 4)]
+patch=1,EE,2065AB04,extended,09C409C4
+
+[Infinite Rage]
+patch=1,EE,20256628,extended,00000000
+
+[Infinite Item Usage]
+patch=1,EE,2041E620,extended,00000000
+
+[Max Items (Upon Usage)]
+patch=1,EE,2041E618,extended,24020009
+
+[Infinite Time (Timed Missions)]
+patch=1,EE,204234A4,extended,00000000
+
+[Max Money]
+patch=1,EE,21FD88FC,extended,000003E7
+
+[Max Flash]
+patch=1,EE,21FD88D0,extended,00000009
+
+[Max Spray Paint]
+patch=1,EE,21FD8928,extended,00000009
+
+[Max Powercuffs]
+patch=1,EE,21FD8980,extended,00000009
+
+[Max Handcuff Keys]
+patch=1,EE,21FD89AC,extended,00000009
+
+[Max Score]
+patch=1,EE,206FE490,extended,0098967F
+
+[Max Points (Armies of the Night)]
+patch=1,EE,206FE494,extended,0098967F
+
+[Infinite Credits (Armies of the Night)]
+patch=1,EE,20619910,extended,00000063
+
+[60 FPS BETA (R2+Up ON / R2+Down OFF)]
+patch=1,EE,D05DE3C2,extended,FDBF
+patch=1,EE,2048BE28,extended,24020001
+patch=1,EE,E0020001,extended,0048BE28
+patch=1,EE,20B8F9D0,extended,3F800000
+patch=1,EE,205102CC,extended,3D088889
+patch=1,EE,D05DE3C2,extended,FDEF
+patch=1,EE,2048BE28,extended,24020002
+patch=1,EE,E0020002,extended,0048BE28
+patch=1,EE,20B8F9D0,extended,40000000
+patch=1,EE,205102CC,extended,3C888889
+
+[480p Progressive Mode]
+patch=1,EE,0043CCA0,word,34050050
+patch=1,EE,0043CCA4,word,24030002
+patch=1,EE,0043CCA8,word,0000000C
+patch=1,EE,0043CCAC,word,03E00008
