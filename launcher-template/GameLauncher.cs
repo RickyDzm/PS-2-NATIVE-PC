@@ -715,6 +715,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(14, 165, 233);
                 AccentSoft = Color.FromArgb(249, 168, 212);
             }
+            else if (serial.Contains("SLUS-21215") || title.Contains("warriors"))
+            {
+                // The Warriors: Neon Crimson -> Subway Amber Gold on gritty night obsidian
+                BgDark = Color.FromArgb(16, 12, 18);
+                HeaderBg = Color.FromArgb(24, 16, 24);
+                CardBg = Color.FromArgb(30, 21, 30);
+                CardBorder = Color.FromArgb(72, 42, 54);
+                InputBg = Color.FromArgb(42, 28, 40);
+                Accent = Color.FromArgb(225, 29, 72);
+                AccentB = Color.FromArgb(245, 158, 11);
+                AccentSoft = Color.FromArgb(253, 164, 175);
+            }
             else if (iconImg != null)
             {
                 Color sampled = SampleAccentFromIcon(iconImg);

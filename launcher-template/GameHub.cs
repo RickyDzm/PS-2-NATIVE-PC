@@ -390,6 +390,7 @@ namespace Ps2NativeHub
                 if (ser.Contains("SLPM-66848")) { a = Color.FromArgb(230, 57, 70); b = Color.FromArgb(245, 158, 11); }
                 else if (ser.Contains("SLUS-21269")) { a = Color.FromArgb(59, 130, 246); b = Color.FromArgb(245, 176, 36); }
                 else if (ser.Contains("SLUS-21665")) { a = Color.FromArgb(236, 72, 153); b = Color.FromArgb(14, 165, 233); }
+                else if (ser.Contains("SLUS-21215")) { a = Color.FromArgb(225, 29, 72); b = Color.FromArgb(245, 158, 11); }
 
                 Image banner = null;
                 foreach (var bn in new[] { "banner.jpg", "banner.png" })
