@@ -18,6 +18,15 @@ patch=1,EE,201551BC,extended,00000000
 [Infinite Health Packs]
 patch=1,EE,005A9351,extended,00000003
 patch=1,EE,2013CBF8,extended,00000000
+patch=1,EE,2013CBF4,extended,24040003
+
+[Unlock All Levels / Missions]
+patch=1,EE,4048EFC4,extended,00200008
+patch=1,EE,00010000,extended,00000000
+
+[All Levels Completed]
+patch=1,EE,4048EFAC,extended,00200008
+patch=1,EE,00000001,extended,00000000
 
 [Widescreen 16:9 Hack]
 patch=1,EE,203BE83C,extended,00000001
