@@ -29,7 +29,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 | 4 | **The Warriors** | `SLUS-21215` | Rilis v1.2.1 | [`the-warriors`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors) · [`the-warriors-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.1) | [The.Warriors.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.1/The.Warriors.v1.2.1.zip) (`53.76 MB`) |
 | 5 | **Crash Bandicoot: The Wrath of Cortex** | `SLUS-20238` | Rilis v1.2.1 | [`crash-bandicoot-wrath-of-cortex`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-bandicoot-wrath-of-cortex) · [`crash-wrath-of-cortex-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.1) | [Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-wrath-of-cortex-v1.2.1/Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.1.zip) (`27.24 MB`) |
 | 6 | **Black** | `SLUS-21376` | Rilis v1.2.1 | [`black`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/black) · [`black-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.1) | [Black.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/black-v1.2.1/Black.v1.2.1.zip) (`47.56 MB`) |
-| 7 | **Captain Tsubasa** | `SLPS-25691` | Rilis v1.2.1 | [`captain-tsubasa`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/captain-tsubasa) · [`captain-tsubasa-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.1) | [Captain.Tsubasa.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/captain-tsubasa-v1.2.1/Captain.Tsubasa.v1.2.1.zip) (`23.03 MB`) |
+| 7 | **Captain Tsubasa** | `SLPS-25691` | Rilis v1.2.1 | [`captain-tsubasa`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/captain-tsubasa) · [`captain-tsubasa-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.1) | [Captain.Tsubasa.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/captain-tsubasa-v1.2.1/Captain.Tsubasa.v1.2.1.zip) (`24.27 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
@@ -62,7 +62,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 > - Ikon & banner kustom tema **Gunmetal Steel → Tactical Amber** terpasang di launcher, runner `.exe`, dan Hub.
 
 > **Detail Rilis — Captain Tsubasa (`SLPS-25691`):**
-> - **70 unit C++** terkompilasi native di dalam runner (`CRC 0893E488`), round 1 langsung lolos **0 missing code** (57 detik).
+> - **83 unit C++** (`3593` fungsi) terkompilasi native di dalam runner (`CRC 0893E488`), lulus **7200 frame / 60 FPS stabil / 0 missing code** (termasuk fix async `FILEIO` `dopen`/`dread`/`dclose`).
 > - **8 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `TP Max`, `Stamina Maximum (Tsubasa)`, `Skill / Sphere Power Max`, `Experience Multiplier 256x`, `Infinite Special / Unlimited Shot`, `Shoot Command Always Visible`, `Ability Limit Break`, dan `My Captain Stats Bonus x255`.
 > - Ikon & banner kustom tema **Samurai Royal Blue → Blazing Drive Gold** terpasang di launcher, runner `.exe`, dan Hub.
 
