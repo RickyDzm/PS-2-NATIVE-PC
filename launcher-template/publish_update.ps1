@@ -55,10 +55,11 @@ foreach ($g in $Games) {
     $gDir = Join-Path $GamesDir $g.Base
     if (-not (Test-Path $gDir)) { continue }
     $built = Join-Path $Repo "build\native-$($g.Slug)\ps2run.exe"
-    $dest = Join-Path $gDir "game\ps2run.exe"
+    $dest = Join-Path $gDir "bin\ps2run.exe"
     if ((Test-Path $built) -and ((-not (Test-Path $dest)) -or ((Get-Item $built).LastWriteTimeUtc -gt (Get-Item $dest).LastWriteTimeUtc))) {
+        New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
         Copy-Item -Force $built $dest
-        Write-Host "  Synced newer ps2run.exe -> $($g.Slug)" -ForegroundColor Green
+        Write-Host "  Synced newer ps2run.exe -> $($g.Base)\bin\" -ForegroundColor Green
     }
     $ico = Join-Path $gDir "game\icon.ico"
     $out = Join-Path $gDir $g.Launcher
