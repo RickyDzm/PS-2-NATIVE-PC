@@ -2,7 +2,7 @@
   <img src="docs/banner.jpg" alt="Bully (USA) Banner" width="100%" />
 </p>
 
-<h1 align="center">Bully (USA) — Native PC Launcher (v1.1)</h1>
+<h1 align="center">Bully (USA) — Native PC Launcher (v1.2)</h1>
 
 <p align="center">
   <strong>Serial:</strong> <code>SLUS-21269</code> &nbsp;|&nbsp;
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.1"><strong>Download v1.1 (Bully.v1.1.zip)</strong></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.2"><strong>Download v1.2 (Bully.v1.2.zip)</strong></a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@
 
 ## Cara Pakai
 
-1. Unduh & ekstrak `Bully.v1.1.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.1).
+1. Unduh & ekstrak `Bully.v1.2.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.2).
 2. Jalankan `Bully Launcher.exe`, lalu pilih file ISO PS2 **Bully (USA)** milik sendiri (`Bring Your Own Disc`).
 3. Klik **PLAY GAME**.
 
