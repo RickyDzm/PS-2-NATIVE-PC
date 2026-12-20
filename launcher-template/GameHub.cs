@@ -23,11 +23,29 @@ namespace Ps2NativeHub
         public string quickDir { get; set; }
     }
 
+    internal sealed class LocalVersionInfo
+    {
+        public string tag { get; set; }
+        public string updatedAt { get; set; }
+        public long size { get; set; }
+    }
+
+    internal sealed class RemoteRelease
+    {
+        public string Tag;
+        public string Name;
+        public string HtmlUrl;
+        public string DownloadUrl;
+        public string UpdatedAt;
+        public long Size;
+    }
+
     internal sealed class CatalogGame
     {
         public string Title;
         public string Serial;
         public string Tag;
+        public string ReleaseTag;
         public string SizeLabel;
         public string DownloadUrl;
         public string ReleaseUrl;
@@ -45,10 +63,14 @@ namespace Ps2NativeHub
         public int StateCount;
         public bool HasMemcard;
         public bool IsInstalled;
+        public bool HasUpdate;
         public string Tag;
+        public string ReleaseTag;
         public string SizeLabel;
         public string DownloadUrl;
         public string ReleaseUrl;
+        public string RemoteUpdatedAt;
+        public long RemoteSize;
         public Image IconImg;
         public Image BannerImg;
         public Color AccentA;
@@ -122,6 +144,7 @@ namespace Ps2NativeHub
         private readonly string _gamesDir;
         private readonly Action _onInstalled;
         private readonly HubButton _primaryBtn;
+        private readonly HubButton _secBtn;
         private bool _hover;
         private bool _busy;
         private string _statusOverride;
@@ -152,21 +175,25 @@ namespace Ps2NativeHub
                 else StartDownload();
             };
 
-            var secBtn = new HubButton(entry.IsInstalled ? "Folder" : "GitHub", 202, 186, 86, 38)
+            bool showUpdate = entry.IsInstalled && entry.HasUpdate;
+            _secBtn = new HubButton(showUpdate ? "Update" : (entry.IsInstalled ? "Folder" : "GitHub"), 202, 186, 86, 38)
             {
-                ColorA = Color.FromArgb(32, 38, 54),
-                TextCol = Color.FromArgb(224, 232, 246),
+                IsGradient = showUpdate,
+                ColorA = showUpdate ? Color.FromArgb(245, 158, 11) : Color.FromArgb(32, 38, 54),
+                ColorB = showUpdate ? Color.FromArgb(234, 88, 12) : Color.FromArgb(32, 38, 54),
+                TextCol = showUpdate ? Color.White : Color.FromArgb(224, 232, 246),
                 Font = new Font("Segoe UI", 8.8f, FontStyle.Bold),
                 Radius = 9
             };
-            secBtn.Click += (s, e) =>
+            _secBtn.Click += (s, e) =>
             {
-                if (Entry.IsInstalled) OpenDir(Entry.FolderPath);
+                if (Entry.IsInstalled && Entry.HasUpdate) StartDownload();
+                else if (Entry.IsInstalled) OpenDir(Entry.FolderPath);
                 else OpenUrl(Entry.ReleaseUrl);
             };
 
             Controls.Add(_primaryBtn);
-            Controls.Add(secBtn);
+            Controls.Add(_secBtn);
             MouseEnter += (s, e) => { _hover = true; Invalidate(); };
             MouseLeave += (s, e) => { _hover = false; Invalidate(); };
             DoubleClick += (s, e) => { if (Entry.IsInstalled) Launch(Entry); };
@@ -182,12 +209,14 @@ namespace Ps2NativeHub
         {
             if (_busy || string.IsNullOrEmpty(Entry.DownloadUrl)) return;
             _busy = true;
+            bool isUpdate = Entry.IsInstalled && Entry.HasUpdate;
             _primaryBtn.Enabled = false;
-            _primaryBtn.Text = "Starting...";
+            _secBtn.Enabled = false;
+            _primaryBtn.Text = isUpdate ? "Updating..." : "Starting...";
             _statusOverride = "Connecting to GitHub...";
             Invalidate();
 
-            string safeName = (Entry.Serial ?? "game").Replace(" ", "_") + ".zip";
+            string safeName = ((Entry.Serial ?? Entry.ReleaseTag ?? "game").Replace(" ", "_").Replace("/", "_")) + ".zip";
             string tempZip = Path.Combine(Path.GetTempPath(), "ps2hub_" + safeName);
             try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls; } catch { }
 
@@ -199,7 +228,7 @@ namespace Ps2NativeHub
                 BeginInvoke((Action)(() =>
                 {
                     if (IsDisposed) return;
-                    _primaryBtn.Text = "Downloading " + ev.ProgressPercentage + "%";
+                    _primaryBtn.Text = (isUpdate ? "Updating " : "Downloading ") + ev.ProgressPercentage + "%";
                     double mbDone = ev.BytesReceived / 1048576.0;
                     double mbTotal = ev.TotalBytesToReceive > 0 ? ev.TotalBytesToReceive / 1048576.0 : 0;
                     _statusOverride = mbTotal > 0
@@ -220,7 +249,8 @@ namespace Ps2NativeHub
                         {
                             _busy = false;
                             _primaryBtn.Enabled = true;
-                            _primaryBtn.Text = "Download";
+                            _secBtn.Enabled = true;
+                            _primaryBtn.Text = isUpdate ? "PLAY" : "Download";
                             _statusOverride = null;
                             Invalidate();
                             if (ev.Error != null)
@@ -247,7 +277,21 @@ namespace Ps2NativeHub
                     try
                     {
                         Directory.CreateDirectory(_gamesDir);
-                        ExtractZipSafe(tempZip, _gamesDir);
+                        string topDir = ExtractZipSafe(tempZip, _gamesDir);
+                        string targetFolder = !string.IsNullOrEmpty(Entry.FolderPath) && Directory.Exists(Entry.FolderPath)
+                            ? Entry.FolderPath
+                            : (!string.IsNullOrEmpty(topDir) ? Path.Combine(_gamesDir, topDir) : null);
+                        if (!string.IsNullOrEmpty(targetFolder) && Directory.Exists(targetFolder))
+                        {
+                            var info = new LocalVersionInfo
+                            {
+                                tag = Entry.ReleaseTag ?? "",
+                                updatedAt = Entry.RemoteUpdatedAt ?? "",
+                                size = Entry.RemoteSize
+                            };
+                            var js = new JavaScriptSerializer();
+                            File.WriteAllText(Path.Combine(targetFolder, ".hub_version.json"), js.Serialize(info), new UTF8Encoding(false));
+                        }
                     }
                     catch (Exception ex) { extractErr = ex.Message; }
                     finally
@@ -263,7 +307,8 @@ namespace Ps2NativeHub
                             if (extractErr != null)
                             {
                                 _primaryBtn.Enabled = true;
-                                _primaryBtn.Text = "Download";
+                                _secBtn.Enabled = true;
+                                _primaryBtn.Text = isUpdate ? "PLAY" : "Download";
                                 _statusOverride = null;
                                 Invalidate();
                                 MessageBox.Show("Extract gagal: " + extractErr, Entry.Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -279,16 +324,22 @@ namespace Ps2NativeHub
             wc.DownloadFileAsync(new Uri(Entry.DownloadUrl), tempZip);
         }
 
-        private static void ExtractZipSafe(string zipPath, string destDir)
+        private static string ExtractZipSafe(string zipPath, string destDir)
         {
             string baseFull = Path.GetFullPath(destDir);
             if (!baseFull.EndsWith(Path.DirectorySeparatorChar.ToString()))
                 baseFull += Path.DirectorySeparatorChar;
+            string topDir = null;
             using (var archive = ZipFile.OpenRead(zipPath))
             {
                 foreach (var entry in archive.Entries)
                 {
                     if (string.IsNullOrEmpty(entry.Name)) continue;
+                    if (topDir == null)
+                    {
+                        int slash = entry.FullName.IndexOfAny(new[] { '/', '\\' });
+                        if (slash > 0) topDir = entry.FullName.Substring(0, slash);
+                    }
                     string fullDest = Path.GetFullPath(Path.Combine(baseFull, entry.FullName));
                     if (!fullDest.StartsWith(baseFull, StringComparison.OrdinalIgnoreCase)) continue;
                     string parent = Path.GetDirectoryName(fullDest);
@@ -296,6 +347,7 @@ namespace Ps2NativeHub
                     entry.ExtractToFile(fullDest, true);
                 }
             }
+            return topDir;
         }
 
         private static void Launch(GameEntry e)
@@ -367,16 +419,17 @@ namespace Ps2NativeHub
                     g.DrawPath(pen, cardPath);
             }
 
-            // Status pill on top-right for uninstalled cards
-            if (!Entry.IsInstalled)
+            // Status pill on top-right for uninstalled or updatable cards
+            if (!Entry.IsInstalled || Entry.HasUpdate)
             {
-                string pillText = _busy ? "Downloading" : "Available";
+                string pillText = _busy ? (Entry.HasUpdate ? "Updating" : "Downloading") : (Entry.HasUpdate ? "Update" : "Available");
+                Color rim = Entry.HasUpdate ? Color.FromArgb(245, 158, 11) : Entry.AccentB;
                 var pillRect = new Rectangle(Width - 102, 14, 86, 22);
                 using (var pp = HubForm.RoundPath(pillRect, 11))
                 {
-                    using (var br = new SolidBrush(Color.FromArgb(190, 16, 20, 32)))
+                    using (var br = new SolidBrush(Entry.HasUpdate ? Color.FromArgb(225, 120, 53, 15) : Color.FromArgb(190, 16, 20, 32)))
                         g.FillPath(br, pp);
-                    using (var pen = new Pen(Entry.AccentB, 1f))
+                    using (var pen = new Pen(rim, 1.1f))
                         g.DrawPath(pen, pp);
                 }
                 TextRenderer.DrawText(g, pillText, new Font("Segoe UI", 7.4f, FontStyle.Bold), pillRect,
@@ -438,18 +491,24 @@ namespace Ps2NativeHub
     {
         [DllImport("user32.dll")] private static extern bool SetProcessDPIAware();
 
+        private const string ReleasesApiUrl = "https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50";
         private readonly string _rootDir;
         private readonly string _gamesDir;
+        private readonly string _cachePath;
         private readonly List<GameEntry> _allGames = new List<GameEntry>();
+        private List<RemoteRelease> _remoteReleases = new List<RemoteRelease>();
+        private string _hubUpdateUrl;
         private FlowLayoutPanel _grid;
         private TextBox _searchBox;
         private Label _countLbl;
+        private HubButton _hubUpdateBtn;
         private Image _creatorLogo;
 
         public HubForm(string rootDir)
         {
             _rootDir = rootDir;
             _gamesDir = Path.Combine(rootDir, "Games");
+            _cachePath = Path.Combine(rootDir, ".hub_catalog_cache.json");
 
             try
             {
@@ -468,8 +527,10 @@ namespace Ps2NativeHub
             Font = new Font("Segoe UI", 9.5f);
 
             BuildUi();
+            LoadCachedReleases();
             ScanGames();
             RenderGrid();
+            CheckGitHubUpdatesAsync(false);
         }
 
         public static GraphicsPath RoundPath(Rectangle r, int radius)
@@ -522,6 +583,21 @@ namespace Ps2NativeHub
                 BackColor = Color.Transparent
             };
 
+            _hubUpdateBtn = new HubButton("Hub Update", 506, 26, 102, 32)
+            {
+                IsGradient = true,
+                ColorA = Color.FromArgb(245, 158, 11),
+                ColorB = Color.FromArgb(234, 88, 12),
+                Font = new Font("Segoe UI", 8.4f, FontStyle.Bold),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Visible = false
+            };
+            _hubUpdateBtn.Click += (s, e) =>
+            {
+                if (!string.IsNullOrEmpty(_hubUpdateUrl))
+                    try { Process.Start(new ProcessStartInfo { FileName = _hubUpdateUrl, UseShellExecute = true }); } catch { }
+            };
+
             _searchBox = new TextBox
             {
                 Location = new Point(620, 29), Width = 220,
@@ -533,13 +609,13 @@ namespace Ps2NativeHub
 
             var refreshBtn = new HubButton("Refresh", 852, 26, 76, 32)
             { ColorA = Color.FromArgb(36, 44, 66), Font = new Font("Segoe UI", 8.8f, FontStyle.Bold), Anchor = AnchorStyles.Top | AnchorStyles.Right };
-            refreshBtn.Click += (s, e) => { ScanGames(); RenderGrid(); };
+            refreshBtn.Click += (s, e) => { ScanGames(); RenderGrid(); CheckGitHubUpdatesAsync(true); };
 
             var openBtn = new HubButton("Games", 936, 26, 62, 32)
             { ColorA = Color.FromArgb(36, 44, 66), Font = new Font("Segoe UI", 8.8f, FontStyle.Bold), Anchor = AnchorStyles.Top | AnchorStyles.Right };
             openBtn.Click += (s, e) => { try { Directory.CreateDirectory(_gamesDir); Process.Start("explorer.exe", "\"" + _gamesDir + "\""); } catch { } };
 
-            header.Controls.AddRange(new Control[] { title, _countLbl, _searchBox, refreshBtn, openBtn });
+            header.Controls.AddRange(new Control[] { title, _countLbl, _hubUpdateBtn, _searchBox, refreshBtn, openBtn });
             Controls.Add(header);
 
             var footer = new Panel { Dock = DockStyle.Bottom, Height = 30, BackColor = Color.FromArgb(18, 22, 34) };
@@ -606,6 +682,7 @@ namespace Ps2NativeHub
                 Title = "Bully (USA)",
                 Serial = "SLUS-21269",
                 Tag = "BLY",
+                ReleaseTag = "bully-v1.0",
                 SizeLabel = "36.9 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.0/Bully.v1.0.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.0",
@@ -617,6 +694,7 @@ namespace Ps2NativeHub
                 Title = "Sengoku Basara 2 Heroes",
                 Serial = "SLPM-66848",
                 Tag = "SB2",
+                ReleaseTag = "sengoku-basara-2-heroes-v1.0",
                 SizeLabel = "43.7 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.0/Sengoku.Basara.2.Heroes.v1.0.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.0",
@@ -628,6 +706,7 @@ namespace Ps2NativeHub
                 Title = "The Simpsons Game",
                 Serial = "SLUS-21665",
                 Tag = "TSG",
+                ReleaseTag = "the-simpsons-game-v1.0",
                 SizeLabel = "39.9 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.0/The.Simpsons.Game.v1.0.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.0",
@@ -639,6 +718,7 @@ namespace Ps2NativeHub
                 Title = "The Warriors",
                 Serial = "SLUS-21215",
                 Tag = "TWR",
+                ReleaseTag = "the-warriors-v1.0",
                 SizeLabel = "53.9 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.0/The.Warriors.v1.0.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.0",
@@ -647,14 +727,162 @@ namespace Ps2NativeHub
             }
         };
 
+        private static string NormalizeKey(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            var sb = new StringBuilder();
+            foreach (char ch in s.ToLowerInvariant())
+                if (char.IsLetterOrDigit(ch)) sb.Append(ch);
+            return sb.ToString();
+        }
+
+        private static List<RemoteRelease> ParseReleasesJson(string json)
+        {
+            var list = new List<RemoteRelease>();
+            if (string.IsNullOrEmpty(json)) return list;
+            try
+            {
+                var js = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
+                var arr = js.DeserializeObject(json) as object[];
+                if (arr == null) return list;
+                foreach (var item in arr)
+                {
+                    var d = item as Dictionary<string, object>;
+                    if (d == null) continue;
+                    string tag = d.ContainsKey("tag_name") ? Convert.ToString(d["tag_name"]) : "";
+                    string name = d.ContainsKey("name") ? Convert.ToString(d["name"]) : tag;
+                    string html = d.ContainsKey("html_url") ? Convert.ToString(d["html_url"]) : "";
+                    string dl = "", updated = "";
+                    long sz = 0;
+                    if (d.ContainsKey("assets"))
+                    {
+                        var assets = d["assets"] as object[];
+                        if (assets != null)
+                        {
+                            foreach (var aObj in assets)
+                            {
+                                var ad = aObj as Dictionary<string, object>;
+                                if (ad == null) continue;
+                                string aname = ad.ContainsKey("name") ? Convert.ToString(ad["name"]) : "";
+                                if (aname.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    dl = ad.ContainsKey("browser_download_url") ? Convert.ToString(ad["browser_download_url"]) : "";
+                                    updated = ad.ContainsKey("updated_at") ? Convert.ToString(ad["updated_at"]) : "";
+                                    if (ad.ContainsKey("size")) sz = Convert.ToInt64(ad["size"]);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(tag) && !string.IsNullOrEmpty(dl))
+                        list.Add(new RemoteRelease { Tag = tag, Name = name, HtmlUrl = html, DownloadUrl = dl, UpdatedAt = updated, Size = sz });
+                }
+            }
+            catch { }
+            return list;
+        }
+
+        private void LoadCachedReleases()
+        {
+            try
+            {
+                if (File.Exists(_cachePath))
+                    _remoteReleases = ParseReleasesJson(File.ReadAllText(_cachePath, Encoding.UTF8));
+            }
+            catch { }
+        }
+
+        private void CheckGitHubUpdatesAsync(bool force)
+        {
+            try
+            {
+                if (!force && File.Exists(_cachePath) &&
+                    (DateTime.UtcNow - File.GetLastWriteTimeUtc(_cachePath)).TotalMinutes < 30)
+                {
+                    ApplyHubUpdateBadge();
+                    return;
+                }
+            }
+            catch { }
+
+            Task.Run(() =>
+            {
+                try
+                {
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+                    using (var wc = new WebClient())
+                    {
+                        wc.Encoding = Encoding.UTF8;
+                        wc.Headers.Add("User-Agent", "PS2NativeHub-RickyDzm/1.0");
+                        string json = wc.DownloadString(ReleasesApiUrl);
+                        var parsed = ParseReleasesJson(json);
+                        if (parsed.Count > 0)
+                        {
+                            try { File.WriteAllText(_cachePath, json, new UTF8Encoding(false)); } catch { }
+                            if (!IsDisposed)
+                            {
+                                BeginInvoke((Action)(() =>
+                                {
+                                    if (IsDisposed) return;
+                                    _remoteReleases = parsed;
+                                    ApplyHubUpdateBadge();
+                                    ScanGames();
+                                    RenderGrid();
+                                }));
+                            }
+                        }
+                    }
+                }
+                catch { }
+            });
+        }
+
+        private void ApplyHubUpdateBadge()
+        {
+            _hubUpdateUrl = null;
+            DateTime localUtc = DateTime.MinValue;
+            try { localUtc = File.GetLastWriteTimeUtc(Application.ExecutablePath); } catch { }
+            foreach (var r in _remoteReleases)
+            {
+                if (!r.Tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase)) continue;
+                DateTime remoteUtc;
+                if (DateTime.TryParse(r.UpdatedAt, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out remoteUtc) &&
+                    localUtc != DateTime.MinValue && remoteUtc > localUtc.AddMinutes(10))
+                {
+                    _hubUpdateUrl = r.HtmlUrl;
+                }
+                break;
+            }
+            if (_hubUpdateBtn != null) _hubUpdateBtn.Visible = !string.IsNullOrEmpty(_hubUpdateUrl);
+        }
+
+        private RemoteRelease FindRemoteFor(string serial, string title, string releaseTag)
+        {
+            if (!string.IsNullOrEmpty(releaseTag))
+            {
+                foreach (var r in _remoteReleases)
+                    if (string.Equals(r.Tag, releaseTag, StringComparison.OrdinalIgnoreCase)) return r;
+            }
+            string nt = NormalizeKey(title);
+            foreach (var r in _remoteReleases)
+            {
+                if (r.Tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase)) continue;
+                string rtag = NormalizeKey(r.Tag);
+                if (!string.IsNullOrEmpty(nt) && (rtag.StartsWith(nt) || nt.StartsWith(rtag.Replace("v10", ""))))
+                    return r;
+            }
+            return null;
+        }
+
         private void ScanGames()
         {
             _allGames.Clear();
             var installedSerials = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var matchedTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var js = new JavaScriptSerializer();
 
             if (Directory.Exists(_gamesDir))
             {
-                var js = new JavaScriptSerializer();
                 foreach (var dir in Directory.GetDirectories(_gamesDir))
                 {
                     string mj = Path.Combine(dir, "game.json");
@@ -662,6 +890,10 @@ namespace Ps2NativeHub
                     HubGameManifest m = null;
                     try { m = js.Deserialize<HubGameManifest>(File.ReadAllText(mj, Encoding.UTF8)); } catch { }
                     if (m == null) continue;
+
+                    LocalVersionInfo lv = null;
+                    string vf = Path.Combine(dir, ".hub_version.json");
+                    if (File.Exists(vf)) { try { lv = js.Deserialize<LocalVersionInfo>(File.ReadAllText(vf, Encoding.UTF8)); } catch { } }
 
                     string gd = Path.Combine(dir, m.gameDir ?? "game");
                     string sd = Path.Combine(dir, m.quickDir ?? "saves\\states");
@@ -686,6 +918,20 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-21665")) { a = Color.FromArgb(236, 72, 153); b = Color.FromArgb(14, 165, 233); }
                     else if (ser.Contains("SLUS-21215")) { a = Color.FromArgb(225, 29, 72); b = Color.FromArgb(245, 158, 11); }
 
+                    string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
+                    string knownTag = lv != null ? lv.tag : "";
+                    if (string.IsNullOrEmpty(knownTag))
+                    {
+                        foreach (var c in OfficialCatalog)
+                            if (string.Equals(c.Serial, ser, StringComparison.OrdinalIgnoreCase)) { knownTag = c.ReleaseTag; break; }
+                    }
+                    RemoteRelease rem = FindRemoteFor(ser, titleText, knownTag);
+                    if (rem != null) matchedTags.Add(rem.Tag);
+
+                    bool hasUpdate = false;
+                    if (rem != null && lv != null && !string.IsNullOrEmpty(lv.updatedAt))
+                        hasUpdate = !string.Equals(rem.UpdatedAt, lv.updatedAt, StringComparison.OrdinalIgnoreCase) || (rem.Size > 0 && lv.size > 0 && rem.Size != lv.size);
+
                     Image banner = null;
                     foreach (var bn in new[] { "banner.jpg", "banner.png" })
                     {
@@ -697,12 +943,18 @@ namespace Ps2NativeHub
                     {
                         FolderPath = dir,
                         LauncherExe = exes.Length > 0 ? exes[0] : "",
-                        Title = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title,
+                        Title = titleText,
                         Serial = m.serial ?? "",
                         CheatCount = cheats,
                         StateCount = states,
                         HasMemcard = File.Exists(Path.Combine(dir, m.memcard ?? "saves\\memcard.ps2")),
                         IsInstalled = true,
+                        HasUpdate = hasUpdate,
+                        ReleaseTag = rem != null ? rem.Tag : knownTag,
+                        DownloadUrl = rem != null ? rem.DownloadUrl : "",
+                        ReleaseUrl = rem != null ? rem.HtmlUrl : "",
+                        RemoteUpdatedAt = rem != null ? rem.UpdatedAt : "",
+                        RemoteSize = rem != null ? rem.Size : 0,
                         IconImg = LoadBestIcon(Path.Combine(gd, "icon.ico")),
                         BannerImg = banner,
                         AccentA = a,
@@ -714,17 +966,49 @@ namespace Ps2NativeHub
             foreach (var c in OfficialCatalog)
             {
                 if (installedSerials.Contains(c.Serial)) continue;
+                RemoteRelease rem = FindRemoteFor(c.Serial, c.Title, c.ReleaseTag);
+                if (rem != null) matchedTags.Add(rem.Tag);
+                string szLabel = rem != null && rem.Size > 0 ? string.Format("{0:0.0} MB", rem.Size / 1048576.0) : c.SizeLabel;
                 _allGames.Add(new GameEntry
                 {
                     Title = c.Title,
                     Serial = c.Serial,
                     Tag = c.Tag,
-                    SizeLabel = c.SizeLabel,
-                    DownloadUrl = c.DownloadUrl,
-                    ReleaseUrl = c.ReleaseUrl,
+                    ReleaseTag = rem != null ? rem.Tag : c.ReleaseTag,
+                    SizeLabel = szLabel,
+                    DownloadUrl = rem != null ? rem.DownloadUrl : c.DownloadUrl,
+                    ReleaseUrl = rem != null ? rem.HtmlUrl : c.ReleaseUrl,
+                    RemoteUpdatedAt = rem != null ? rem.UpdatedAt : "",
+                    RemoteSize = rem != null ? rem.Size : 0,
                     IsInstalled = false,
                     AccentA = c.AccentA,
                     AccentB = c.AccentB
+                });
+            }
+
+            // Dynamic future releases discovered from GitHub API
+            foreach (var r in _remoteReleases)
+            {
+                if (r.Tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase)) continue;
+                if (matchedTags.Contains(r.Tag)) continue;
+                string cleanTitle = r.Name;
+                int dash = cleanTitle.IndexOf(" - Native", StringComparison.OrdinalIgnoreCase);
+                if (dash > 0) cleanTitle = cleanTitle.Substring(0, dash).Trim();
+                string tagLetters = cleanTitle.Length >= 3 ? cleanTitle.Substring(0, 3).ToUpperInvariant() : "PS2";
+                _allGames.Add(new GameEntry
+                {
+                    Title = cleanTitle,
+                    Serial = "PS2",
+                    Tag = tagLetters,
+                    ReleaseTag = r.Tag,
+                    SizeLabel = r.Size > 0 ? string.Format("{0:0.0} MB", r.Size / 1048576.0) : "Release ZIP",
+                    DownloadUrl = r.DownloadUrl,
+                    ReleaseUrl = r.HtmlUrl,
+                    RemoteUpdatedAt = r.UpdatedAt,
+                    RemoteSize = r.Size,
+                    IsInstalled = false,
+                    AccentA = Color.FromArgb(99, 102, 241),
+                    AccentB = Color.FromArgb(14, 165, 233)
                 });
             }
 
