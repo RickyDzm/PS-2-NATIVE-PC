@@ -153,6 +153,36 @@ if ($Upload) {
         }
     }
     Write-Host "All $Version releases published!" -ForegroundColor Green
+
+    # Auto-update README.md download links across main & game branches (only when working tree is clean)
+    $origBranch = (git -C $Repo rev-parse --abbrev-ref HEAD).Trim()
+    $dirty = (git -C $Repo status --porcelain)
+    if (-not $dirty) {
+        Write-Host "[5/5] Updating README.md links to $Version across branches..." -ForegroundColor Cyan
+        $readmeBranches = @("main", "the-warriors", "bully", "sengoku-basara-2-heroes", "the-simpsons-game")
+        $utf8 = New-Object System.Text.UTF8Encoding($false)
+        foreach ($b in $readmeBranches) {
+            git -C $Repo checkout $b | Out-Null
+            $rp = Join-Path $Repo "README.md"
+            if (-not (Test-Path $rp)) { continue }
+            $txt = [System.IO.File]::ReadAllText($rp, [System.Text.Encoding]::UTF8)
+            $newTxt = $txt
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(ps2-native-hub|bully|sengoku-basara-2-heroes|the-simpsons-game|the-warriors)-v\d+\.\d+(\.\d+)?', "`$1-$Version")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(PS2\.Native\.Hub|Bully|Sengoku\.Basara\.2\.Heroes|The\.Simpsons\.Game|The\.Warriors)\.v\d+\.\d+(\.\d+)?\.zip', "`$1.$Version.zip")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Launcher \(v\d+\.\d+(\.\d+)?\)', "Launcher ($Version)")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Download v\d+\.\d+(\.\d+)?', "Download $Version")
+            if ($newTxt -ne $txt) {
+                [System.IO.File]::WriteAllText($rp, $newTxt, $utf8)
+                git -C $Repo add README.md
+                git -C $Repo commit -m "docs($b): update README download links to $Version" | Out-Null
+                git -C $Repo push origin $b
+                Write-Host "  Updated & pushed README on $b -> $Version" -ForegroundColor Green
+            }
+        }
+        git -C $Repo checkout $origBranch | Out-Null
+    } else {
+        Write-Host "[5/5] Skipped README auto-update (git working tree has uncommitted changes)." -ForegroundColor Yellow
+    }
 } else {
     Write-Host "[4/4] Skipped upload. Pass -Upload to publish to GitHub Releases." -ForegroundColor Yellow
 }
