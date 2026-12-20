@@ -63,7 +63,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 
 > **Detail Rilis — Captain Tsubasa (`SLPS-25691`):**
 > - **70 unit C++** terkompilasi native di dalam runner (`CRC 0893E488`), round 1 langsung lolos **0 missing code** (57 detik).
-> - **4 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `TP Max`, `Stamina Maximum (Tsubasa)`, `Skill / Sphere Power Max`, dan `Experience Multiplier 256x`.
+> - **8 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `TP Max`, `Stamina Maximum (Tsubasa)`, `Skill / Sphere Power Max`, `Experience Multiplier 256x`, `Infinite Special / Unlimited Shot`, `Shoot Command Always Visible`, `Ability Limit Break`, dan `My Captain Stats Bonus x255`.
 > - Ikon & banner kustom tema **Samurai Royal Blue → Blazing Drive Gold** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
