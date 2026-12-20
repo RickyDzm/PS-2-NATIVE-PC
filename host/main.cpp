@@ -964,6 +964,11 @@ int main(int argc, char **argv) {
     game_dir = game_dir.lexically_normal();
     ps2::g_options.game_dir = ps2::os::utf8(game_dir);
     const std::filesystem::path data_dir = game_dir.empty() ? program_file.parent_path() : game_dir;
+    {
+        const std::filesystem::path cheats_file = data_dir / "cheats.pnach";
+        if (std::filesystem::is_regular_file(cheats_file, error))
+            ps2::load_cheats_pnach(ps2::os::utf8(cheats_file), ps2::os::utf8(data_dir / "cheats_disabled.txt"));
+    }
 
 #ifdef PS2_WINDOW
     // Playing records the vector programs that are not compiled into this build into the vu1 and vu0 folders of the game that

@@ -787,14 +787,43 @@ void poll_port(int port) {
     std::uint8_t lx = 0x80, ly = 0x80, rx = 0x80, ry = 0x80;
     if (port == 0) read_keyboard(pressed, lx, ly, rx, ry);
     if (pad) {
-        for (const PadBinding &b : kPadButtons)
-            if (b.button != SDL_CONTROLLER_BUTTON_BACK && SDL_GameControllerGetButton(pad, b.button)) pressed |= b.mask;
+        auto pad_button_for = [](std::uint16_t mask, SDL_GameControllerButton fallback) -> SDL_GameControllerButton {
+            int act = -1;
+            switch (mask) {
+            case kCross: act = keymap::Cross; break;
+            case kCircle: act = keymap::Circle; break;
+            case kSquare: act = keymap::Square; break;
+            case kTriangle: act = keymap::Triangle; break;
+            case kL1: act = keymap::L1; break;
+            case kR1: act = keymap::R1; break;
+            case kL3: act = keymap::L3; break;
+            case kR3: act = keymap::R3; break;
+            case kSelect: act = keymap::Select; break;
+            case kStart: act = keymap::Start; break;
+            case kUp: act = keymap::DpadUp; break;
+            case kDown: act = keymap::DpadDown; break;
+            case kLeft: act = keymap::DpadLeft; break;
+            case kRight: act = keymap::DpadRight; break;
+            default: return fallback;
+            }
+            if (act >= 0 && act <= keymap::Select && !g_keys.pad_map[act].empty()) {
+                const SDL_GameControllerButton mapped = SDL_GameControllerGetButtonFromString(g_keys.pad_map[act].c_str());
+                if (mapped != SDL_CONTROLLER_BUTTON_INVALID) return mapped;
+            }
+            return fallback;
+        };
+        for (const PadBinding &b : kPadButtons) {
+            const SDL_GameControllerButton actual = pad_button_for(b.mask, b.button);
+            if (b.mask != kSelect && SDL_GameControllerGetButton(pad, actual)) pressed |= b.mask;
+        }
         // Select, then Start opens the quick menu, and the game must get neither. So the game gets this Select late: once it has been
         // held for 300 ms without Start, or as a short press when it is let go without Start. (Start first and then Select would
         // already have reached the game: the way is Select first.) A Select of the keyboard (Tab) is not held back.
         static Uint32 select_since[4] = {}, select_tap_until[4] = {};
         static bool select_combo[4] = {};
-        const bool sel = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_BACK), st = SDL_GameControllerGetButton(pad, SDL_CONTROLLER_BUTTON_START);
+        const SDL_GameControllerButton sel_btn = pad_button_for(kSelect, SDL_CONTROLLER_BUTTON_BACK);
+        const SDL_GameControllerButton st_btn = pad_button_for(kStart, SDL_CONTROLLER_BUTTON_START);
+        const bool sel = SDL_GameControllerGetButton(pad, sel_btn), st = SDL_GameControllerGetButton(pad, st_btn);
         const Uint32 now = SDL_GetTicks();
         bool select_to_game = false;
         if (sel) {
@@ -929,6 +958,9 @@ void menu_paint(bool show_again = true) {
             for (int a = 0; a < keymap::kChangeableCount; ++a) v.key_rows.push_back({keymap::action_label(a), keymap::keys_text(g_keys, a)});
             v.key_note = g_key_note;
         }
+        if (g_menu.on_cheats_page()) {
+            for (const ps2::CheatGroup &cg : ps2::g_options.cheats) v.cheat_rows.push_back({cg.name, cg.enabled});
+        }
         g_menu.draw(w, h, v, g_menu_picture);
     } else {
         quickmenu::Menu::draw_note(w, h, g_note_text, g_menu_picture);
@@ -988,6 +1020,7 @@ void open_menu(const char *why) {
     g_menu.open();
     g_menu.set_key_rows(keymap::kChangeableCount);
     g_menu_hold.store(true, std::memory_order_release);
+    if (g_audio) SDL_PauseAudioDevice(g_audio, 1);
     g_menu_opened_ticks = SDL_GetTicks();
     SDL_SetRelativeMouseMode(SDL_FALSE);  // the pointer can click the entries
     SDL_ShowCursor(SDL_ENABLE);
@@ -1007,6 +1040,7 @@ void close_menu(const char *why) {
     SDL_ShowCursor(SDL_DISABLE);
     apply_mouse_mode();
     std::fprintf(stderr, "[menu] the quick menu closes (%s) after %.1f s; the game goes on\n", why, (SDL_GetTicks() - g_menu_opened_ticks) / 1000.0);
+    if (g_audio) SDL_PauseAudioDevice(g_audio, 0);
     g_menu_hold.store(false, std::memory_order_release);
 }
 
@@ -1129,6 +1163,17 @@ void menu_command(quickmenu::Command c, int step) {
     }
     case Command::fullscreen: toggle_fullscreen(); break;
     case Command::change_keys: g_key_note.clear(); break;  // (the menu has switched to its keys page)
+    case Command::cheats: break;  // (the menu has switched to its cheats page)
+    case Command::cheat_toggle: {
+        const int idx = g_menu.cheat_row();
+        if (idx >= 0 && idx < static_cast<int>(ps2::g_options.cheats.size())) {
+            ps2::CheatGroup &cg = ps2::g_options.cheats[static_cast<std::size_t>(idx)];
+            cg.enabled = !cg.enabled;
+            ps2::save_cheats_disabled();
+            std::fprintf(stderr, "[cheats] %s -> %s\n", cg.name.c_str(), cg.enabled ? "ON" : "OFF");
+        }
+        break;
+    }
     case Command::key_edit: g_key_note.clear(); break;     // (the highlighted line waits for a key now)
     case Command::key_defaults: {
         std::vector<int> changed;
@@ -1435,6 +1480,21 @@ bool no_limit() {
     return on;
 }
 
+// PS2_FPS_LIMIT=<n> (e.g. 120, 240): overrides the host frame cap when > 0.
+double fps_limit() {
+    static const double cap = [] {
+        const std::string value = ps2::os::env("PS2_FPS_LIMIT");
+        if (value.empty()) return 0.0;
+        const double v = std::strtod(value.c_str(), nullptr);
+        if (v > 0.0 && v <= 1000.0) {
+            std::fprintf(stderr, "[pace] PS2_FPS_LIMIT=%.0f: host frame limit set to %.0f fps\n", v, v);
+            return v;
+        }
+        return 0.0;
+    }();
+    return cap;
+}
+
 // PS2_PACE=audio: the sound device paces the game (the game waits while more than ~80 ms of sound is waiting), as before. A device
 // that takes its sound in large blocks (wireless headsets over WASAPI) then makes the frames uneven: seven of 20 ms, one of 30 ms, one
 // of 3 ms, about six times a second (measured with Urban Reign and a Corsair HS80), which shows as judder in every camera pan even
@@ -1446,7 +1506,7 @@ bool audio_paced() {
     return on;
 }
 
-constexpr double kSteerMs = 90.0;  // the sound the clock-paced game keeps waiting for the device: enough that a device taking large blocks does not dip it under the stretcher's gap guard (~45 ms with a 20 ms frame), which would stretch the sound for no reason
+constexpr double kSteerMs = 100.0;  // keep ~60 ms above the stretcher floor (~39 ms) so isolated GPU spikes do not starve or force deep slowdowns
 
 // Waits until the performance counter reaches `target`: sleeps while more than 2 ms are left, then spins, for a frame edge within
 // a few microseconds (SDL_Delay alone wakes up to a millisecond late, which is the unevenness this is meant to remove).
@@ -1463,12 +1523,31 @@ void wait_until(std::uint64_t target) {
 
 void pace() {
     if (no_limit()) return;
+    const double cap = fps_limit();
+    if (cap > 0.0) {
+        if (g_audio) g_pipe->frame(audio_seconds());
+        const double started = audio_seconds();
+        const double frequency = static_cast<double>(SDL_GetPerformanceFrequency());
+        const auto period = static_cast<std::uint64_t>(frequency / cap);
+        const std::uint64_t now = SDL_GetPerformanceCounter();
+        if (g_last && now < g_last + 2 * period) {
+            g_last += period;
+            wait_until(g_last);
+        } else {
+            g_last = now;
+        }
+        if (g_audio) {
+            g_pipe->note_wait(audio_seconds() - started);
+            note_audio();
+        }
+        return;
+    }
     static bool stuck = false;  // the device took no sound for a second; the clock paces the game until it takes some again
     if (g_audio && !audio_paced() && !stuck) {
         g_pipe->frame(audio_seconds());
         const double started = audio_seconds();
         const double frequency = static_cast<double>(SDL_GetPerformanceFrequency());
-        const double steer = std::clamp((g_pipe->queued_ms() - kSteerMs) / kSteerMs * 0.02, -0.01, 0.01);
+        const double steer = std::clamp((g_pipe->queued_ms() - kSteerMs) / kSteerMs * 0.04, -0.025, 0.025);
         const auto period = static_cast<std::uint64_t>(frequency / (ps2::g_options.pal ? 50.0 : 60000.0 / 1001.0) * (1.0 + steer));
         const std::uint64_t now = SDL_GetPerformanceCounter();
         // more than two frames behind (a load, a hold): start counting again from now rather than rushing to catch up
@@ -1936,8 +2015,18 @@ bool open_window(bool fullscreen) {
     SDL_SysWMinfo wm_info;
     SDL_VERSION(&wm_info.version);
     if (SDL_GetWindowWMInfo(g_window, &wm_info) && wm_info.subsystem == SDL_SYSWM_WINDOWS) {
-        ShowWindow(static_cast<HWND>(wm_info.info.win.window), SW_SHOWNORMAL);
-        SetForegroundWindow(static_cast<HWND>(wm_info.info.win.window));
+        HWND hwnd = static_cast<HWND>(wm_info.info.win.window);
+        HINSTANCE inst = GetModuleHandleW(nullptr);
+        if (HANDLE hBig = LoadImageW(inst, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR)) {
+            SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hBig));
+            SetClassLongPtrW(hwnd, GCLP_HICON, reinterpret_cast<LONG_PTR>(hBig));
+        }
+        if (HANDLE hSmall = LoadImageW(inst, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR)) {
+            SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hSmall));
+            SetClassLongPtrW(hwnd, GCLP_HICONSM, reinterpret_cast<LONG_PTR>(hSmall));
+        }
+        ShowWindow(hwnd, SW_SHOWNORMAL);
+        SetForegroundWindow(hwnd);
     }
 #endif
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
@@ -1950,6 +2039,11 @@ bool open_window(bool fullscreen) {
     static ps2sound::PipeConfig config;
     const std::string stretch = ps2::os::env("PS2_AUDIO_STRETCH"), stretch_max = ps2::os::env("PS2_AUDIO_STRETCH_MAX");
     config.stretch = stretch != "0";
+    config.max_ratio = 2.0;
+    config.target_ms = 85.0;
+    config.pace_ms = 110.0;
+    config.pace_stretch_ms = 150.0;
+    config.restart_ms = 55.0;
     if (const double limit = std::atof(stretch_max.c_str()); limit >= 1.5 && limit <= 20.0) config.max_ratio = limit;
     static ps2sound::SoundPipe pipe(config);
     g_pipe = &pipe;
