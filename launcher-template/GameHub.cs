@@ -743,6 +743,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Crash Bandicoot: The Wrath of Cortex",
+                Serial = "SLUS-20238",
+                Tag = "CBW",
+                ReleaseTag = "crash-wrath-of-cortex-v1.2.1",
+                SizeLabel = "27.2 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-wrath-of-cortex-v1.2.1/Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.1.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.1",
+                AccentA = Color.FromArgb(249, 115, 22),
+                AccentB = Color.FromArgb(6, 182, 212)
+            },
+            new CatalogGame
+            {
                 Title = "The Warriors",
                 Serial = "SLUS-21215",
                 Tag = "TWR",
@@ -976,6 +988,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-21269")) { a = Color.FromArgb(59, 130, 246); b = Color.FromArgb(245, 176, 36); }
                     else if (ser.Contains("SLUS-21665")) { a = Color.FromArgb(236, 72, 153); b = Color.FromArgb(14, 165, 233); }
                     else if (ser.Contains("SLUS-21215")) { a = Color.FromArgb(225, 29, 72); b = Color.FromArgb(245, 158, 11); }
+                    else if (ser.Contains("SLUS-20238")) { a = Color.FromArgb(249, 115, 22); b = Color.FromArgb(6, 182, 212); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";

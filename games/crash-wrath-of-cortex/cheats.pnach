@@ -1,0 +1,28 @@
+gametitle=Crash Bandicoot: The Wrath of Cortex
+
+[Infinite Lives (99)]
+patch=1,EE,10648D30,extended,00000063
+
+[Max Lives Always 99]
+patch=1,EE,201CC0CC,extended,00000000
+patch=1,EE,201CC0C0,extended,24020063
+
+[All Powers Unlocked]
+patch=1,EE,705A717E,extended,0000003F
+
+[Unlock All Worlds / Levels]
+patch=1,EE,405A6D8C,extended,00050001
+patch=1,EE,FFFFFFFF,extended,00000000
+
+[Get Wumpa, Lives & Masks Anywhere]
+patch=1,EE,2022D6D4,extended,34020000
+
+[Hit Anywhere With Spin]
+patch=1,EE,201F9320,extended,00000000
+patch=1,EE,201F9528,extended,10000003
+patch=1,EE,201F9400,extended,00000000
+
+[Widescreen 16:9 Hack]
+patch=1,EE,20113500,extended,3C013F11
+patch=1,EE,2011207C,extended,3C013F2A
+patch=1,EE,201124C8,extended,3C013F2A

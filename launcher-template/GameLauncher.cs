@@ -813,6 +813,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(245, 158, 11);
                 AccentSoft = Color.FromArgb(253, 164, 175);
             }
+            else if (serial.Contains("SLUS-20238") || title.Contains("crash"))
+            {
+                // Crash Bandicoot: The Wrath of Cortex: Wumpa Orange -> Elemental Cyan on deep jungle obsidian
+                BgDark = Color.FromArgb(12, 16, 24);
+                HeaderBg = Color.FromArgb(18, 24, 36);
+                CardBg = Color.FromArgb(23, 30, 46);
+                CardBorder = Color.FromArgb(52, 74, 108);
+                InputBg = Color.FromArgb(31, 40, 60);
+                Accent = Color.FromArgb(249, 115, 22);
+                AccentB = Color.FromArgb(6, 182, 212);
+                AccentSoft = Color.FromArgb(253, 186, 116);
+            }
             else if (iconImg != null)
             {
                 Color sampled = SampleAccentFromIcon(iconImg);
