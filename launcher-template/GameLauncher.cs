@@ -52,27 +52,118 @@ namespace Ps2NativeLauncher
 
     internal enum DeviceKind { Keyboard, Mouse, Stick }
 
+    internal sealed class RoundButton : Control
+    {
+        public Color ColorA { get; set; }
+        public Color ColorB { get; set; }
+        public Color BorderCol { get; set; }
+        public Color TextCol { get; set; }
+        public int CornerRadius { get; set; }
+        public bool IsGradient { get; set; }
+        private bool _hover;
+        private bool _down;
+
+        public RoundButton(string text, int x, int y, int w, int h)
+        {
+            Text = text;
+            Location = new Point(x, y);
+            Size = new Size(w, h);
+            CornerRadius = 9;
+            ColorA = Color.FromArgb(40, 48, 66);
+            ColorB = ColorA;
+            BorderCol = Color.FromArgb(72, 86, 114);
+            TextCol = Color.FromArgb(245, 247, 252);
+            Cursor = Cursors.Hand;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; _down = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { if (e.Button == MouseButtons.Left) { _down = true; Invalidate(); } base.OnMouseDown(e); }
+        protected override void OnMouseUp(MouseEventArgs e) { _down = false; Invalidate(); base.OnMouseUp(e); }
+
+        private static Color Shift(Color c, int d)
+        {
+            return Color.FromArgb(c.A,
+                Math.Max(0, Math.Min(255, c.R + d)),
+                Math.Max(0, Math.Min(255, c.G + d)),
+                Math.Max(0, Math.Min(255, c.B + d)));
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            int pad = 1;
+            var rect = new Rectangle(pad, pad, Width - pad * 2 - 1, Height - pad * 2 - 1);
+            int delta = _down ? -18 : (_hover ? 20 : 0);
+            Color a = Shift(ColorA, delta);
+            Color b = Shift(ColorB, delta);
+
+            using (var path = DeviceBadge.RoundedRect(rect, CornerRadius))
+            {
+                if (IsGradient)
+                {
+                    using (var br = new LinearGradientBrush(rect, a, b, 12f))
+                        g.FillPath(br, path);
+                    using (var shine = new LinearGradientBrush(
+                        new Rectangle(rect.X, rect.Y, rect.Width, Math.Max(4, rect.Height / 2)),
+                        Color.FromArgb(_hover ? 60 : 40, 255, 255, 255),
+                        Color.FromArgb(0, 255, 255, 255), 90f))
+                    {
+                        var st = g.Save();
+                        g.SetClip(path);
+                        g.FillRectangle(shine, rect.X, rect.Y, rect.Width, rect.Height / 2);
+                        g.Restore(st);
+                    }
+                    if (BorderCol.A > 0)
+                        using (var pen = new Pen(BorderCol, 1f))
+                            g.DrawPath(pen, path);
+                }
+                else
+                {
+                    using (var br = new SolidBrush(a))
+                        g.FillPath(br, path);
+                    using (var pen = new Pen(_hover ? Shift(BorderCol, 35) : BorderCol, 1f))
+                        g.DrawPath(pen, path);
+                }
+            }
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(0, _down ? 1 : 0, Width, Height),
+                TextCol, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        }
+    }
+
     internal sealed class DeviceBadge : Panel
     {
         public DeviceKind Kind { get; private set; }
+        public Color AccentA { get; set; }
+        public Color AccentB { get; set; }
         private bool _active;
         private string _title;
         private string _statusText;
 
-        private static readonly Color GreenMain = Color.FromArgb(34, 197, 94);
-        private static readonly Color GreenBg = Color.FromArgb(20, 44, 34);
-        private static readonly Color IdleBg = Color.FromArgb(28, 33, 46);
-        private static readonly Color IdleBorder = Color.FromArgb(56, 65, 86);
-        private static readonly Color IdleFg = Color.FromArgb(148, 160, 180);
+        private static readonly Color GreenMain = Color.FromArgb(52, 211, 153);
+        private static readonly Color GreenDeep = Color.FromArgb(14, 52, 38);
+        private static readonly Color GreenGlow = Color.FromArgb(22, 92, 62);
+        private static readonly Color IdleBg = Color.FromArgb(210, 22, 26, 38);
+        private static readonly Color IdleBorder = Color.FromArgb(110, 120, 145, 180);
+        private static readonly Color IdleFg = Color.FromArgb(170, 184, 206);
 
         public DeviceBadge(DeviceKind kind, string title)
         {
             Kind = kind;
             _title = title;
             _statusText = "Checking...";
-            DoubleBuffered = true;
-            Size = new Size(190, 48);
+            AccentA = Color.FromArgb(99, 102, 241);
+            AccentB = Color.FromArgb(236, 72, 153);
             Cursor = Cursors.Hand;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Size = new Size(156, 56);
         }
 
         public void SetState(bool active, string statusText)
@@ -87,48 +178,58 @@ namespace Ps2NativeLauncher
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Parent != null ? Parent.BackColor : Color.FromArgb(22, 26, 36));
 
-            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
-            using (var path = RoundedRect(rect, 8))
-            using (var bg = new SolidBrush(_active ? GreenBg : IdleBg))
-            using (var border = new Pen(_active ? GreenMain : IdleBorder, _active ? 1.5f : 1f))
+            var rect = new Rectangle(1, 1, Width - 3, Height - 3);
+            using (var path = RoundedRect(rect, 11))
             {
-                g.FillPath(bg, path);
-                g.DrawPath(border, path);
+                if (_active)
+                {
+                    using (var bg = new LinearGradientBrush(rect, GreenDeep, GreenGlow, 25f))
+                        g.FillPath(bg, path);
+                    using (var border = new Pen(GreenMain, 1.8f))
+                        g.DrawPath(border, path);
+                }
+                else
+                {
+                    using (var bg = new SolidBrush(IdleBg))
+                        g.FillPath(bg, path);
+                    using (var border = new Pen(IdleBorder, 1.1f))
+                        g.DrawPath(border, path);
+                }
             }
 
-            Color iconColor = _active ? GreenMain : IdleFg;
-            DrawDeviceIcon(g, Kind, new Rectangle(11, 11, 26, 26), iconColor);
+            // Large, colorful, easy-to-recognize device illustration
+            DrawDeviceArt(g, Kind, new Rectangle(9, 7, 50, 40), _active, AccentA, AccentB);
 
-            // LED indicator dot (glowing green when active, dim gray when inactive)
+            // Glowing LED dot (top-right)
             if (_active)
             {
-                using (var glow = new SolidBrush(Color.FromArgb(70, 34, 197, 94)))
-                    g.FillEllipse(glow, Width - 22, 8, 14, 14);
-                using (var led = new SolidBrush(GreenMain))
+                using (var halo = new SolidBrush(Color.FromArgb(85, 52, 211, 153)))
+                    g.FillEllipse(halo, Width - 22, 8, 14, 14);
+                using (var led = new SolidBrush(Color.FromArgb(74, 222, 128)))
                     g.FillEllipse(led, Width - 19, 11, 8, 8);
             }
             else
             {
-                using (var led = new SolidBrush(Color.FromArgb(88, 96, 115)))
+                using (var led = new SolidBrush(Color.FromArgb(95, 106, 126)))
                     g.FillEllipse(led, Width - 19, 11, 8, 8);
             }
 
-            using (var titleFont = new Font("Segoe UI", 9f, FontStyle.Bold))
-            using (var subFont = new Font("Segoe UI", 7.8f))
-            using (var titleBr = new SolidBrush(Color.FromArgb(240, 244, 250)))
+            using (var titleFont = new Font("Segoe UI", 9.0f, FontStyle.Bold))
+            using (var subFont = new Font("Segoe UI", 7.6f, FontStyle.Bold))
+            using (var titleBr = new SolidBrush(Color.White))
             using (var subBr = new SolidBrush(_active ? Color.FromArgb(134, 239, 172) : IdleFg))
             {
-                g.DrawString(_title, titleFont, titleBr, 44, 7);
-                g.DrawString(_statusText, subFont, subBr, 44, 25);
+                g.DrawString(_title, titleFont, titleBr, 64, 10);
+                g.DrawString(_statusText, subFont, subBr, 64, 29);
             }
         }
 
-        private static GraphicsPath RoundedRect(Rectangle r, int radius)
+        public static GraphicsPath RoundedRect(Rectangle r, int radius)
         {
             int d = radius * 2;
             var path = new GraphicsPath();
+            if (d <= 0) { path.AddRectangle(r); return path; }
             path.AddArc(r.X, r.Y, d, d, 180, 90);
             path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
             path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
@@ -137,45 +238,111 @@ namespace Ps2NativeLauncher
             return path;
         }
 
-        private static void DrawDeviceIcon(Graphics g, DeviceKind kind, Rectangle box, Color c)
+        private static void DrawDeviceArt(Graphics g, DeviceKind kind, Rectangle b, bool active, Color accA, Color accB)
         {
-            using (var pen = new Pen(c, 1.7f))
-            using (var brush = new SolidBrush(c))
+            Color stroke = active ? Color.FromArgb(167, 243, 208) : Color.FromArgb(170, 184, 208);
+            Color bodyFill = active ? Color.FromArgb(20, 48, 38) : Color.FromArgb(30, 36, 52);
+            Color hiKey = active ? Color.FromArgb(52, 211, 153) : accA;
+
+            if (kind == DeviceKind.Keyboard)
             {
-                if (kind == DeviceKind.Keyboard)
+                var body = new Rectangle(b.X + 2, b.Y + 8, b.Width - 4, b.Height - 15);
+                using (var p = RoundedRect(body, 5))
+                using (var fb = new SolidBrush(bodyFill))
+                using (var pen = new Pen(stroke, 1.6f))
                 {
-                    var body = new Rectangle(box.X + 1, box.Y + 5, box.Width - 2, box.Height - 10);
-                    g.DrawRectangle(pen, body);
+                    g.FillPath(fb, p);
+                    g.DrawPath(pen, p);
+                }
+                // Keycaps (3 rows, WASD highlighted!)
+                using (var kb = new SolidBrush(Color.FromArgb(active ? 190 : 140, stroke)))
+                using (var hb = new SolidBrush(hiKey))
+                {
                     for (int row = 0; row < 2; row++)
-                        for (int col = 0; col < 5; col++)
-                            g.FillRectangle(brush, body.X + 3 + col * 4, body.Y + 4 + row * 4, 2, 2);
-                    g.FillRectangle(brush, body.X + 5, body.Y + 12, body.Width - 10, 2);
-                }
-                else if (kind == DeviceKind.Mouse)
-                {
-                    var body = new Rectangle(box.X + 5, box.Y + 2, box.Width - 10, box.Height - 4);
-                    using (var p = RoundedRect(body, 7)) g.DrawPath(pen, p);
-                    g.DrawLine(pen, body.X + body.Width / 2, body.Y + 1, body.X + body.Width / 2, body.Y + 9);
-                    g.DrawLine(pen, body.X + 1, body.Y + 9, body.Right - 1, body.Y + 9);
-                    g.FillRectangle(brush, body.X + body.Width / 2 - 1, body.Y + 3, 2, 4);
-                }
-                else
-                {
-                    // Gamepad / Stick silhouette
-                    g.DrawEllipse(pen, box.X + 1, box.Y + 7, 10, 12);
-                    g.DrawEllipse(pen, box.Right - 11, box.Y + 7, 10, 12);
-                    using (var fill = new SolidBrush(Color.FromArgb(30, c)))
                     {
-                        g.FillRectangle(fill, box.X + 6, box.Y + 7, box.Width - 12, 10);
+                        for (int col = 0; col < 7; col++)
+                        {
+                            bool isWasd = (row == 0 && col == 1) || (row == 1 && col >= 0 && col <= 2);
+                            g.FillRectangle(isWasd ? hb : kb, body.X + 4 + col * 5, body.Y + 4 + row * 5, 4, 3);
+                        }
                     }
-                    g.DrawLine(pen, box.X + 6, box.Y + 7, box.Right - 6, box.Y + 7);
-                    g.DrawLine(pen, box.X + 7, box.Y + 16, box.Right - 7, box.Y + 16);
-                    // D-pad & action dots
-                    g.DrawLine(pen, box.X + 4, box.Y + 12, box.X + 8, box.Y + 12);
-                    g.DrawLine(pen, box.X + 6, box.Y + 10, box.X + 6, box.Y + 14);
-                    g.FillEllipse(brush, box.Right - 8, box.Y + 10, 2.5f, 2.5f);
-                    g.FillEllipse(brush, box.Right - 5, box.Y + 12, 2.5f, 2.5f);
+                    // Spacebar + modifiers
+                    g.FillRectangle(kb, body.X + 4, body.Y + 15, 7, 3);
+                    g.FillRectangle(active ? hb : kb, body.X + 13, body.Y + 15, 18, 3);
+                    g.FillRectangle(kb, body.X + 33, body.Y + 15, 6, 3);
                 }
+            }
+            else if (kind == DeviceKind.Mouse)
+            {
+                // Subtle curved cable
+                using (var cable = new Pen(Color.FromArgb(150, stroke), 1.4f))
+                    g.DrawBezier(cable, b.X + b.Width / 2, b.Y + 5, b.X + b.Width / 2, b.Y, b.X + b.Width / 2 + 8, b.Y + 1, b.X + b.Width / 2 + 12, b.Y + 4);
+
+                var body = new Rectangle(b.X + 13, b.Y + 5, b.Width - 26, b.Height - 7);
+                using (var p = RoundedRect(body, 11))
+                using (var fb = new SolidBrush(bodyFill))
+                using (var pen = new Pen(stroke, 1.6f))
+                {
+                    g.FillPath(fb, p);
+                    g.DrawPath(pen, p);
+                }
+                // Left/right click button glow tint
+                using (var lb = new SolidBrush(Color.FromArgb(110, hiKey)))
+                {
+                    var st = g.Save();
+                    using (var p = RoundedRect(body, 11))
+                    {
+                        g.SetClip(p);
+                        g.FillRectangle(lb, body.X, body.Y, body.Width / 2, 13);
+                    }
+                    g.Restore(st);
+                }
+                using (var div = new Pen(stroke, 1.3f))
+                {
+                    g.DrawLine(div, body.X + body.Width / 2, body.Y + 1, body.X + body.Width / 2, body.Y + 13);
+                    g.DrawLine(div, body.X + 1, body.Y + 13, body.Right - 1, body.Y + 13);
+                }
+                // Glowing scroll wheel
+                using (var wb = new SolidBrush(active ? Color.FromArgb(110, 231, 183) : accB))
+                    g.FillRectangle(wb, body.X + body.Width / 2 - 2, body.Y + 4, 4, 7);
+            }
+            else
+            {
+                // Full PlayStation-style dual-analog gamepad illustration
+                var leftGrip = new Rectangle(b.X + 3, b.Y + 13, 15, 22);
+                var rightGrip = new Rectangle(b.Right - 18, b.Y + 13, 15, 22);
+                var center = new Rectangle(b.X + 10, b.Y + 10, b.Width - 20, 18);
+                using (var fb = new SolidBrush(bodyFill))
+                using (var pen = new Pen(stroke, 1.6f))
+                {
+                    g.FillEllipse(fb, leftGrip);
+                    g.FillEllipse(fb, rightGrip);
+                    using (var cp = RoundedRect(center, 7)) g.FillPath(fb, cp);
+
+                    g.DrawEllipse(pen, leftGrip);
+                    g.DrawEllipse(pen, rightGrip);
+                    using (var cp = RoundedRect(center, 7)) g.DrawPath(pen, cp);
+                    // Cover inner seam lines
+                    g.FillRectangle(fb, b.X + 11, b.Y + 12, b.Width - 22, 14);
+                }
+                // D-pad (left)
+                using (var dbr = new SolidBrush(active ? Color.FromArgb(167, 243, 208) : Color.FromArgb(210, 220, 236)))
+                {
+                    g.FillRectangle(dbr, b.X + 9, b.Y + 15, 9, 3);
+                    g.FillRectangle(dbr, b.X + 12, b.Y + 12, 3, 9);
+                }
+                // Dual analog sticks
+                using (var sb = new SolidBrush(Color.FromArgb(18, 22, 30)))
+                using (var sp = new Pen(stroke, 1.2f))
+                {
+                    g.FillEllipse(sb, b.X + 17, b.Y + 21, 7, 7); g.DrawEllipse(sp, b.X + 17, b.Y + 21, 7, 7);
+                    g.FillEllipse(sb, b.X + 27, b.Y + 21, 7, 7); g.DrawEllipse(sp, b.X + 27, b.Y + 21, 7, 7);
+                }
+                // Classic colored PS2 face buttons (Triangle green, Circle red, Cross blue, Square pink)
+                using (var tri = new SolidBrush(Color.FromArgb(52, 211, 153))) g.FillEllipse(tri, b.Right - 14, b.Y + 12, 3.6f, 3.6f);
+                using (var cir = new SolidBrush(Color.FromArgb(248, 113, 113))) g.FillEllipse(cir, b.Right - 10, b.Y + 16, 3.6f, 3.6f);
+                using (var crs = new SolidBrush(Color.FromArgb(96, 165, 250))) g.FillEllipse(crs, b.Right - 14, b.Y + 20, 3.6f, 3.6f);
+                using (var sqr = new SolidBrush(Color.FromArgb(244, 114, 182))) g.FillEllipse(sqr, b.Right - 18, b.Y + 16, 3.6f, 3.6f);
             }
         }
     }
@@ -306,17 +473,23 @@ namespace Ps2NativeLauncher
         [DllImport("user32.dll")]
         private static extern bool SetProcessDPIAware();
 
-        private static readonly Color BgDark = Color.FromArgb(16, 19, 27);
-        private static readonly Color HeaderBg = Color.FromArgb(22, 26, 36);
-        private static readonly Color CardBg = Color.FromArgb(27, 32, 44);
-        private static readonly Color CardBorder = Color.FromArgb(46, 54, 74);
-        private static readonly Color InputBg = Color.FromArgb(37, 43, 59);
-        private static readonly Color Accent = Color.FromArgb(47, 128, 237);
-        private static readonly Color AccentHover = Color.FromArgb(70, 148, 252);
-        private static readonly Color TextMain = Color.FromArgb(242, 246, 252);
-        private static readonly Color TextMuted = Color.FromArgb(156, 168, 190);
-        private static readonly Color OkGreen = Color.FromArgb(72, 199, 142);
-        private static readonly Color WarnOrange = Color.FromArgb(245, 166, 35);
+        private static Color BgDark = Color.FromArgb(14, 17, 22);
+        private static Color HeaderBg = Color.FromArgb(20, 25, 34);
+        private static Color CardBg = Color.FromArgb(26, 32, 43);
+        private static Color CardBorder = Color.FromArgb(42, 51, 68);
+        private static Color InputBg = Color.FromArgb(34, 41, 56);
+        private static readonly Color TextMain = Color.FromArgb(245, 247, 252);
+        private static readonly Color TextMuted = Color.FromArgb(164, 176, 198);
+        private static readonly Color OkGreen = Color.FromArgb(52, 211, 153);
+        private static readonly Color WarnOrange = Color.FromArgb(251, 191, 36);
+
+        private Color Accent = Color.FromArgb(59, 130, 246);
+        private Color AccentB = Color.FromArgb(6, 182, 212);
+        private Color AccentHover = Color.FromArgb(96, 165, 250);
+        private Color AccentSoft = Color.FromArgb(147, 197, 253);
+        private Color AccentText = Color.White;
+        private Image _heroIcon;
+        private Image _bannerArt;
 
         private static readonly KeyActionDef[] KeyActions =
         {
@@ -360,9 +533,9 @@ namespace Ps2NativeLauncher
         private DateTime _lastKeyTime = DateTime.MinValue;
         private DateTime _lastMouseTime = DateTime.MinValue;
 
-        private Button _tabPlayBtn;
-        private Button _tabControlsBtn;
-        private Button _tabCheatsBtn;
+        private RoundButton _tabPlayBtn;
+        private RoundButton _tabControlsBtn;
+        private RoundButton _tabCheatsBtn;
         private Panel _playPage;
         private Panel _controlsPage;
         private Panel _cheatsPage;
@@ -384,7 +557,7 @@ namespace Ps2NativeLauncher
         private ComboBox _paceBox;
         private CheckBox _patchChk;
         private CheckBox _multitapChk;
-        private Button _playBtn;
+        private RoundButton _playBtn;
         private Label _statusLbl;
 
         // Controls & Keymap tab controls
@@ -395,8 +568,8 @@ namespace Ps2NativeLauncher
         private NumericUpDown _mouseSpeedNum;
         private NumericUpDown _mouseDeadNum;
         private Label _stickLiveLbl;
-        private Button _captureBtn;
-        private Button _clearKeyBtn;
+        private RoundButton _captureBtn;
+        private RoundButton _clearKeyBtn;
         private bool _capturing;
         private int _captureRow = -1;
         private readonly Dictionary<string, string> _keyMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -415,6 +588,46 @@ namespace Ps2NativeLauncher
         private readonly List<CheatSection> _cheats = new List<CheatSection>();
         private bool _loadingCheats;
 
+        private static Image LoadBestIconImage(string icoPath)
+        {
+            if (string.IsNullOrEmpty(icoPath) || !File.Exists(icoPath)) return null;
+            try
+            {
+                byte[] data = File.ReadAllBytes(icoPath);
+                if (data.Length > 22 && data[0] == 0 && data[1] == 0 && data[2] == 1 && data[3] == 0)
+                {
+                    int count = BitConverter.ToUInt16(data, 4);
+                    int bestSize = -1, bestOff = 0, bestLen = 0;
+                    for (int i = 0; i < count; i++)
+                    {
+                        int e = 6 + i * 16;
+                        if (e + 16 > data.Length) break;
+                        int w = data[e] == 0 ? 256 : data[e];
+                        int len = BitConverter.ToInt32(data, e + 8);
+                        int off = BitConverter.ToInt32(data, e + 12);
+                        if (off > 0 && len >= 8 && off + len <= data.Length &&
+                            data[off] == 0x89 && data[off + 1] == 0x50 && data[off + 2] == 0x4E && data[off + 3] == 0x47)
+                        {
+                            if (w > bestSize) { bestSize = w; bestOff = off; bestLen = len; }
+                        }
+                    }
+                    if (bestLen > 0)
+                    {
+                        using (var ms = new MemoryStream(data, bestOff, bestLen))
+                        using (var tmp = Image.FromStream(ms))
+                            return new Bitmap(tmp);
+                    }
+                }
+            }
+            catch { }
+            try
+            {
+                using (var ico = new Icon(icoPath, new Size(48, 48)))
+                    return ico.ToBitmap();
+            }
+            catch { return null; }
+        }
+
         private LauncherForm(string baseDir, GameManifest manifest)
         {
             _baseDir = baseDir;
@@ -424,13 +637,28 @@ namespace Ps2NativeLauncher
             Text = string.IsNullOrWhiteSpace(manifest.title) ? "PS2 Native Game Launcher" : manifest.title + " - Launcher";
             try
             {
-                string gameIcon = Path.Combine(_baseDir, manifest.gameDir ?? "game", "icon.ico");
-                if (File.Exists(gameIcon)) Icon = new Icon(gameIcon);
-                else Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                string gameDir = Path.Combine(_baseDir, manifest.gameDir ?? "game");
+                string gameIcon = Path.Combine(gameDir, "icon.ico");
+                if (File.Exists(gameIcon))
+                {
+                    Icon = new Icon(gameIcon);
+                    _heroIcon = LoadBestIconImage(gameIcon);
+                }
+                else
+                {
+                    Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                    if (Icon != null) _heroIcon = Icon.ToBitmap();
+                }
+                foreach (var bn in new[] { "banner.jpg", "banner.png" })
+                {
+                    string bp = Path.Combine(gameDir, bn);
+                    if (File.Exists(bp)) { using (var tmp = Image.FromFile(bp)) _bannerArt = new Bitmap(tmp); break; }
+                }
             }
             catch { }
-            ClientSize = new Size(860, 720);
-            MinimumSize = new Size(840, 700);
+            ApplyGameTheme(manifest, _heroIcon);
+            ClientSize = new Size(860, 770);
+            MinimumSize = new Size(840, 750);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -447,48 +675,219 @@ namespace Ps2NativeLauncher
             StartDevicePolling();
         }
 
+        private void ApplyGameTheme(GameManifest manifest, Image iconImg)
+        {
+            string serial = (manifest.serial ?? "").ToUpperInvariant();
+            string title = (manifest.title ?? "").ToLowerInvariant();
+            if (serial.Contains("SLPM-66848") || title.Contains("basara"))
+            {
+                // Sengoku Basara 2 Heroes: Fiery Crimson -> Imperial Gold on deep lacquer
+                BgDark = Color.FromArgb(20, 12, 16);
+                HeaderBg = Color.FromArgb(28, 16, 22);
+                CardBg = Color.FromArgb(34, 21, 27);
+                CardBorder = Color.FromArgb(74, 42, 52);
+                InputBg = Color.FromArgb(46, 29, 36);
+                Accent = Color.FromArgb(230, 57, 70);
+                AccentB = Color.FromArgb(245, 158, 11);
+                AccentSoft = Color.FromArgb(252, 165, 108);
+            }
+            else if (serial.Contains("SLUS-21269") || title.Contains("bully"))
+            {
+                // Bully: Bullworth Royal Blue -> Varsity Gold on midnight navy
+                BgDark = Color.FromArgb(13, 19, 34);
+                HeaderBg = Color.FromArgb(17, 25, 44);
+                CardBg = Color.FromArgb(22, 32, 54);
+                CardBorder = Color.FromArgb(48, 68, 104);
+                InputBg = Color.FromArgb(30, 42, 70);
+                Accent = Color.FromArgb(59, 130, 246);
+                AccentB = Color.FromArgb(245, 176, 36);
+                AccentSoft = Color.FromArgb(250, 204, 107);
+            }
+            else if (serial.Contains("SLUS-21665") || title.Contains("simpsons"))
+            {
+                // The Simpsons Game: Donut Pink -> Springfield Cyan on twilight indigo
+                BgDark = Color.FromArgb(18, 15, 34);
+                HeaderBg = Color.FromArgb(26, 21, 48);
+                CardBg = Color.FromArgb(32, 26, 58);
+                CardBorder = Color.FromArgb(68, 54, 112);
+                InputBg = Color.FromArgb(44, 36, 76);
+                Accent = Color.FromArgb(236, 72, 153);
+                AccentB = Color.FromArgb(14, 165, 233);
+                AccentSoft = Color.FromArgb(249, 168, 212);
+            }
+            else if (iconImg != null)
+            {
+                Color sampled = SampleAccentFromIcon(iconImg);
+                if (sampled != Color.Empty)
+                {
+                    Accent = sampled;
+                    AccentB = Lighten(sampled, 0.28f);
+                    AccentSoft = Lighten(sampled, 0.42f);
+                }
+            }
+            AccentHover = Lighten(Accent, 0.14f);
+            double lum = (0.299 * (Accent.R + AccentB.R) / 2.0 + 0.587 * (Accent.G + AccentB.G) / 2.0 + 0.114 * (Accent.B + AccentB.B) / 2.0) / 255.0;
+            AccentText = lum > 0.66 ? Color.FromArgb(18, 16, 22) : Color.White;
+        }
+
+        private static Color Lighten(Color c, float amount)
+        {
+            int r = Math.Min(255, (int)(c.R + (255 - c.R) * amount));
+            int g = Math.Min(255, (int)(c.G + (255 - c.G) * amount));
+            int b = Math.Min(255, (int)(c.B + (255 - c.B) * amount));
+            return Color.FromArgb(r, g, b);
+        }
+
+        private static Color SampleAccentFromIcon(Image img)
+        {
+            try
+            {
+                using (var bmp = new Bitmap(img, new Size(24, 24)))
+                {
+                    long sr = 0, sg = 0, sb = 0, count = 0;
+                    for (int y = 2; y < 22; y++)
+                        for (int x = 2; x < 22; x++)
+                        {
+                            Color p = bmp.GetPixel(x, y);
+                            if (p.A < 180) continue;
+                            float sat = p.GetSaturation();
+                            float bri = p.GetBrightness();
+                            if (sat > 0.35f && bri > 0.25f && bri < 0.78f)
+                            {
+                                sr += p.R; sg += p.G; sb += p.B; count++;
+                            }
+                        }
+                    if (count > 8) return Color.FromArgb((int)(sr / count), (int)(sg / count), (int)(sb / count));
+                }
+            }
+            catch { }
+            return Color.Empty;
+        }
+
         private void BuildUi()
         {
-            // Header with Title + Live Device Indicators
-            var header = new Panel { Dock = DockStyle.Top, Height = 114, BackColor = HeaderBg };
+            // Vibrant Hero Banner Header with layered game art, glow orbs, floating icon, big device pills & pill tabs
+            var header = new Panel { Dock = DockStyle.Top, Height = 166, BackColor = HeaderBg };
+            header.Paint += (s, e) =>
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                var full = new Rectangle(0, 0, header.Width, header.Height);
+
+                // Base rich diagonal gradient
+                using (var bg = new LinearGradientBrush(full, HeaderBg, Color.FromArgb(
+                    Math.Min(255, HeaderBg.R + Accent.R / 7),
+                    Math.Min(255, HeaderBg.G + Accent.G / 7),
+                    Math.Min(255, HeaderBg.B + Accent.B / 7)), 18f))
+                    g.FillRectangle(bg, full);
+
+                // Banner art (custom banner.jpg/png if present, else lush zoomed-in artwork bleed from icon)
+                if (_bannerArt != null)
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    float scale = Math.Max((float)header.Width / _bannerArt.Width, (float)header.Height / _bannerArt.Height);
+                    int dw = (int)(_bannerArt.Width * scale);
+                    int dh = (int)(_bannerArt.Height * scale);
+                    g.DrawImage(_bannerArt, (header.Width - dw) / 2, (header.Height - dh) / 2, dw, dh);
+                }
+                else if (_heroIcon != null)
+                {
+                    // Lush enlarged translucent bleed on right side of hero banner
+                    var cm = new System.Drawing.Imaging.ColorMatrix { Matrix33 = 0.28f };
+                    using (var ia = new System.Drawing.Imaging.ImageAttributes())
+                    {
+                        ia.SetColorMatrix(cm);
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(_heroIcon, new Rectangle(header.Width - 360, -90, 390, 390),
+                            0, 0, _heroIcon.Width, _heroIcon.Height, GraphicsUnit.Pixel, ia);
+                    }
+                    // Soft decorative energy orbs & diagonal light ribbons
+                    using (var orb1 = new SolidBrush(Color.FromArgb(46, Accent)))
+                        g.FillEllipse(orb1, header.Width - 260, -70, 260, 260);
+                    using (var orb2 = new SolidBrush(Color.FromArgb(40, AccentB)))
+                        g.FillEllipse(orb2, 40, -90, 280, 220);
+                    using (var ribbon = new Pen(Color.FromArgb(30, 255, 255, 255), 18f))
+                    {
+                        g.DrawLine(ribbon, 360, -20, 250, 190);
+                        g.DrawLine(ribbon, 420, -20, 310, 190);
+                    }
+                }
+
+                // Smooth left-to-right readability gradient + bottom fade into canvas
+                using (var leftFade = new LinearGradientBrush(new Rectangle(0, 0, header.Width, header.Height),
+                    Color.FromArgb(235, BgDark), Color.FromArgb(45, HeaderBg), 0f))
+                    g.FillRectangle(leftFade, full);
+                using (var botFade = new LinearGradientBrush(new Rectangle(0, header.Height - 72, header.Width, 72),
+                    Color.FromArgb(0, BgDark), BgDark, 90f))
+                    g.FillRectangle(botFade, 0, header.Height - 72, header.Width, 72);
+
+                // Vibrant top gradient accent strip (4px)
+                using (var topBar = new LinearGradientBrush(new Rectangle(0, 0, header.Width, 4), Accent, AccentB, 0f))
+                    g.FillRectangle(topBar, 0, 0, header.Width, 4);
+
+                // Floating rounded hero icon with soft outer glow
+                var iconBox = new Rectangle(24, 22, 74, 74);
+                var glowBox = new Rectangle(20, 18, 82, 82);
+                using (var gp = CreateRoundPath(glowBox, 18))
+                using (var gbr = new SolidBrush(Color.FromArgb(65, Accent)))
+                    g.FillPath(gbr, gp);
+                if (_heroIcon != null)
+                {
+                    using (var clip = CreateRoundPath(iconBox, 15))
+                    {
+                        var st = g.Save();
+                        g.SetClip(clip);
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(_heroIcon, iconBox);
+                        g.Restore(st);
+                        using (var rim = new Pen(Color.FromArgb(210, AccentB), 2f))
+                            g.DrawPath(rim, clip);
+                    }
+                }
+
+                // Colorful serial pill badge
+                if (!string.IsNullOrWhiteSpace(_manifest.serial))
+                {
+                    var badgeRect = new Rectangle(114, 67, 94, 22);
+                    using (var bp = CreateRoundPath(badgeRect, 11))
+                    using (var bbr = new LinearGradientBrush(badgeRect, Accent, AccentB, 0f))
+                        g.FillPath(bbr, bp);
+                    TextRenderer.DrawText(g, _manifest.serial, new Font("Segoe UI", 7.8f, FontStyle.Bold),
+                        badgeRect, AccentText, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                }
+
+                // Subtle bottom divider line
+                using (var div = new Pen(Color.FromArgb(140, CardBorder), 1f))
+                    g.DrawLine(div, 22, header.Height - 1, header.Width - 22, header.Height - 1);
+            };
+
             var titleLbl = new Label
             {
                 Text = string.IsNullOrWhiteSpace(_manifest.title) ? "PS2 Native PC Port" : _manifest.title,
                 UseMnemonic = false,
-                Font = new Font("Segoe UI", 16.5f, FontStyle.Bold),
-                ForeColor = TextMain,
+                Font = new Font("Segoe UI", 21f, FontStyle.Bold),
+                ForeColor = Color.White,
                 AutoSize = true,
-                Location = new Point(22, 10)
+                Location = new Point(112, 22),
+                BackColor = Color.Transparent
             };
-            var subText = "Native PS2-to-PC Port  |  Bring Your Own Disc";
-            if (!string.IsNullOrWhiteSpace(_manifest.serial)) subText += "  |  " + _manifest.serial;
             var subLbl = new Label
             {
-                Text = subText,
+                Text = "Native PS2 PC port  -  Bring your own disc",
                 UseMnemonic = false,
-                Font = new Font("Segoe UI", 9f),
-                ForeColor = TextMuted,
+                Font = new Font("Segoe UI", 9.0f),
+                ForeColor = Color.FromArgb(210, 220, 238),
                 AutoSize = true,
-                Location = new Point(24, 42)
+                Location = new Point(218, 69),
+                BackColor = Color.Transparent
             };
             header.Controls.Add(titleLbl);
             header.Controls.Add(subLbl);
 
-            // Navigation Tabs
-            _tabPlayBtn = CreateTabButton("Play & Graphics", 22, 66, 116);
-            _tabControlsBtn = CreateTabButton("Controls & Keymap", 144, 66, 132);
-            _tabCheatsBtn = CreateTabButton("Cheats", 282, 66, 84);
-            _tabPlayBtn.Click += (s, e) => SwitchTab(0);
-            _tabControlsBtn.Click += (s, e) => SwitchTab(1);
-            _tabCheatsBtn.Click += (s, e) => SwitchTab(2);
-            header.Controls.Add(_tabPlayBtn);
-            header.Controls.Add(_tabControlsBtn);
-            header.Controls.Add(_tabCheatsBtn);
-
-            // Live Input Device Indicators (Keyboard, Mouse, Stick)
-            _kbBadge = new DeviceBadge(DeviceKind.Keyboard, "Keyboard") { Location = new Point(376, 56), Size = new Size(150, 48) };
-            _mouseBadge = new DeviceBadge(DeviceKind.Mouse, "Mouse") { Location = new Point(534, 56), Size = new Size(150, 48) };
-            _stickBadge = new DeviceBadge(DeviceKind.Stick, "Stick / Pad") { Location = new Point(692, 56), Size = new Size(150, 48) };
+            // Big, Colorful Visual Device Indicator Cards (easy to spot at a glance!)
+            _kbBadge = new DeviceBadge(DeviceKind.Keyboard, "Keyboard") { Location = new Point(358, 102), Size = new Size(156, 56), AccentA = Accent, AccentB = AccentB };
+            _mouseBadge = new DeviceBadge(DeviceKind.Mouse, "Mouse") { Location = new Point(522, 102), Size = new Size(156, 56), AccentA = Accent, AccentB = AccentB };
+            _stickBadge = new DeviceBadge(DeviceKind.Stick, "Controller") { Location = new Point(686, 102), Size = new Size(156, 56), AccentA = Accent, AccentB = AccentB };
             _kbBadge.Click += (s, e) => SwitchTab(1);
             _mouseBadge.Click += (s, e) => SwitchTab(1);
             _stickBadge.Click += (s, e) => SwitchTab(1);
@@ -496,8 +895,16 @@ namespace Ps2NativeLauncher
             header.Controls.Add(_mouseBadge);
             header.Controls.Add(_stickBadge);
 
-            var sep = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = CardBorder };
-            header.Controls.Add(sep);
+            // Rounded Pill Navigation Tabs
+            _tabPlayBtn = CreateTabButton("Play & Graphics", 22, 112, 124);
+            _tabControlsBtn = CreateTabButton("Controls", 152, 112, 92);
+            _tabCheatsBtn = CreateTabButton("Cheats", 250, 112, 84);
+            _tabPlayBtn.Click += (s, e) => SwitchTab(0);
+            _tabControlsBtn.Click += (s, e) => SwitchTab(1);
+            _tabCheatsBtn.Click += (s, e) => SwitchTab(2);
+            header.Controls.Add(_tabPlayBtn);
+            header.Controls.Add(_tabControlsBtn);
+            header.Controls.Add(_tabCheatsBtn);
             Controls.Add(header);
 
             // Footer Bar (always visible)
@@ -507,20 +914,24 @@ namespace Ps2NativeLauncher
 
             var hotkeyLbl = new Label
             {
-                Text = "In-Game Hotkeys:   F1 Quick Menu   |   F2 Picture Style   |   F5 Quick Save   |   F8 Quick Load   |   F11 Fullscreen",
+                Text = "In-game:   F1 Quick menu   |   F2 Picture style   |   F5 Quick save   |   F8 Quick load   |   F11 Fullscreen",
                 UseMnemonic = false,
                 ForeColor = TextMuted,
-                Font = new Font("Segoe UI", 8.5f),
+                Font = new Font("Segoe UI", 8.3f),
                 AutoSize = true,
                 Location = new Point(22, 10)
             };
             footer.Controls.Add(hotkeyLbl);
 
-            var openBtn = CreateSecondaryButton("Open Saves", 22, 34, 118, 36);
+            var openBtn = CreateSecondaryButton("Open saves", 22, 34, 106, 36);
             openBtn.Click += (s, e) => OpenSavesFolder();
             footer.Controls.Add(openBtn);
 
-            var folderBtn = CreateSecondaryButton("Game Folder", 148, 34, 118, 36);
+            var statesBtn = CreateSecondaryButton("Save states", 134, 34, 106, 36);
+            statesBtn.Click += (s, e) => ShowSaveStatesDialog();
+            footer.Controls.Add(statesBtn);
+
+            var folderBtn = CreateSecondaryButton("Game folder", 246, 34, 106, 36);
             folderBtn.Click += (s, e) => OpenFolder(_baseDir);
             footer.Controls.Add(folderBtn);
 
@@ -529,26 +940,22 @@ namespace Ps2NativeLauncher
                 Text = "Ready",
                 UseMnemonic = false,
                 ForeColor = TextMuted,
-                Font = new Font("Segoe UI", 8.8f),
+                Font = new Font("Segoe UI", 8.6f),
                 AutoSize = true,
-                Location = new Point(280, 44)
+                Location = new Point(366, 44)
             };
             footer.Controls.Add(_statusLbl);
 
-            _playBtn = new Button
+            _playBtn = new RoundButton("PLAY GAME", 622, 27, 218, 46)
             {
-                Text = "PLAY GAME",
-                Location = new Point(628, 30),
-                Size = new Size(210, 42),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Accent,
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
-                Cursor = Cursors.Hand
+                CornerRadius = 11,
+                IsGradient = true,
+                ColorA = Accent,
+                ColorB = AccentB,
+                BorderCol = Color.FromArgb(90, 255, 255, 255),
+                TextCol = AccentText,
+                Font = new Font("Segoe UI", 12.0f, FontStyle.Bold)
             };
-            _playBtn.FlatAppearance.BorderSize = 0;
-            _playBtn.MouseEnter += (s, e) => _playBtn.BackColor = AccentHover;
-            _playBtn.MouseLeave += (s, e) => _playBtn.BackColor = Accent;
             _playBtn.Click += (s, e) => LaunchGame();
             footer.Controls.Add(_playBtn);
             Controls.Add(footer);
@@ -578,7 +985,7 @@ namespace Ps2NativeLauncher
             };
             var browseBtn = CreateSecondaryButton("Browse ISO...", 700, 34, 100, 29);
             browseBtn.Click += (s, e) => BrowseIso();
-            _isoStatus = new Label { Location = new Point(16, 72), AutoSize = true, Font = new Font("Segoe UI", 8.8f), UseMnemonic = false };
+            _isoStatus = new Label { Location = new Point(16, 72), AutoSize = true, BackColor = CardBg, Font = new Font("Segoe UI", 8.8f), UseMnemonic = false };
             discCard.Controls.Add(_isoBox);
             discCard.Controls.Add(browseBtn);
             discCard.Controls.Add(_isoStatus);
@@ -610,14 +1017,28 @@ namespace Ps2NativeLauncher
             AddHint(gfxCard, "Tip: 2x-3x stays locked 60 FPS with clean audio; 4x (4K) needs heavy GPU and may slow down during intense FX.", 16, 204);
             _playPage.Controls.Add(gfxCard);
 
-            // Card 3: Performance & Players
-            var perfCard = CreateCard(22, 382, 816, 124, "Performance, FPS & Multiplayer");
-            AddLabel(perfCard, "EE CPU Speed:", 16, 42);
-            _speedBox = AddCombo(perfCard, 165, 38, 215, new[] { "100% (Console)", "150%", "200% (60fps Boost)", "300%", "400%" });
-            AddLabel(perfCard, "Frame Pace:", 420, 42);
-            _paceBox = AddCombo(perfCard, 578, 38, 222, new[] { "Default (60 Hz Synced)", "30 FPS (Console)", "60 FPS / Off", "120 FPS (Turbo 2x)", "240 FPS (Turbo 4x)", "Unlimited (Turbo)", "Audio Paced" });
-            _multitapChk = AddCheck(perfCard, "Enable Multitap (up to 4 Sticks on Port 1)", 16, 86, false);
-            AddHint(perfCard, "Tip: Default/60Hz + NVIDIA Smooth Motion = 120Hz+ synced.", 420, 88);
+            // Card 3: Performance & Players (with 1-Click Presets)
+            var perfCard = CreateCard(22, 382, 816, 134, "Performance, FPS & Presets");
+            AddLabel(perfCard, "EE CPU Speed:", 16, 40);
+            _speedBox = AddCombo(perfCard, 165, 36, 215, new[] { "100% (Console)", "150%", "200% (60fps Boost)", "300%", "400%" });
+            AddLabel(perfCard, "Frame Pace:", 420, 40);
+            _paceBox = AddCombo(perfCard, 578, 36, 222, new[] { "Default (60 Hz Synced)", "30 FPS (Console)", "60 FPS / Off", "120 FPS (Turbo 2x)", "240 FPS (Turbo 4x)", "Unlimited (Turbo)", "Audio Paced" });
+
+            AddLabel(perfCard, "Quick Preset:", 16, 76);
+            var p1 = CreateSecondaryButton("Fast 1x", 112, 71, 78, 26);
+            var p2 = CreateSecondaryButton("Balanced 2x", 196, 71, 96, 26);
+            var p3 = CreateSecondaryButton("HD 3x", 298, 71, 76, 26);
+            var p4 = CreateSecondaryButton("4K 4x", 380, 71, 76, 26);
+            var p5 = CreateSecondaryButton("60 FPS Boost", 462, 71, 108, 26);
+            p1.Click += (s, e) => ApplyPreset(1, 1, 100, 0, "Fast 1x preset applied");
+            p2.Click += (s, e) => ApplyPreset(2, 1, 100, 0, "Balanced 2x preset applied");
+            p3.Click += (s, e) => ApplyPreset(3, 1, 100, 0, "HD 3x preset applied");
+            p4.Click += (s, e) => ApplyPreset(4, 2, 100, 0, "4K 4x preset applied (heavy GPU)");
+            p5.Click += (s, e) => ApplyPreset(2, 1, 200, 2, "60 FPS Boost preset applied (2x + EE 200%)");
+            perfCard.Controls.AddRange(new Control[] { p1, p2, p3, p4, p5 });
+
+            _multitapChk = AddCheck(perfCard, "Enable Multitap (up to 4 Sticks on Port 1)", 16, 104, false);
+            AddHint(perfCard, "Default/60Hz + NVIDIA Smooth Motion = 120Hz+ synced.", 420, 106);
             _playPage.Controls.Add(perfCard);
 
             parent.Controls.Add(_playPage);
@@ -654,6 +1075,7 @@ namespace Ps2NativeLauncher
                 Text = "Select an action and click 'Remap Key/Mouse' (or double-click a row).",
                 UseMnemonic = false,
                 ForeColor = TextMuted,
+                BackColor = CardBg,
                 Font = new Font("Segoe UI", 8.5f),
                 AutoSize = true,
                 Location = new Point(14, 362)
@@ -710,6 +1132,7 @@ namespace Ps2NativeLauncher
                 Text = "Status: Checking...",
                 UseMnemonic = false,
                 ForeColor = TextMuted,
+                BackColor = CardBg,
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold),
                 AutoSize = false,
                 Size = new Size(266, 36),
@@ -832,6 +1255,7 @@ namespace Ps2NativeLauncher
                 Text = "Supports 0/1/2 RAM writes, 4-type serial unlocks, and D/E conditionals.",
                 UseMnemonic = false,
                 ForeColor = TextMuted,
+                BackColor = CardBg,
                 Font = new Font("Segoe UI", 8.3f),
                 AutoSize = true,
                 Location = new Point(14, 368)
@@ -845,7 +1269,7 @@ namespace Ps2NativeLauncher
                 Size = new Size(180, 36),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Accent,
-                ForeColor = Color.White,
+                ForeColor = AccentText,
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
@@ -863,17 +1287,29 @@ namespace Ps2NativeLauncher
             parent.Controls.Add(_cheatsPage);
         }
 
-        private Button CreateTabButton(string text, int x, int y, int w)
+        private static GraphicsPath CreateRoundPath(Rectangle r, int radius)
         {
-            var b = new Button
+            int d = radius * 2;
+            var path = new GraphicsPath();
+            path.AddArc(r.X, r.Y, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private RoundButton CreateTabButton(string text, int x, int y, int w)
+        {
+            return new RoundButton(text, x, y, w, 36)
             {
-                Text = text, UseMnemonic = false, Location = new Point(x, y), Size = new Size(w, 34),
-                FlatStyle = FlatStyle.Flat, BackColor = CardBg, ForeColor = TextMain,
-                Font = new Font("Segoe UI", 8.6f, FontStyle.Bold), Cursor = Cursors.Hand
+                CornerRadius = 17,
+                ColorA = Color.FromArgb(200, CardBg.R, CardBg.G, CardBg.B),
+                ColorB = Color.FromArgb(200, CardBg.R, CardBg.G, CardBg.B),
+                BorderCol = CardBorder,
+                TextCol = TextMuted,
+                Font = new Font("Segoe UI", 8.9f, FontStyle.Bold)
             };
-            b.FlatAppearance.BorderSize = 1;
-            b.FlatAppearance.BorderColor = CardBorder;
-            return b;
         }
 
         private void SwitchTab(int idx)
@@ -882,33 +1318,52 @@ namespace Ps2NativeLauncher
             _playPage.Visible = idx == 0;
             _controlsPage.Visible = idx == 1;
             _cheatsPage.Visible = idx == 2;
-            _tabPlayBtn.BackColor = idx == 0 ? Accent : CardBg;
-            _tabControlsBtn.BackColor = idx == 1 ? Accent : CardBg;
-            _tabCheatsBtn.BackColor = idx == 2 ? Accent : CardBg;
+            RoundButton[] tabs = { _tabPlayBtn, _tabControlsBtn, _tabCheatsBtn };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                bool active = i == idx;
+                tabs[i].IsGradient = active;
+                tabs[i].ColorA = active ? Accent : Color.FromArgb(200, CardBg.R, CardBg.G, CardBg.B);
+                tabs[i].ColorB = active ? AccentB : Color.FromArgb(200, CardBg.R, CardBg.G, CardBg.B);
+                tabs[i].BorderCol = active ? Color.FromArgb(100, 255, 255, 255) : CardBorder;
+                tabs[i].TextCol = active ? AccentText : TextMuted;
+                tabs[i].Invalidate();
+            }
             if (idx == 2) LoadCheats();
         }
 
         private Panel CreateCard(int x, int y, int w, int h, string heading)
         {
-            var p = new Panel { Location = new Point(x, y), Size = new Size(w, h), BackColor = CardBg };
+            var p = new Panel { Location = new Point(x, y), Size = new Size(w, h), BackColor = BgDark };
             p.Paint += (s, e) =>
             {
-                using (var pen = new Pen(CardBorder))
-                    e.Graphics.DrawRectangle(pen, 0, 0, p.Width - 1, p.Height - 1);
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                var rect = new Rectangle(0, 0, p.Width - 1, p.Height - 1);
+                using (var path = CreateRoundPath(rect, 11))
+                using (var bg = new SolidBrush(CardBg))
+                using (var pen = new Pen(CardBorder, 1.1f))
+                {
+                    g.FillPath(bg, path);
+                    g.DrawPath(pen, path);
+                }
+                // Subtle colorful gradient bar on the card's top-left corner
+                using (var bar = new LinearGradientBrush(new Rectangle(16, 0, 74, 3), Accent, AccentB, 0f))
+                    g.FillRectangle(bar, 16, 1, 74, 3);
             };
-            var lbl = new Label { Text = heading, UseMnemonic = false, ForeColor = Color.FromArgb(130, 184, 255), Font = new Font("Segoe UI", 9.8f, FontStyle.Bold), AutoSize = true, Location = new Point(14, 10) };
+            var lbl = new Label { Text = heading, UseMnemonic = false, ForeColor = AccentSoft, BackColor = CardBg, Font = new Font("Segoe UI", 9.8f, FontStyle.Bold), AutoSize = true, Location = new Point(16, 11) };
             p.Controls.Add(lbl);
             return p;
         }
 
         private static void AddLabel(Control parent, string text, int x, int y)
         {
-            parent.Controls.Add(new Label { Text = text, UseMnemonic = false, ForeColor = TextMain, AutoSize = true, Location = new Point(x, y) });
+            parent.Controls.Add(new Label { Text = text, UseMnemonic = false, ForeColor = TextMain, BackColor = CardBg, AutoSize = true, Location = new Point(x, y) });
         }
 
         private static void AddHint(Control parent, string text, int x, int y)
         {
-            parent.Controls.Add(new Label { Text = text, UseMnemonic = false, ForeColor = TextMuted, Font = new Font("Segoe UI", 8.3f), AutoSize = true, Location = new Point(x, y) });
+            parent.Controls.Add(new Label { Text = text, UseMnemonic = false, ForeColor = TextMuted, BackColor = CardBg, Font = new Font("Segoe UI", 8.2f), AutoSize = true, Location = new Point(x, y) });
         }
 
         private static ComboBox AddCombo(Control parent, int x, int y, int w, string[] items)
@@ -926,20 +1381,22 @@ namespace Ps2NativeLauncher
 
         private static CheckBox AddCheck(Control parent, string text, int x, int y, bool checkedVal)
         {
-            var chk = new CheckBox { Text = text, UseMnemonic = false, Location = new Point(x, y), AutoSize = true, ForeColor = TextMain, Checked = checkedVal };
+            var chk = new CheckBox { Text = text, UseMnemonic = false, Location = new Point(x, y), AutoSize = true, ForeColor = TextMain, BackColor = CardBg, Checked = checkedVal };
             parent.Controls.Add(chk);
             return chk;
         }
 
-        private static Button CreateSecondaryButton(string text, int x, int y, int w, int h)
+        private static RoundButton CreateSecondaryButton(string text, int x, int y, int w, int h)
         {
-            var b = new Button
+            return new RoundButton(text, x, y, w, h)
             {
-                Text = text, Location = new Point(x, y), Size = new Size(w, h),
-                FlatStyle = FlatStyle.Flat, BackColor = InputBg, ForeColor = TextMain, Cursor = Cursors.Hand
+                CornerRadius = 8,
+                ColorA = InputBg,
+                ColorB = InputBg,
+                BorderCol = CardBorder,
+                TextCol = TextMain,
+                Font = new Font("Segoe UI", 8.8f, FontStyle.Bold)
             };
-            b.FlatAppearance.BorderColor = Color.FromArgb(68, 78, 104);
-            return b;
         }
 
         private void StartDevicePolling()
@@ -1452,6 +1909,104 @@ namespace Ps2NativeLauncher
             }
         }
 
+        private void ApplyPreset(int scale, int sharp, int eeSpeed, int paceIdx, string msg)
+        {
+            _scaleBox.SelectedIndex = Math.Max(0, Math.Min(3, scale - 1));
+            _sharpBox.SelectedIndex = Math.Max(0, Math.Min(2, sharp));
+            SelectPrefix(_speedBox, eeSpeed + "%");
+            if (paceIdx >= 0 && paceIdx < _paceBox.Items.Count) _paceBox.SelectedIndex = paceIdx;
+            _mipChk.Checked = true;
+            _deintChk.Checked = true;
+            SaveSettings();
+            _statusLbl.Text = msg;
+        }
+
+        private void ShowSaveStatesDialog()
+        {
+            string quickDir = ResolveSafe(_manifest.quickDir ?? "saves\\states");
+            Directory.CreateDirectory(quickDir);
+            using (var dlg = new Form())
+            {
+                dlg.Text = (_manifest.title ?? "Game") + " - Save States";
+                dlg.Size = new Size(520, 360);
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.BackColor = BgDark;
+                dlg.ForeColor = TextMain;
+
+                var lv = new ListView
+                {
+                    Location = new Point(16, 16), Size = new Size(472, 240),
+                    View = View.Details, FullRowSelect = true, GridLines = true,
+                    BackColor = InputBg, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle
+                };
+                lv.Columns.Add("State File", 220);
+                lv.Columns.Add("Saved", 145);
+                lv.Columns.Add("Size", 82);
+
+                Action reload = () =>
+                {
+                    lv.Items.Clear();
+                    var files = new DirectoryInfo(quickDir).GetFiles("*.state");
+                    Array.Sort(files, (a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+                    foreach (var f in files)
+                    {
+                        var it = new ListViewItem(f.Name) { Tag = f.FullName };
+                        it.SubItems.Add(f.LastWriteTime.ToString("yyyy-MM-dd HH:mm"));
+                        it.SubItems.Add((f.Length / 1048576.0).ToString("0.0") + " MB");
+                        lv.Items.Add(it);
+                    }
+                    if (lv.Items.Count > 0) lv.Items[0].Selected = true;
+                };
+                reload();
+                dlg.Controls.Add(lv);
+
+                var loadBtn = new RoundButton("Load & Play", 16, 270, 140, 36)
+                { CornerRadius = 8, IsGradient = true, ColorA = Accent, ColorB = AccentB, TextCol = AccentText, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
+                loadBtn.Click += (s, e) =>
+                {
+                    if (lv.SelectedItems.Count == 0) return;
+                    string stateFile = lv.SelectedItems[0].Tag as string;
+                    dlg.Close();
+                    LaunchGame(stateFile);
+                };
+
+                var delBtn = CreateSecondaryButton("Delete", 166, 270, 96, 36);
+                delBtn.Click += (s, e) =>
+                {
+                    if (lv.SelectedItems.Count == 0) return;
+                    string stateFile = lv.SelectedItems[0].Tag as string;
+                    try { if (File.Exists(stateFile)) File.Delete(stateFile); } catch { }
+                    reload();
+                };
+
+                var openBtn = CreateSecondaryButton("Open Folder", 272, 270, 112, 36);
+                openBtn.Click += (s, e) => OpenFolder(quickDir);
+
+                var closeBtn = CreateSecondaryButton("Close", 394, 270, 94, 36);
+                closeBtn.Click += (s, e) => dlg.Close();
+
+                dlg.Controls.AddRange(new Control[] { loadBtn, delBtn, openBtn, closeBtn });
+                dlg.ShowDialog(this);
+            }
+        }
+
+        private string FindFallbackIso()
+        {
+            string[] cands = {
+                Path.Combine(_baseDir, "disc.iso"),
+                Path.Combine(_baseDir, _manifest.gameDir ?? "game", "disc.iso"),
+                Path.Combine(_baseDir, "..", "..", "ps2-native-recomp", "games", new DirectoryInfo(_baseDir).Name, "disc.iso")
+            };
+            foreach (var c in cands)
+            {
+                try { string full = Path.GetFullPath(c); if (File.Exists(full)) return full; } catch { }
+            }
+            return string.Empty;
+        }
+
         private void RefreshIsoStatus()
         {
             string iso = ResolveSafe(_isoBox.Text);
@@ -1516,8 +2071,8 @@ namespace Ps2NativeLauncher
 
             if (string.IsNullOrWhiteSpace(s.isoPath) || !File.Exists(ResolveSafe(s.isoPath)))
             {
-                string localIso = Path.Combine(_baseDir, "disc.iso");
-                if (File.Exists(localIso)) s.isoPath = localIso;
+                string found = FindFallbackIso();
+                if (!string.IsNullOrEmpty(found)) s.isoPath = found;
             }
 
             _isoBox.Text = s.isoPath ?? string.Empty;
@@ -1536,8 +2091,21 @@ namespace Ps2NativeLauncher
             _multitapChk.Checked = s.multitap;
 
             string patchFile = Path.Combine(ResolveSafe(_manifest.gameDir ?? "game"), "patches.txt");
-            _patchChk.Enabled = File.Exists(patchFile);
-            _patchChk.Checked = _patchChk.Enabled && s.usePatches;
+            bool hasPatches = File.Exists(patchFile);
+            if (hasPatches)
+            {
+                _patchChk.Enabled = true;
+                _patchChk.AutoCheck = true;
+                _patchChk.ForeColor = TextMain;
+                _patchChk.Checked = s.usePatches;
+            }
+            else
+            {
+                _patchChk.Checked = false;
+                _patchChk.AutoCheck = false;
+                _patchChk.ForeColor = TextMuted;
+                _patchChk.Text = "No patches.txt";
+            }
         }
 
         private void SaveSettings()
@@ -1596,7 +2164,7 @@ namespace Ps2NativeLauncher
             catch { }
         }
 
-        private void LaunchGame()
+        private void LaunchGame(string loadStateFile = null)
         {
             SaveSettings();
             SaveKeysIni();
@@ -1621,6 +2189,10 @@ namespace Ps2NativeLauncher
             args.Add("--game-dir"); args.Add(Quote(gameDir));
             args.Add("--memcard"); args.Add(Quote(memcard));
             args.Add("--quick-dir"); args.Add(Quote(quickDir));
+            if (!string.IsNullOrEmpty(loadStateFile) && File.Exists(loadStateFile))
+            {
+                args.Add("--load-state"); args.Add(Quote(loadStateFile));
+            }
             args.Add(_fullChk.Checked ? "--fullscreen" : "--window");
             if (_wideChk.Checked) args.Add("--widescreen");
             if (_videoBox.SelectedIndex == 1) args.Add("--ntsc");

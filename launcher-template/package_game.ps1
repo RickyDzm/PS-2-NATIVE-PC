@@ -5,6 +5,8 @@ param(
     [string]$Serial = '',
     [string]$DefaultIso = '',
     [switch]$ForSharing,
+    [switch]$IncludeEeLive,
+    [string]$ZipRelease = '',
     [string]$RecompRoot = '',
     [string]$OutRoot = ''
 )
@@ -86,10 +88,20 @@ foreach ($dirName in @('vu1', 'vu0', 'overlays', 'programs')) {
         Copy-Item -Path (Join-Path $src '*') -Destination $dst -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
-foreach ($fileName in @('entries.txt', 'patches.txt', 'toggles.txt', 'hooks.txt', 'keys.ini', 'cheats.pnach', 'cheats_disabled.txt', 'icon.ico')) {
+foreach ($fileName in @('entries.txt', 'patches.txt', 'toggles.txt', 'hooks.txt', 'keys.ini', 'cheats.pnach', 'cheats_disabled.txt', 'icon.ico', 'banner.jpg', 'banner.png')) {
     $src = Join-Path $gameSrcDir $fileName
     if (Test-Path -LiteralPath $src) {
         Copy-Item -LiteralPath $src -Destination (Join-Path $gameDstDir $fileName) -Force
+    }
+}
+if ($IncludeEeLive) {
+    $eeSrc = Join-Path $gameSrcDir 'ee-live'
+    if (Test-Path -LiteralPath $eeSrc) {
+        $eeDst = Join-Path $gameDstDir 'ee-live'
+        New-Item -ItemType Directory -Force -Path $eeDst | Out-Null
+        Get-ChildItem -LiteralPath $eeSrc -File | Where-Object { $_.Extension -in '.dll', '.mark' } | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $eeDst $_.Name) -Force
+        }
     }
 }
 
@@ -149,6 +161,24 @@ Teman Anda tinggal memilih ISO PS2 mereka sendiri lewat launcher.
 
 Write-Host "Packaged launcher ready at: $distDir"
 Write-Host "Launcher executable: $launcherExe"
+
+if ($ZipRelease) {
+    $vuLive = Join-Path $gameDstDir 'vu1-live'
+    if (Test-Path -LiteralPath $vuLive) { Remove-Item -LiteralPath $vuLive -Recurse -Force -ErrorAction SilentlyContinue }
+    $zipDir = Split-Path -Parent $ZipRelease
+    if ($zipDir -and -not (Test-Path -LiteralPath $zipDir)) { New-Item -ItemType Directory -Force -Path $zipDir | Out-Null }
+    if (Test-Path -LiteralPath $ZipRelease) { Remove-Item -LiteralPath $ZipRelease -Force }
+    Add-Type -AssemblyName System.IO.Compression
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::Open($ZipRelease, [System.IO.Compression.ZipArchiveMode]::Create)
+    $baseLen = $distDir.TrimEnd('\', '/').Length + 1
+    Get-ChildItem -LiteralPath $distDir -Recurse -File | ForEach-Object {
+        $rel = $_.FullName.Substring($baseLen).Replace('\', '/')
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, "$safeExe/$rel", [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+    $zip.Dispose()
+    Write-Host "ZIP release ready at: $ZipRelease"
+}
 
 # Notify Windows Shell to refresh cached .exe icons in Explorer and Task Manager
 try {
