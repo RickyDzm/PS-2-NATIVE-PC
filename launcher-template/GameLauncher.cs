@@ -1049,7 +1049,7 @@ namespace Ps2NativeLauncher
 
             var wmLbl = new Label
             {
-                Text = "Port by Ricky_Dzm  â€¢  " + AppVersion,
+                Text = "Port by Ricky_Dzm  •  " + AppVersion,
                 UseMnemonic = false,
                 ForeColor = Color.FromArgb(245, 198, 92),
                 Font = new Font("Segoe UI", 8.0f, FontStyle.Bold),

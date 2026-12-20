@@ -21,13 +21,14 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
 if (-not $Version.StartsWith("v")) { $Version = "v$Version" }
 Set-Content -Path $VerFile -Value $Version -Encoding UTF8
 
-# Sync AppVersion constant inside GameHub.cs & GameLauncher.cs
+# Sync AppVersion constant inside GameHub.cs & GameLauncher.cs (UTF-8 safe)
+$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 foreach ($cs in @("GameHub.cs", "GameLauncher.cs")) {
     $p = Join-Path $TplDir $cs
     if (Test-Path $p) {
-        $txt = Get-Content $p -Raw
+        $txt = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8)
         $txt = [System.Text.RegularExpressions.Regex]::Replace($txt, 'private const string AppVersion = "[^"]+";', "private const string AppVersion = `"$Version`";")
-        Set-Content -Path $p -Value $txt -NoNewline -Encoding UTF8
+        [System.IO.File]::WriteAllText($p, $txt, $Utf8NoBom)
     }
 }
 
@@ -42,7 +43,7 @@ $Games = @(
 
 if (-not $SkipHub) {
     Write-Host "[1/4] Compiling PS2 Native Hub.exe ($Version)..." -ForegroundColor Cyan
-    & $Csc /nologo /target:winexe /optimize+ "/win32icon:$TplDir\creator_logo.ico" `
+    & $Csc /nologo /codepage:65001 /target:winexe /optimize+ "/win32icon:$TplDir\creator_logo.ico" `
         /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll `
         /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll `
         "/out:$Root\PS2 Native Hub.exe" "$TplDir\GameHub.cs"
@@ -61,7 +62,7 @@ foreach ($g in $Games) {
     }
     $ico = Join-Path $gDir "game\icon.ico"
     $out = Join-Path $gDir $g.Launcher
-    & $Csc /nologo /target:winexe /optimize+ "/win32icon:$ico" `
+    & $Csc /nologo /codepage:65001 /target:winexe /optimize+ "/win32icon:$ico" `
         /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll `
         "/out:$out" "$TplDir\GameLauncher.cs"
     if ($LASTEXITCODE -ne 0) { throw "Launcher compile failed for $($g.Slug)" }

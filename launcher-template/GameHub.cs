@@ -460,7 +460,7 @@ namespace Ps2NativeHub
                     using (var rim = new Pen(Color.FromArgb(180, 255, 255, 255), 1.4f))
                         g.DrawPath(rim, ip);
                 }
-                TextRenderer.DrawText(g, "â†“", new Font("Segoe UI", 20f, FontStyle.Bold), iconBox,
+                TextRenderer.DrawText(g, "↓", new Font("Segoe UI", 20f, FontStyle.Bold), iconBox,
                     Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }
 
@@ -472,11 +472,11 @@ namespace Ps2NativeHub
             if (!string.IsNullOrEmpty(_statusOverride))
                 meta = _statusOverride;
             else if (Entry.IsInstalled)
-                meta = string.Format("{0}   â€¢   {1} cheats   â€¢   {2} states",
+                meta = string.Format("{0}   •   {1} cheats   •   {2} states",
                     string.IsNullOrEmpty(Entry.Serial) ? "PS2" : Entry.Serial,
                     Entry.CheatCount, Entry.StateCount);
             else
-                meta = string.Format("{0}   â€¢   {1}   â€¢   Not installed",
+                meta = string.Format("{0}   •   {1}   •   Not installed",
                     string.IsNullOrEmpty(Entry.Serial) ? "PS2" : Entry.Serial,
                     string.IsNullOrEmpty(Entry.SizeLabel) ? "Release ZIP" : Entry.SizeLabel);
 
@@ -627,7 +627,7 @@ namespace Ps2NativeHub
             };
             var wm = new Label
             {
-                Text = "Built by Ricky_Dzm  â€¢  " + AppVersion + "  â€¢  The Chill Builder  â€¢  Ngulik â€¢ Build â€¢ Repeat",
+                Text = "Built by Ricky_Dzm  •  " + AppVersion + "  •  The Chill Builder  •  Ngulik • Build • Repeat",
                 Font = new Font("Segoe UI", 8.0f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(245, 198, 92),
                 Dock = DockStyle.Fill,
@@ -1038,10 +1038,10 @@ namespace Ps2NativeHub
                 }
                 else available++;
             }
-            string summary = "Ricky_Dzm  â€¢  " + AppVersion + "  â€¢  " + installed + (installed == 1 ? " game" : " games");
-            if (available > 0) summary += "  â€¢  " + available + " available";
-            if (updates > 0) summary += "  â€¢  " + updates + (updates == 1 ? " update!" : " updates!");
-            if (!string.IsNullOrEmpty(_hubUpdateUrl)) summary += "  â€¢  Hub update!";
+            string summary = "Ricky_Dzm  •  " + AppVersion + "  •  " + installed + (installed == 1 ? " game" : " games");
+            if (available > 0) summary += "  •  " + available + " available";
+            if (updates > 0) summary += "  •  " + updates + (updates == 1 ? " update!" : " updates!");
+            if (!string.IsNullOrEmpty(_hubUpdateUrl)) summary += "  •  Hub update!";
             _countLbl.Text = summary;
             _grid.ResumeLayout();
         }
