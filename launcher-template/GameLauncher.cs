@@ -635,6 +635,8 @@ namespace Ps2NativeLauncher
         private CheckBox _multitapChk;
         private RoundButton _playBtn;
         private Label _statusLbl;
+        private RoundButton _updateBtn;
+        private string _updateUrl;
         private RoundButton[] _presetBtns;
         private int _activePresetIdx = -1;
 
@@ -755,6 +757,7 @@ namespace Ps2NativeLauncher
             LoadCheats();
             RefreshIsoStatus();
             StartDevicePolling();
+            CheckForUpdatesAsync();
         }
 
         private void ApplyGameTheme(GameManifest manifest, Image iconImg)
@@ -1076,6 +1079,24 @@ namespace Ps2NativeLauncher
                 Location = new Point(366, 44)
             };
             footer.Controls.Add(_statusLbl);
+
+            _updateBtn = new RoundButton("Update Available", 458, 35, 152, 34)
+            {
+                CornerRadius = 9,
+                IsGradient = true,
+                ColorA = Color.FromArgb(245, 158, 11),
+                ColorB = Color.FromArgb(234, 88, 12),
+                BorderCol = Color.FromArgb(255, 253, 224, 71),
+                TextCol = Color.White,
+                Font = new Font("Segoe UI", 8.4f, FontStyle.Bold),
+                Visible = false
+            };
+            _updateBtn.Click += (s, e) =>
+            {
+                if (!string.IsNullOrEmpty(_updateUrl))
+                    try { Process.Start(new ProcessStartInfo { FileName = _updateUrl, UseShellExecute = true }); } catch { }
+            };
+            footer.Controls.Add(_updateBtn);
 
             _playBtn = new RoundButton("PLAY GAME", 622, 27, 218, 46)
             {
@@ -1679,6 +1700,115 @@ namespace Ps2NativeLauncher
             _pollTimer = new Timer { Interval = 450 };
             _pollTimer.Tick += (s, e) => UpdateDeviceIndicators();
             _pollTimer.Start();
+        }
+
+        private void CheckForUpdatesAsync()
+        {
+            string cachePath = Path.Combine(_baseDir, ".launcher_update_cache.json");
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    string json = null;
+                    if (File.Exists(cachePath) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(cachePath)).TotalMinutes < 60)
+                    {
+                        json = File.ReadAllText(cachePath, Encoding.UTF8);
+                    }
+                    else
+                    {
+                        System.Net.ServicePointManager.SecurityProtocol = (System.Net.SecurityProtocolType)3072 | System.Net.SecurityProtocolType.Tls11 | System.Net.SecurityProtocolType.Tls;
+                        using (var wc = new System.Net.WebClient())
+                        {
+                            wc.Encoding = Encoding.UTF8;
+                            wc.Headers.Add("User-Agent", "PS2NativeLauncher-RickyDzm/1.0");
+                            json = wc.DownloadString("https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50");
+                        }
+                        if (!string.IsNullOrEmpty(json))
+                            try { File.WriteAllText(cachePath, json, new UTF8Encoding(false)); } catch { }
+                    }
+                    if (string.IsNullOrEmpty(json)) return;
+
+                    var js = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
+                    var arr = js.DeserializeObject(json) as object[];
+                    if (arr == null) return;
+
+                    DateTime localExeUtc = DateTime.MinValue;
+                    try { localExeUtc = File.GetLastWriteTimeUtc(Application.ExecutablePath); } catch { }
+
+                    string myTitle = Regex.Replace((_manifest.title ?? "").ToLowerInvariant(), "[^a-z0-9]", "");
+                    string gameUrl = null, hubUrl = null;
+                    bool gameNewer = false, hubNewer = false;
+
+                    foreach (var item in arr)
+                    {
+                        var d = item as Dictionary<string, object>;
+                        if (d == null) continue;
+                        string tag = d.ContainsKey("tag_name") ? Convert.ToString(d["tag_name"]) : "";
+                        string html = d.ContainsKey("html_url") ? Convert.ToString(d["html_url"]) : "";
+                        string updated = "";
+                        if (d.ContainsKey("assets"))
+                        {
+                            var assets = d["assets"] as object[];
+                            if (assets != null)
+                            {
+                                foreach (var ao in assets)
+                                {
+                                    var ad = ao as Dictionary<string, object>;
+                                    if (ad == null) continue;
+                                    string an = ad.ContainsKey("name") ? Convert.ToString(ad["name"]) : "";
+                                    if (an.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        updated = ad.ContainsKey("updated_at") ? Convert.ToString(ad["updated_at"]) : "";
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        DateTime remUtc;
+                        if (!DateTime.TryParse(updated, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out remUtc)) continue;
+
+                        if (tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string hubExe = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(_baseDir.TrimEnd('\\', '/'))) ?? "", "PS2 Native Hub.exe");
+                            if (!File.Exists(hubExe)) hubExe = Path.Combine(_baseDir, "PS2 Native Hub.exe");
+                            if (File.Exists(hubExe))
+                            {
+                                DateTime hubLocal = File.GetLastWriteTimeUtc(hubExe);
+                                if (remUtc > hubLocal.AddMinutes(10)) { hubNewer = true; hubUrl = html; }
+                            }
+                            continue;
+                        }
+
+                        string normTag = Regex.Replace(tag.ToLowerInvariant(), "[^a-z0-9]", "");
+                        if (!string.IsNullOrEmpty(myTitle) && normTag.StartsWith(myTitle) &&
+                            localExeUtc != DateTime.MinValue && remUtc > localExeUtc.AddMinutes(10))
+                        {
+                            gameNewer = true;
+                            gameUrl = html;
+                        }
+                    }
+
+                    if ((gameNewer || hubNewer) && !IsDisposed)
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            if (IsDisposed || _updateBtn == null) return;
+                            if (gameNewer)
+                            {
+                                _updateUrl = gameUrl;
+                                _updateBtn.Text = "Game Update!";
+                            }
+                            else
+                            {
+                                _updateUrl = hubUrl;
+                                _updateBtn.Text = "Hub Update!";
+                            }
+                            _updateBtn.Visible = true;
+                        }));
+                    }
+                }
+                catch { }
+            });
         }
 
         private void UpdateDeviceIndicators()

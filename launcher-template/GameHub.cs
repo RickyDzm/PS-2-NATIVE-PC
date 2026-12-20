@@ -1024,18 +1024,24 @@ namespace Ps2NativeHub
             _grid.SuspendLayout();
             _grid.Controls.Clear();
             string q = (_searchBox.Text ?? "").Trim().ToLowerInvariant();
-            int installed = 0, available = 0;
+            int installed = 0, available = 0, updates = 0;
             foreach (var g in _allGames)
             {
                 if (!string.IsNullOrEmpty(q) && !g.Title.ToLowerInvariant().Contains(q) && !g.Serial.ToLowerInvariant().Contains(q))
                     continue;
                 _grid.Controls.Add(new GameCard(g, _gamesDir, () => { ScanGames(); RenderGrid(); }));
-                if (g.IsInstalled) installed++; else available++;
+                if (g.IsInstalled)
+                {
+                    installed++;
+                    if (g.HasUpdate) updates++;
+                }
+                else available++;
             }
-            if (available == 0)
-                _countLbl.Text = "Ricky_Dzm  •  " + installed + (installed == 1 ? " game ready" : " games ready");
-            else
-                _countLbl.Text = "Ricky_Dzm  •  " + installed + " installed  •  " + available + " available to download";
+            string summary = "Ricky_Dzm  •  " + installed + (installed == 1 ? " game" : " games");
+            if (available > 0) summary += "  •  " + available + " available";
+            if (updates > 0) summary += "  •  " + updates + (updates == 1 ? " update!" : " updates!");
+            if (!string.IsNullOrEmpty(_hubUpdateUrl)) summary += "  •  Hub update!";
+            _countLbl.Text = summary;
             _grid.ResumeLayout();
         }
 
