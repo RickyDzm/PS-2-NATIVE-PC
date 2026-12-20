@@ -825,6 +825,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(6, 182, 212);
                 AccentSoft = Color.FromArgb(253, 186, 116);
             }
+            else if (serial.Contains("SLUS-21376") || title == "black" || title.StartsWith("black "))
+            {
+                // BLACK: Gunmetal Steel Blue -> Tactical Amber Spark on matte carbon obsidian
+                BgDark = Color.FromArgb(12, 14, 18);
+                HeaderBg = Color.FromArgb(18, 21, 27);
+                CardBg = Color.FromArgb(23, 27, 35);
+                CardBorder = Color.FromArgb(58, 68, 86);
+                InputBg = Color.FromArgb(31, 36, 46);
+                Accent = Color.FromArgb(234, 88, 12);
+                AccentB = Color.FromArgb(148, 163, 184);
+                AccentSoft = Color.FromArgb(251, 146, 60);
+            }
             else if (iconImg != null)
             {
                 Color sampled = SampleAccentFromIcon(iconImg);

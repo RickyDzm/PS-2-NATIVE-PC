@@ -707,6 +707,18 @@ namespace Ps2NativeHub
         {
             new CatalogGame
             {
+                Title = "Black",
+                Serial = "SLUS-21376",
+                Tag = "BLK",
+                ReleaseTag = "black-v1.2.1",
+                SizeLabel = "47.6 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/black-v1.2.1/Black.v1.2.1.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.1",
+                AccentA = Color.FromArgb(234, 88, 12),
+                AccentB = Color.FromArgb(100, 116, 139)
+            },
+            new CatalogGame
+            {
                 Title = "Bully (USA)",
                 Serial = "SLUS-21269",
                 Tag = "BLY",
@@ -989,6 +1001,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-21665")) { a = Color.FromArgb(236, 72, 153); b = Color.FromArgb(14, 165, 233); }
                     else if (ser.Contains("SLUS-21215")) { a = Color.FromArgb(225, 29, 72); b = Color.FromArgb(245, 158, 11); }
                     else if (ser.Contains("SLUS-20238")) { a = Color.FromArgb(249, 115, 22); b = Color.FromArgb(6, 182, 212); }
+                    else if (ser.Contains("SLUS-21376")) { a = Color.FromArgb(234, 88, 12); b = Color.FromArgb(100, 116, 139); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";

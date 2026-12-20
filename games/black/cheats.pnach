@@ -1,0 +1,30 @@
+gametitle=Black (NTSC-U) [SLUS-21376]
+
+[60 FPS Patch]
+patch=1,EE,1040DF74,extended,00000001
+patch=1,EE,205A8A9C,extended,3C888889
+
+[Infinite Health]
+patch=1,EE,205A8DA8,extended,44960000
+
+[Infinite Ammo & No Reload]
+patch=1,EE,2015515C,extended,240303E7
+patch=1,EE,20155168,extended,00000000
+patch=1,EE,2015787C,extended,00000000
+
+[Infinite Grenades]
+patch=1,EE,201551BC,extended,00000000
+
+[Infinite Health Packs]
+patch=1,EE,005A9351,extended,00000003
+patch=1,EE,2013CBF8,extended,00000000
+
+[Widescreen 16:9 Hack]
+patch=1,EE,203BE83C,extended,00000001
+patch=1,EE,204BC150,extended,00000001
+patch=1,EE,204BD18C,extended,00000001
+patch=1,EE,204CA554,extended,3FE38E39
+patch=1,EE,204CA5F0,extended,3FAAAAAB
+patch=1,EE,204CA5F4,extended,3FE38E39
+patch=1,EE,204CA694,extended,3FE38E39
+patch=1,EE,205BC390,extended,3F400000
