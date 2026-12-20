@@ -196,7 +196,7 @@ else
       # programs (ln is BusyBox's, Python, ps2run) when the name has [ ] ' * or ? in it, as in "Game [NTSC].iso"
       if [ "$windows" = 0 ]; then dir=$(cd "$(dirname "$source_path")" && pwd); else dir=$(cd "$(dirname "$source_path")" && pwd -W); fi
       image="$dir/$(basename "$source_path")"
-      if [ "$windows" = 0 ]; then ln -s "$image" "$iso"; else ln "$image" "$iso" 2> /dev/null || iso=$image; fi ;;
+      if [ "$windows" = 0 ]; then ln -s "$image" "$iso"; else iso="$image"; fi ;;
   esac
 fi
 "${py[@]}" -I "$here/disc.py" extract "$iso" "$game/disc" SYSTEM.CNF > /dev/null
