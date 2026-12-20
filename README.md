@@ -19,6 +19,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 | :-: | :--- | :---: | :---: | :--- | :--- |
 | 1 | **Sengoku Basara 2 Heroes** | `SLPM-66848` | Rilis v1.0 | [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes) · [`sengoku-basara-2-heroes-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.0) | [Sengoku.Basara.2.Heroes.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.0/Sengoku.Basara.2.Heroes.v1.0.zip) (`43.02 MB`) |
 | 2 | **Bully (USA)** | `SLUS-21269` | Rilis v1.0 | [`bully`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully) · [`bully-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.0) | [Bully.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.0/Bully.v1.0.zip) (`36.27 MB`) |
+| 3 | **The Simpsons Game** | `SLUS-21665` | Rilis v1.0 | [`the-simpsons-game`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`the-simpsons-game-v1.0`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.0) | [The.Simpsons.Game.v1.0.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.0/The.Simpsons.Game.v1.0.zip) (`39.15 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
@@ -28,6 +29,11 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 > **Detail Rilis — Bully (USA) (`SLUS-21269`):**
 > - **307 unit C++ + 53 program VU1** terkompilasi native di dalam runner dengan patch **Widescreen 16:9** (`CRC 28703748`).
 > - **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health, Max Pocket Change, Always Low Trouble Meter, Trouble Meter Low/High, All Status at 100%, Disable Mission Timer, Unlock All Collectables, Bully Hidden Cheat Enabler (P2 Pad), 6 preset kontrol jam, 60 FPS (EE Speed 200%), Disable Depth of Field (DOF), dan 480p Progressive Mode.
+> - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
+
+> **Detail Rilis — The Simpsons Game (`SLUS-21665`):**
+> - **163 unit C++ + 217 program VU1 + 2 program VU0** terkompilasi native di dalam runner (`CRC BBE4D862`), termasuk cache modul dinamis `ee-live` (`.dll`) untuk jalan tanpa compiler.
+> - **2 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `60 FPS (Use EE Speed 150%)` dan `Infinite Blue Power Bar`.
 > - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
 
 ---
