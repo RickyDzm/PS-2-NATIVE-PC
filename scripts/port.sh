@@ -258,6 +258,8 @@ fi
 echo "${elf#$ROOT/}"
 toggles=()
 [ ! -f "$game/toggles.txt" ] || toggles=(--toggles "$game/toggles.txt")  # instructions a patch switches at run time (pnach.py)
+hooks=()
+[ ! -f "$game/hooks.txt" ] || hooks=(--hooks "$game/hooks.txt")
 modules=()
 if grep -q SNR2 "$elf" || grep -qa xff2 "$elf"; then
   "${py[@]}" -I "$here/disc.py" modules "$iso" "$game/modules"
@@ -278,7 +280,7 @@ count_programs() { if [ -d "$game/programs" ]; then find "$game/programs" -type 
 translate() {
   local programs=()
   [ ! -d "$game/programs" ] || programs=(--programs "$game/programs")
-  "$tools/eerecomp" "$elf" --entries "$game/entries.txt" "${modules[@]}" "${overlays[@]}" "${programs[@]}" "${toggles[@]}" --out "$generated" | tail -1
+  "$tools/eerecomp" "$elf" --entries "$game/entries.txt" "${modules[@]}" "${overlays[@]}" "${programs[@]}" "${toggles[@]}" "${hooks[@]}" --out "$generated" | tail -1
 }
 
 echo "== [3/6] machine code to C++"
