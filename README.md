@@ -33,7 +33,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 
 > **Detail Rilis — The Simpsons Game (`SLUS-21665`):**
 > - **163 unit C++ + 217 program VU1 + 2 program VU0** terkompilasi native di dalam runner (`CRC BBE4D862`), termasuk cache modul dinamis `ee-live` (`.dll`) untuk jalan tanpa compiler.
-> - **2 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `60 FPS (Use EE Speed 150%)` dan `Infinite Blue Power Bar`.
+> - **6 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health (Main Character), Infinite Health (Partner), Infinite Blue Power Bar, Max Power Bar After 1 Pick-Up, Infinite Shield Powerup On Pickup, dan `60 FPS (Use EE Speed 150%)`.
 > - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
 
 ---
