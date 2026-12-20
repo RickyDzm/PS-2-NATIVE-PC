@@ -1,2 +1,6 @@
-60 FPS (Use EE Speed 150%)
+Infinite Health (Main Character)
+Infinite Health (Partner)
 Infinite Blue Power Bar
+Max Power Bar After 1 Pick-Up
+Infinite Shield Powerup On Pickup
+60 FPS (Use EE Speed 150%)
