@@ -118,7 +118,7 @@ foreach ($g in $Games) {
 
 if ($Upload) {
     Write-Host "[4/4] Publishing $Version to GitHub Releases ($GhRepo)..." -ForegroundColor Cyan
-    function Publish-One($tag, $title, $zipPath) {
+    function Publish-One($tagBase, $tag, $title, $zipPath) {
         $exists = $false
         try {
             $null = gh release view $tag --repo $GhRepo 2>$null
@@ -131,14 +131,23 @@ if ($Upload) {
             gh release create $tag $zipPath --repo $GhRepo --target the-warriors --title $title --notes "Release $Version - UI/UX Launcher & F1 Quick Menu upgrade + dynamic auto-update check."
             Write-Host "  Created new release $tag" -ForegroundColor Green
         }
+        # Clean up any older releases & tags sharing the same base prefix so Releases/Tags stay clean
+        $allTags = (gh release list --repo $GhRepo --limit 100 --json tagName | ConvertFrom-Json)
+        foreach ($rel in $allTags) {
+            $t = $rel.tagName
+            if ($t -ne $tag -and $t -like "$tagBase-v*") {
+                gh release delete $t --repo $GhRepo --yes --cleanup-tag
+                Write-Host "  Cleaned old release & tag: $t" -ForegroundColor Yellow
+            }
+        }
     }
     if (-not $SkipHub) {
-        Publish-One "ps2-native-hub-$Version" "PS2 Native PC Hub $Version - Ricky_Dzm" $hubZip
+        Publish-One "ps2-native-hub" "ps2-native-hub-$Version" "PS2 Native PC Hub $Version - Ricky_Dzm" $hubZip
     }
     foreach ($g in $Games) {
         $outZip = Join-Path $RelDir "$($g.Base) $Version.zip"
         if (Test-Path $outZip) {
-            Publish-One "$($g.TagBase)-$Version" $g.Title $outZip
+            Publish-One $g.TagBase "$($g.TagBase)-$Version" $g.Title $outZip
         }
     }
     Write-Host "All $Version releases published!" -ForegroundColor Green
