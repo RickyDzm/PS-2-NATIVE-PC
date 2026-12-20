@@ -13,7 +13,7 @@
 
 ## All-in-One Hub (Opsional)
 
-Unduh **[PS2.Native.Hub.v1.1.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.1.2/PS2.Native.Hub.v1.1.2.zip)** (`284.8 KB`) — [Halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ps2-native-hub-v1.1.2). Ekstrak di folder induk tempat `Games\` berada agar semua game portabel yang sudah diunduh tampil rapi dalam satu aplikasi.
+Unduh **[PS2.Native.Hub.v1.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2/PS2.Native.Hub.v1.2.zip)** (`284.8 KB`) — [Halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ps2-native-hub-v1.2). Ekstrak di folder induk tempat `Games\` berada agar semua game portabel yang sudah diunduh tampil rapi dalam satu aplikasi.
 
 ---
 
@@ -23,10 +23,10 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 
 | # | Judul Game | Serial | Status | Branch / Tag | Unduh Portabel |
 | :-: | :--- | :---: | :---: | :--- | :--- |
-| 1 | **Sengoku Basara 2 Heroes** | `SLPM-66848` | Rilis v1.1 | [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes) · [`sengoku-basara-2-heroes-v1.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.1) | [Sengoku.Basara.2.Heroes.v1.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.1/Sengoku.Basara.2.Heroes.v1.1.zip) (`43.02 MB`) |
-| 2 | **Bully (USA)** | `SLUS-21269` | Rilis v1.1 | [`bully`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully) · [`bully-v1.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.1) | [Bully.v1.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.1/Bully.v1.1.zip) (`36.27 MB`) |
-| 3 | **The Simpsons Game** | `SLUS-21665` | Rilis v1.1 | [`the-simpsons-game`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`the-simpsons-game-v1.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.1) | [The.Simpsons.Game.v1.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.1/The.Simpsons.Game.v1.1.zip) (`39.81 MB`) |
-| 4 | **The Warriors** | `SLUS-21215` | Rilis v1.1 | [`the-warriors`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors) · [`the-warriors-v1.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.1) | [The.Warriors.v1.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.1/The.Warriors.v1.1.zip) (`53.76 MB`) |
+| 1 | **Sengoku Basara 2 Heroes** | `SLPM-66848` | Rilis v1.2 | [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes) · [`sengoku-basara-2-heroes-v1.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2) | [Sengoku.Basara.2.Heroes.v1.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.2/Sengoku.Basara.2.Heroes.v1.2.zip) (`43.02 MB`) |
+| 2 | **Bully (USA)** | `SLUS-21269` | Rilis v1.2 | [`bully`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully) · [`bully-v1.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.2) | [Bully.v1.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.2/Bully.v1.2.zip) (`36.27 MB`) |
+| 3 | **The Simpsons Game** | `SLUS-21665` | Rilis v1.2 | [`the-simpsons-game`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`the-simpsons-game-v1.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.2) | [The.Simpsons.Game.v1.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.2/The.Simpsons.Game.v1.2.zip) (`39.81 MB`) |
+| 4 | **The Warriors** | `SLUS-21215` | Rilis v1.2 | [`the-warriors`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors) · [`the-warriors-v1.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2) | [The.Warriors.v1.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2/The.Warriors.v1.2.zip) (`53.76 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
