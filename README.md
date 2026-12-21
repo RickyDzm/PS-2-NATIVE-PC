@@ -1,40 +1,92 @@
-<p align="center">
-  <img src="docs/banner.jpg" alt="The Incredibles Banner" width="100%" />
+<div align="center">
+
+<img src="docs/banner.jpg" alt="The Incredibles Banner" width="100%" />
+
+# The Incredibles — Native PC Port
+
+<p>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.2">
+    <img src="https://img.shields.io/badge/Version-v1.2.2-dc2626?style=for-the-badge" alt="Version v1.2.2" />
+  </a>
+  <img src="https://img.shields.io/badge/Serial-SLUS--20905-0ea5e9?style=for-the-badge" alt="Serial SLUS-20905" />
+  <img src="https://img.shields.io/badge/CRC-EBDB6E4B-475569?style=for-the-badge" alt="CRC EBDB6E4B" />
+  <img src="https://img.shields.io/badge/Built--In-3+32_Secrets-10b981?style=for-the-badge" alt="3+32_Secrets" />
+  <img src="https://img.shields.io/badge/Platform-Windows_64--bit-334155?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
 </p>
 
-<h1 align="center">The Incredibles — Native PC Launcher (v1.2.2)</h1>
-
-<p align="center">
-  <strong>Serial:</strong> <code>SLUS-20905</code> &nbsp;|&nbsp;
-  <strong>CRC:</strong> <code>EBDB6E4B</code> (ELF <code>B936B387</code>) &nbsp;|&nbsp;
-  <strong>Platform:</strong> Windows (64-bit) &nbsp;|&nbsp;
-  <strong>By:</strong> Ricky_Dzm
+<p>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-incredibles-v1.2.2/The.Incredibles.v1.2.2.zip">
+    <img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(33.80_MB)-dc2626?style=for-the-badge" alt="Download The.Incredibles.v1.2.2.zip" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip">
+    <img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main">
+    <img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" />
+  </a>
 </p>
 
+<sub>Port native Windows tanpa emulator terpisah · <strong>Bring Your Own Disc</strong> · By <strong>Ricky_Dzm</strong></sub>
+
+</div>
+
+---
+
+## 🖼️ Preview Launcher
+
 <p align="center">
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.2"><strong>Download v1.2.2 (The.Incredibles.v1.2.2.zip)</strong></a>
+  <img src="docs/launcher.png" alt="The Incredibles Launcher UI" width="88%" />
 </p>
 
 ---
 
-## Fitur Launcher
+## ✨ Fitur Utama Launcher (`v1.2.2`)
 
-- **Zero-Install Portable:** Ekstrak ZIP, jalankan `The Incredibles Launcher.exe`, pilih ISO milik sendiri (`Bring Your Own Disc`), klik **PLAY GAME**.
-- **Grafis HD hingga 4K:** Direct3D 12 / Vulkan, skala internal `1x`–`4x`, Widescreen `16:9`, `2D/UI Sharpness`, `Mipmapping`, dan `Deinterlacing`.
-- **11 Program VU1 Terkompilasi Native:** `240` unit C++ + `11` program VU1 (`8` jump targets), lolos round 1 (**3600 frame / 0 missing code**).
-- **3 Cheat Raw `.pnach` Terverifikasi (`cheats.pnach`, default nonaktif, lulus tes 2400 frame aktif bersamaan):**
-  1. `Widescreen Hack 16:9` *(by Sergx12, resmi dari `SLUS_209.05.cht`)*
-  2. `Infinite Health For Incredi-Ball` *(raw EE writes)*
-  3. `Infinite Incredi-Meter For Dash` *(raw EE writes)*
-- **32 Cheat Bawaan Game (Pause > `Secrets`, case-sensitive):**
-  - *Health & Power:* `PINKSLIP`, `UUDDLRLRBAS`, `TONYLOAF`, `SHOWTIME`, `FLEXIBLE`, `DASHLIKES`, `GILGENDASH`, `BOAPLACE`
-  - *Combat & Gerak:* `KRONOS`, `SMARTBOMB`, `GAZERBEAM`, `DANIELTHEFLASH`, `MCTRAVIS`, `ATHLETESFOOT`, `LABOMBE`, `DANDRUFF`
-  - *Unlock & Mode:* `ILIEMIAOW`, `SPRINGBREAK`, `ROTAIDALG`, `HI`, `YOURNAMEINLIGHTS`
-  - *Fun & Visual:* `BWTHEMOVIE`, `SASSMODE`, `EINSTEINIUM`, `DEEVOLVE`, `DISCORULES`, `EMODE`, `BHUD`
-  - *Kontrol & Reset:* `INVERTCAMERAX`, `INVERTCAMERAY`, `INVERTTURET`, `THEDUDEABIDES`
-- **Quick Menu In-Game (`F1`):** Save/Load state (`F5`/`F8`), ganti resolusi/tampilan, remap kontrol, dan toggle cheat.
-- **Tema Kustom:** Palet **Molten Crimson → Heroic Gold** lengkap dengan logo `Ricky_Dzm / THE CHILL BUILDER` dan notifikasi auto-update.
+| Kategori | Detail |
+| :--- | :--- |
+| **🎨 Tema Kustom** | Molten Crimson & Heroic Gold dengan banner skyline Art-Deco sunset dan badge `Ricky_Dzm`. |
+| **⚡ Native Build** | 240 unit C++ + 11 program VU1 (`CRC EBDB6E4B` / ELF `B936B387`), lulus **3600 frame / 0 missing code**. |
+| **🖥️ Grafis HD–4K** | `Auto (DX12 -> Vulkan)` / `Direct3D 12` / `Vulkan`, skala internal `1x`–`4x (4K)`, Widescreen `16:9`, Mipmapping, Deinterlacing, `2D Sharpness`, dan `Picture Style (F2)`. |
+| **🚀 5 Quick Preset** | Sekali klik: `Fast 1x`, `Balanced 2x`, `HD 3x`, `4K 4x`, dan `60 FPS Boost` plus pilihan **EE Speed / Frame Pace**. |
+| **🎮 Kontrol & LED Live** | Indikator hijau real-time (**Keyboard**, **Mouse**, **Controller**), remap tombol penuh, Mouse-as-Stick, dan auto-detect **SDL2 Controller**. |
+| **📋 F1 Quick Menu** | Pause overlay **100% solid kontras tinggi** (nol tembus logo game) dengan section **SESSION**, **DISPLAY & PICTURE**, **CONTROLS & EXTRAS**, dan toggle live cheats. |
+| **💾 Save & Update** | Kelola Memory Card (`saves\memcard.ps2`) & Quick Save (`F5`/`F8`), serta cek notifikasi **Game Update!** otomatis dari GitHub. |
 
 ---
 
-> Tidak menyertakan ISO, BIOS, atau file save berhak cipta.
+## 🛡️ Daftar Cheat & Patch Bawaan
+
+> 3 cheat raw `.pnach` terverifikasi: `Widescreen Hack 16:9`, `Infinite Health For Incredi-Ball`, dan `Infinite Incredi-Meter For Dash` (lulus tes live **2400 frame / 0 error**). Ditambah **32 cheat bawaan game** (Pause > `Secrets`, case-sensitive, tercantum di `cheats.pnach`).
+
+Semua cheat bisa diatur langsung lewat tab **Cheats** di Launcher (lengkap dengan `Enable/Disable All`, editor kode, dan import `.pnach`) atau di-toggle saat bermain lewat **F1 Quick Menu**.
+
+---
+
+## ⌨️ Tombol Pintas In-Game
+
+| Tombol | Fungsi |
+| :---: | :--- |
+| `F1` | Buka / tutup **Quick Menu** (Resume, Save/Load, Resolution, Cheats, Keymap, Quit) |
+| `F2` | Ganti **Picture Style** (`sharp_edges`, `sharp`, `crisp`, `soft`, dll.) |
+| `F5` | **Quick Save** state |
+| `F8` | **Quick Load** state |
+| `F11` | Toggle **Fullscreen / Windowed** |
+| `Select + Start` / `Guide` | Buka **Quick Menu** langsung dari controller |
+
+---
+
+## 🚀 Cara Memainkan
+
+1. Unduh & ekstrak **[`The.Incredibles.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-incredibles-v1.2.2/The.Incredibles.v1.2.2.zip)** (`33.80 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.2).
+2. Jalankan **`The Incredibles Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **The Incredibles (USA)** milik sendiri.
+3. Klik **PLAY GAME** dan nikmati permainan.
+
+---
+
+<div align="center">
+
+<sub>Tidak menyertakan file ISO, BIOS, atau aset berhak cipta · Bagian dari <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC">PS 2 NATIVE PC — Ricky_Dzm</a></sub>
+
+</div>
