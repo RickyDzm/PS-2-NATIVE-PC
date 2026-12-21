@@ -34,6 +34,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 | 9 | **Digimon Rumble Arena 2** | `SLUS-21067` | Rilis v1.2.1 | [`digimon-rumble-arena-2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/digimon-rumble-arena-2) · [`digimon-rumble-arena-2-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.1) | [Digimon.Rumble.Arena.2.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.1/Digimon.Rumble.Arena.2.v1.2.1.zip) (`31.35 MB`) |
 | 10 | **Cars: Race-O-Rama** | `SLUS-21883` | Rilis v1.2.1 | [`cars-race-o-rama`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/cars-race-o-rama) · [`cars-race-o-rama-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/cars-race-o-rama-v1.2.1) | [Cars.Race.O.Rama.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/cars-race-o-rama-v1.2.1/Cars.Race.O.Rama.v1.2.1.zip) (`30.26 MB`) |
 | 11 | **The Incredibles** | `SLUS-20905` | Rilis v1.2.1 | [`the-incredibles`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-incredibles) · [`the-incredibles-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.1) | [The.Incredibles.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-incredibles-v1.2.1/The.Incredibles.v1.2.1.zip) (`33.80 MB`) |
+| 12 | **Ben 10: Ultimate Alien** | `SLUS-21938` | Rilis v1.2.1 | [`ben-10-cosmic-destruction`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/ben-10-cosmic-destruction) · [`ben-10-cosmic-destruction-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ben-10-cosmic-destruction-v1.2.1) | [Ben.10.Ultimate.Alien.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ben-10-cosmic-destruction-v1.2.1/Ben.10.Ultimate.Alien.v1.2.1.zip) (`35.25 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
@@ -89,6 +90,11 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 > - **240 unit C++ + 11 program VU1** terkompilasi native di dalam runner (`CRC EBDB6E4B` / ELF `B936B387`), round 1 langsung lolos **3600 frame / 0 missing code**.
 > - **3 cheat raw `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Widescreen Hack 16:9` (`SLUS_209.05.cht`), `Infinite Health For Incredi-Ball`, dan `Infinite Incredi-Meter For Dash` (lulus tes live **2400 frame / 0 error**). Ditambah **32 cheat bawaan game** (Pause > `Secrets`, case-sensitive, tercantum di `cheats.pnach` & README branch).
 > - Ikon & banner kustom tema **Molten Crimson → Heroic Gold** terpasang di launcher, runner `.exe`, dan Hub.
+
+> **Detail Rilis — Ben 10: Ultimate Alien (`SLUS-21938`):**
+> - **246 unit C++ + 46 program VU1** terkompilasi native di dalam runner (`CRC 5902F6D2` / ELF `09763C89`), round 1 langsung lolos **3600 frame / 0 missing code**.
+> - **1 patch `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Widescreen Hack 16:9` (`SLUS_219.38.cht`). Ditambah **5 cheat bawaan game** (Pause > `Cheats`): `health`, `energy`, `cash`, `upgrade`, dan `levels`.
+> - Ikon & banner kustom tema **Cosmic Emerald → Electric Lime** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
 
