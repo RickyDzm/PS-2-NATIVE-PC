@@ -87,7 +87,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 
 > **Detail Rilis — The Incredibles (`SLUS-20905`):**
 > - **240 unit C++ + 11 program VU1** terkompilasi native di dalam runner (`CRC EBDB6E4B` / ELF `B936B387`), round 1 langsung lolos **3600 frame / 0 missing code**.
-> - **1 patch `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Widescreen Hack 16:9` (`SLUS_209.05.cht`). Ditambah **6 cheat bawaan game** (Pause > `Secrets`, case-sensitive): `PINKSLIP`, `TONYLOAF`, `UUDDLRLRBAS`, `SHOWTIME`, `FLEXIBLE`, dan `DASHLIKES`.
+> - **3 cheat raw `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Widescreen Hack 16:9` (`SLUS_209.05.cht`), `Infinite Health For Incredi-Ball`, dan `Infinite Incredi-Meter For Dash` (lulus tes live **2400 frame / 0 error**). Ditambah **32 cheat bawaan game** (Pause > `Secrets`, case-sensitive, tercantum di `cheats.pnach` & README branch).
 > - Ikon & banner kustom tema **Molten Crimson → Heroic Gold** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
