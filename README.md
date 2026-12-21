@@ -8,22 +8,16 @@
 Jalan langsung tanpa emulator terpisah · **Bring Your Own Disc** (`.iso` / `.bin` / `.chd`)
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/latest">
-    <img src="https://img.shields.io/badge/Suite_Version-v1.2.2-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Version v1.2.2" />
-  </a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/latest"><img src="https://img.shields.io/badge/Suite_Version-v1.2.2-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Version v1.2.2" /></a>
   <img src="https://img.shields.io/badge/Native_Ports-12_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="12 Games" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-0ea5e9?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
   <img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip">
-    <img src="https://img.shields.io/badge/⬇_DOWNLOAD_ALL--IN--ONE_HUB-v1.2.2_(284.8_KB)-ea580c?style=for-the-badge" alt="Download Hub v1.2.2" />
-  </a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_ALL--IN--ONE_HUB-v1.2.2_(284.8_KB)-ea580c?style=for-the-badge" alt="Download Hub v1.2.2" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases">
-    <img src="https://img.shields.io/badge/📦_LIHAT_SEMUA_RELEASES-GitHub-1e293b?style=for-the-badge&logo=github" alt="All Releases" />
-  </a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases"><img src="https://img.shields.io/badge/📦_LIHAT_SEMUA_RELEASES-GitHub-1e293b?style=for-the-badge&logo=github" alt="All Releases" /></a>
 </p>
 
 <sub>Tidak menyertakan file ISO, BIOS, atau save game berhak cipta. Cukup pilih disc PS2 milik sendiri dan langsung main.</sub>
