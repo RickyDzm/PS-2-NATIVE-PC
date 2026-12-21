@@ -803,6 +803,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "The Incredibles",
+                Serial = "SLUS-20905",
+                Tag = "INC",
+                ReleaseTag = "the-incredibles-v1.2.1",
+                SizeLabel = "33.8 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-incredibles-v1.2.1/The.Incredibles.v1.2.1.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.1",
+                AccentA = Color.FromArgb(185, 28, 28),
+                AccentB = Color.FromArgb(250, 204, 21)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
@@ -1054,6 +1066,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-21191")) { a = Color.FromArgb(255, 138, 0); b = Color.FromArgb(0, 212, 255); }
                     else if (ser.Contains("SLUS-21067")) { a = Color.FromArgb(0, 212, 255); b = Color.FromArgb(255, 115, 20); }
                     else if (ser.Contains("SLUS-21883")) { a = Color.FromArgb(220, 38, 38); b = Color.FromArgb(245, 158, 11); }
+                    else if (ser.Contains("SLUS-20905")) { a = Color.FromArgb(185, 28, 28); b = Color.FromArgb(250, 204, 21); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";
