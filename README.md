@@ -2,7 +2,7 @@
   <img src="docs/banner.jpg" alt="Ben 10: Ultimate Alien Banner" width="100%" />
 </p>
 
-<h1 align="center">Ben 10: Ultimate Alien - Cosmic Destruction — Native PC Launcher (v1.2.1)</h1>
+<h1 align="center">Ben 10: Ultimate Alien - Cosmic Destruction — Native PC Launcher (v1.2.2)</h1>
 
 <p align="center">
   <strong>Serial:</strong> <code>SLUS-21938</code> &nbsp;|&nbsp;
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ben-10-cosmic-destruction-v1.2.1"><strong>Download v1.2.1 (Ben.10.Ultimate.Alien.v1.2.1.zip)</strong></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ben-10-cosmic-destruction-v1.2.2"><strong>Download v1.2.2 (Ben.10.Ultimate.Alien.v1.2.2.zip)</strong></a>
 </p>
 
 ---
