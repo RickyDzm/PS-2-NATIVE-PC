@@ -1772,6 +1772,24 @@ namespace Ps2NativeLauncher
                     DateTime localExeUtc = DateTime.MinValue;
                     try { localExeUtc = File.GetLastWriteTimeUtc(Application.ExecutablePath); } catch { }
 
+                    string localTag = "", localUpdatedAt = "";
+                    long localSize = 0;
+                    string hvPath = Path.Combine(_baseDir, ".hub_version.json");
+                    if (File.Exists(hvPath))
+                    {
+                        try
+                        {
+                            var hv = js.DeserializeObject(File.ReadAllText(hvPath, Encoding.UTF8)) as Dictionary<string, object>;
+                            if (hv != null)
+                            {
+                                if (hv.ContainsKey("tag")) localTag = Convert.ToString(hv["tag"]) ?? "";
+                                if (hv.ContainsKey("updatedAt")) localUpdatedAt = Convert.ToString(hv["updatedAt"]) ?? "";
+                                if (hv.ContainsKey("size")) long.TryParse(Convert.ToString(hv["size"]), out localSize);
+                            }
+                        }
+                        catch { }
+                    }
+
                     string myTitle = Regex.Replace((_manifest.title ?? "").ToLowerInvariant(), "[^a-z0-9]", "");
                     string gameUrl = null, hubUrl = null;
                     bool gameNewer = false, hubNewer = false;
@@ -1783,6 +1801,7 @@ namespace Ps2NativeLauncher
                         string tag = d.ContainsKey("tag_name") ? Convert.ToString(d["tag_name"]) : "";
                         string html = d.ContainsKey("html_url") ? Convert.ToString(d["html_url"]) : "";
                         string updated = "";
+                        long remSize = 0;
                         if (d.ContainsKey("assets"))
                         {
                             var assets = d["assets"] as object[];
@@ -1796,6 +1815,7 @@ namespace Ps2NativeLauncher
                                     if (an.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                                     {
                                         updated = ad.ContainsKey("updated_at") ? Convert.ToString(ad["updated_at"]) : "";
+                                        if (ad.ContainsKey("size")) long.TryParse(Convert.ToString(ad["size"]), out remSize);
                                         break;
                                     }
                                 }
@@ -1817,8 +1837,25 @@ namespace Ps2NativeLauncher
                         }
 
                         string normTag = Regex.Replace(tag.ToLowerInvariant(), "[^a-z0-9]", "");
-                        if (!string.IsNullOrEmpty(myTitle) && normTag.StartsWith(myTitle) &&
-                            localExeUtc != DateTime.MinValue && remUtc > localExeUtc.AddMinutes(10))
+                        bool isMyGame = (!string.IsNullOrEmpty(localTag) && string.Equals(tag, localTag, StringComparison.OrdinalIgnoreCase))
+                            || (!string.IsNullOrEmpty(myTitle) && normTag.StartsWith(myTitle));
+                        if (!isMyGame) continue;
+
+                        if (!string.IsNullOrEmpty(localTag))
+                        {
+                            bool tagDiff = !string.Equals(tag, localTag, StringComparison.OrdinalIgnoreCase);
+                            bool sizeDiff = (localSize > 0 && remSize > 0 && remSize != localSize);
+                            DateTime localUpdUtc;
+                            bool timeNewer = DateTime.TryParse(localUpdatedAt, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out localUpdUtc)
+                                ? remUtc > localUpdUtc.AddSeconds(5)
+                                : false;
+                            if (tagDiff || sizeDiff || timeNewer)
+                            {
+                                gameNewer = true;
+                                gameUrl = html;
+                            }
+                        }
+                        else if (localExeUtc != DateTime.MinValue && remUtc > localExeUtc.AddMinutes(10))
                         {
                             gameNewer = true;
                             gameUrl = html;
