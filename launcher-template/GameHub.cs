@@ -134,6 +134,10 @@ namespace Ps2NativeHub
                         g.DrawPath(pen, p);
                 }
             }
+            if (IsGradient && Enabled)
+                TextRenderer.DrawText(g, Text, Font, new Rectangle(r.X + 1, r.Y + 1, r.Width, r.Height),
+                    Color.FromArgb(140, 10, 14, 24),
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             TextRenderer.DrawText(g, Text, Font, r, Enabled ? TextCol : Color.FromArgb(180, 192, 214),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
@@ -155,13 +159,13 @@ namespace Ps2NativeHub
             Entry = entry;
             _gamesDir = gamesDir;
             _onInstalled = onInstalled;
-            Size = new Size(304, 240);
-            Margin = new Padding(10);
+            Size = new Size(340, 248);
+            Margin = new Padding(0);
             BackColor = Color.FromArgb(14, 17, 26);
             Cursor = Cursors.Hand;
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 
-            _primaryBtn = new HubButton(entry.IsInstalled ? "PLAY" : "Download", 16, 186, 178, 38)
+            _primaryBtn = new HubButton(entry.IsInstalled ? "PLAY" : "Download", 16, 194, 212, 38)
             {
                 IsGradient = true,
                 ColorA = entry.AccentA,
@@ -195,9 +199,29 @@ namespace Ps2NativeHub
 
             Controls.Add(_primaryBtn);
             Controls.Add(_secBtn);
+            LayoutButtons();
             MouseEnter += (s, e) => { _hover = true; Invalidate(); };
             MouseLeave += (s, e) => { _hover = false; Invalidate(); };
             DoubleClick += (s, e) => { if (Entry.IsInstalled) Launch(Entry); };
+        }
+
+        private void LayoutButtons()
+        {
+            if (_primaryBtn == null || _secBtn == null) return;
+            int pad = 16;
+            int gap = 10;
+            int secW = Width >= 360 ? 96 : 86;
+            int priW = Math.Max(110, Width - pad * 2 - gap - secW);
+            int btnY = Height - 52;
+            _primaryBtn.SetBounds(pad, btnY, priW, 38);
+            _secBtn.SetBounds(pad + priW + gap, btnY, secW, 38);
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            LayoutButtons();
+            Invalidate();
         }
 
         private static void OpenUrl(string url)
@@ -464,7 +488,7 @@ namespace Ps2NativeHub
             }
 
             // Floating icon badge
-            var iconBox = new Rectangle(16, 62, 54, 54);
+            var iconBox = new Rectangle(16, 68, 54, 54);
             if (Entry.IconImg != null)
             {
                 using (var ip = HubForm.RoundPath(iconBox, 12))
@@ -493,7 +517,7 @@ namespace Ps2NativeHub
 
             // Title & meta line
             TextRenderer.DrawText(g, Entry.Title, new Font("Segoe UI", 12.2f, FontStyle.Bold),
-                new Rectangle(16, 124, Width - 32, 26), Color.White, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                new Rectangle(16, 130, Width - 32, 26), Color.White, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
             string meta;
             if (!string.IsNullOrEmpty(_statusOverride))
@@ -508,7 +532,7 @@ namespace Ps2NativeHub
                     string.IsNullOrEmpty(Entry.SizeLabel) ? "Release ZIP" : Entry.SizeLabel);
 
             TextRenderer.DrawText(g, meta, new Font("Segoe UI", 8.2f),
-                new Rectangle(16, 152, Width - 32, 20),
+                new Rectangle(16, 158, Width - 32, 20),
                 Entry.IsInstalled ? Color.FromArgb(164, 178, 204) : Color.FromArgb(245, 198, 92),
                 TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
@@ -517,6 +541,8 @@ namespace Ps2NativeHub
     internal sealed class HubForm : Form
     {
         [DllImport("user32.dll")] private static extern bool SetProcessDPIAware();
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+        private const int EM_SETCUEBANNER = 0x1501;
 
         private const string AppVersion = "v1.2.1";
         private const string ReleasesApiUrl = "https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50";
@@ -547,8 +573,8 @@ namespace Ps2NativeHub
             catch { }
 
             Text = "PS2 Native PC Hub " + AppVersion + " - Ricky_Dzm";
-            ClientSize = new Size(1010, 646);
-            MinimumSize = new Size(760, 500);
+            ClientSize = new Size(1120, 720);
+            MinimumSize = new Size(760, 520);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(14, 17, 26);
             ForeColor = Color.White;
@@ -575,7 +601,7 @@ namespace Ps2NativeHub
 
         private void BuildUi()
         {
-            var header = new Panel { Dock = DockStyle.Top, Width = 1010, Height = 88, BackColor = Color.FromArgb(20, 24, 38) };
+            var header = new Panel { Dock = DockStyle.Top, Width = 1120, Height = 88, BackColor = Color.FromArgb(20, 24, 38) };
             header.Paint += (s, e) =>
             {
                 var g = e.Graphics;
@@ -611,7 +637,7 @@ namespace Ps2NativeHub
                 BackColor = Color.Transparent
             };
 
-            _hubUpdateBtn = new HubButton("Hub Update", 506, 26, 102, 32)
+            _hubUpdateBtn = new HubButton("Hub Update", 602, 27, 108, 34)
             {
                 IsGradient = true,
                 ColorA = Color.FromArgb(245, 158, 11),
@@ -626,24 +652,47 @@ namespace Ps2NativeHub
                     try { Process.Start(new ProcessStartInfo { FileName = _hubUpdateUrl, UseShellExecute = true }); } catch { }
             };
 
-            _searchBox = new TextBox
+            var searchWrap = new Panel
             {
-                Location = new Point(620, 29), Width = 220,
-                BackColor = Color.FromArgb(30, 36, 54), ForeColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9.8f),
+                Location = new Point(722, 27), Size = new Size(228, 34),
+                BackColor = Color.FromArgb(20, 24, 38),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
+            searchWrap.Paint += (s, e) =>
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                var rr = new Rectangle(1, 1, searchWrap.Width - 3, searchWrap.Height - 3);
+                using (var pp = RoundPath(rr, 9))
+                {
+                    using (var br = new SolidBrush(Color.FromArgb(30, 36, 54)))
+                        g.FillPath(br, pp);
+                    using (var pen = new Pen(Color.FromArgb(58, 72, 104), 1.1f))
+                        g.DrawPath(pen, pp);
+                }
+            };
+            _searchBox = new TextBox
+            {
+                Location = new Point(12, 7), Width = 204,
+                BackColor = Color.FromArgb(30, 36, 54), ForeColor = Color.White,
+                BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 9.8f)
+            };
+            _searchBox.HandleCreated += (s, e) =>
+            {
+                try { SendMessage(_searchBox.Handle, EM_SETCUEBANNER, 0, "Search games or serial..."); } catch { }
+            };
             _searchBox.TextChanged += (s, e) => RenderGrid();
+            searchWrap.Controls.Add(_searchBox);
 
-            var refreshBtn = new HubButton("Refresh", 852, 26, 76, 32)
+            var refreshBtn = new HubButton("Refresh", 962, 27, 74, 34)
             { ColorA = Color.FromArgb(36, 44, 66), Font = new Font("Segoe UI", 8.8f, FontStyle.Bold), Anchor = AnchorStyles.Top | AnchorStyles.Right };
             refreshBtn.Click += (s, e) => { ScanGames(); RenderGrid(); CheckGitHubUpdatesAsync(true); };
 
-            var openBtn = new HubButton("Games", 936, 26, 62, 32)
+            var openBtn = new HubButton("Games", 1044, 27, 62, 34)
             { ColorA = Color.FromArgb(36, 44, 66), Font = new Font("Segoe UI", 8.8f, FontStyle.Bold), Anchor = AnchorStyles.Top | AnchorStyles.Right };
             openBtn.Click += (s, e) => { try { Directory.CreateDirectory(_gamesDir); Process.Start("explorer.exe", "\"" + _gamesDir + "\""); } catch { } };
 
-            header.Controls.AddRange(new Control[] { title, _countLbl, _hubUpdateBtn, _searchBox, refreshBtn, openBtn });
+            header.Controls.AddRange(new Control[] { title, _countLbl, _hubUpdateBtn, searchWrap, refreshBtn, openBtn });
             Controls.Add(header);
 
             var footer = new Panel { Dock = DockStyle.Bottom, Height = 30, BackColor = Color.FromArgb(18, 22, 34) };
@@ -666,11 +715,48 @@ namespace Ps2NativeHub
             _grid = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill, AutoScroll = true,
-                Padding = new Padding(18, 18, 18, 18),
-                BackColor = Color.FromArgb(14, 17, 26)
+                Padding = new Padding(0),
+                BackColor = Color.FromArgb(14, 17, 26),
+                WrapContents = true
             };
+            _grid.Resize += (s, e) => LayoutCards();
             Controls.Add(_grid);
             _grid.BringToFront();
+        }
+
+        private void LayoutCards()
+        {
+            if (_grid == null || _grid.Controls.Count == 0) return;
+            int sbW = _grid.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0;
+            int viewW = Math.Max(360, _grid.ClientSize.Width - sbW);
+            int padX = 26;
+            int padY = 22;
+            int gap = 18;
+            int innerW = Math.Max(320, viewW - padX * 2);
+
+            int cols;
+            if (innerW >= 1220) cols = 4;      // 12 games -> balanced 4x3 on 1080p/maximized!
+            else if (innerW >= 860) cols = 3;  // 12 games -> balanced 3x4 on default windowed!
+            else if (innerW >= 560) cols = 2;
+            else cols = 1;
+
+            int cardW = (innerW - gap * (cols - 1)) / cols;
+            cardW = Math.Max(260, Math.Min(430, cardW));
+            int cardH = 248;
+
+            int totalRowW = cols * cardW + (cols - 1) * gap;
+            int leftPad = Math.Max(padX, (viewW - totalRowW) / 2);
+
+            _grid.SuspendLayout();
+            _grid.Padding = new Padding(leftPad, padY, Math.Max(padX, leftPad - gap), padY);
+            for (int i = 0; i < _grid.Controls.Count; i++)
+            {
+                var ctrl = _grid.Controls[i];
+                ctrl.Size = new Size(cardW, cardH);
+                int rightMargin = ((i + 1) % cols == 0) ? 0 : gap;
+                ctrl.Margin = new Padding(0, 0, rightMargin, gap);
+            }
+            _grid.ResumeLayout(true);
         }
 
         private static Image LoadBestIcon(string icoPath)
@@ -1229,6 +1315,7 @@ namespace Ps2NativeHub
             if (!string.IsNullOrEmpty(_hubUpdateUrl)) summary += "  •  Hub update!";
             _countLbl.Text = summary;
             _grid.ResumeLayout();
+            LayoutCards();
         }
 
         [STAThread]
