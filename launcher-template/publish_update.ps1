@@ -51,11 +51,22 @@ $Games = @(
 
 if (-not $SkipHub) {
     Write-Host "[1/4] Compiling PS2 Native Hub.exe ($Version)..." -ForegroundColor Cyan
+    $hubNew = "$Root\PS2 Native Hub.new.exe"
+    $hubExe = "$Root\PS2 Native Hub.exe"
     & $Csc /nologo /codepage:65001 /target:winexe /optimize+ "/win32icon:$TplDir\creator_logo.ico" `
         /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll `
         /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll `
-        "/out:$Root\PS2 Native Hub.exe" "$TplDir\GameHub.cs"
+        "/out:$hubNew" "$TplDir\GameHub.cs"
     if ($LASTEXITCODE -ne 0) { throw "Hub compile failed" }
+    try {
+        Move-Item -Force -LiteralPath $hubNew -Destination $hubExe -ErrorAction Stop
+    } catch {
+        $hubOld = "$Root\PS2 Native Hub.old.exe"
+        if (Test-Path $hubOld) { Remove-Item -Force $hubOld -ErrorAction SilentlyContinue }
+        Move-Item -Force -LiteralPath $hubExe -Destination $hubOld
+        Move-Item -Force -LiteralPath $hubNew -Destination $hubExe
+        Write-Host "  Hub was open; swapped safely (close Hub & delete .old.exe later)." -ForegroundColor Yellow
+    }
 }
 
 Write-Host "[2/4] Compiling launchers & syncing ps2run.exe..." -ForegroundColor Cyan
@@ -132,7 +143,7 @@ foreach ($g in $Games) {
 
 if ($Upload) {
     Write-Host "[4/4] Publishing $Version to GitHub Releases ($GhRepo)..." -ForegroundColor Cyan
-    function Publish-One($tagBase, $tag, $title, $zipPath) {
+    function Publish-One($tagBase, $tag, $title, $zipPath, $targetBranch, $gameFolder) {
         $exists = $false
         try {
             $null = gh release view $tag --repo $GhRepo 2>$null
@@ -142,7 +153,7 @@ if ($Upload) {
             gh release upload $tag $zipPath --repo $GhRepo --clobber
             Write-Host "  Updated existing release $tag" -ForegroundColor Green
         } else {
-            gh release create $tag $zipPath --repo $GhRepo --target the-warriors --title $title --notes "Release $Version - UI/UX Launcher & F1 Quick Menu upgrade + dynamic auto-update check."
+            gh release create $tag $zipPath --repo $GhRepo --target $targetBranch --title $title --notes "Release $Version - UI/UX Launcher & Hub upgrade + exact update detection."
             Write-Host "  Created new release $tag" -ForegroundColor Green
         }
         # Clean up any older releases & tags sharing the same base prefix so Releases/Tags stay clean
@@ -154,15 +165,25 @@ if ($Upload) {
                 Write-Host "  Cleaned old release & tag: $t" -ForegroundColor Yellow
             }
         }
+        if ($gameFolder -and (Test-Path $gameFolder)) {
+            $info = gh api "repos/$GhRepo/releases/tags/$tag" | ConvertFrom-Json
+            if ($info.assets -and $info.assets.Count -gt 0) {
+                $a = $info.assets[0]
+                $verJson = @{ tag = $tag; updatedAt = $a.updated_at; size = [long]$a.size } | ConvertTo-Json -Compress
+                [System.IO.File]::WriteAllText((Join-Path $gameFolder ".hub_version.json"), $verJson, $Utf8NoBom)
+            }
+        }
     }
     foreach ($g in $Games) {
         $outZip = Join-Path $RelDir "$($g.Base) $Version.zip"
+        $gFolder = Join-Path $GamesDir $g.Base
+        $branch = if ($g.Slug -eq "crash-wrath-of-cortex") { "crash-bandicoot-wrath-of-cortex" } else { $g.Slug }
         if (Test-Path $outZip) {
-            Publish-One $g.TagBase "$($g.TagBase)-$Version" $g.Title $outZip
+            Publish-One $g.TagBase "$($g.TagBase)-$Version" $g.Title $outZip $branch $gFolder
         }
     }
     if (-not $SkipHub) {
-        Publish-One "ps2-native-hub" "ps2-native-hub-$Version" "PS2 Native PC Hub $Version - Ricky_Dzm" $hubZip
+        Publish-One "ps2-native-hub" "ps2-native-hub-$Version" "PS2 Native PC Hub $Version - Ricky_Dzm" $hubZip "main" $null
         gh release edit "ps2-native-hub-$Version" --repo $GhRepo --latest
         Write-Host "  Marked ps2-native-hub-$Version as Latest (pinned at top of Releases)" -ForegroundColor Green
     }
@@ -173,7 +194,7 @@ if ($Upload) {
     $dirty = (git -C $Repo status --porcelain)
     if (-not $dirty) {
         Write-Host "[5/5] Updating README.md links to $Version across branches..." -ForegroundColor Cyan
-        $readmeBranches = @("main", "the-warriors", "bully", "sengoku-basara-2-heroes", "the-simpsons-game")
+        $readmeBranches = @("main", "black", "bully", "captain-tsubasa", "cars-race-o-rama", "crash-bandicoot-wrath-of-cortex", "crash-tag-team-racing", "digimon-rumble-arena-2", "sengoku-basara-2-heroes", "the-incredibles", "the-simpsons-game", "the-warriors", "ben-10-cosmic-destruction")
         $utf8 = New-Object System.Text.UTF8Encoding($false)
         foreach ($b in $readmeBranches) {
             git -C $Repo checkout $b | Out-Null
@@ -181,8 +202,9 @@ if ($Upload) {
             if (-not (Test-Path $rp)) { continue }
             $txt = [System.IO.File]::ReadAllText($rp, [System.Text.Encoding]::UTF8)
             $newTxt = $txt
-            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(ps2-native-hub|bully|sengoku-basara-2-heroes|the-simpsons-game|the-warriors)-v\d+\.\d+(\.\d+)?', "`$1-$Version")
-            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(PS2\.Native\.Hub|Bully|Sengoku\.Basara\.2\.Heroes|The\.Simpsons\.Game|The\.Warriors)\.v\d+\.\d+(\.\d+)?\.zip', "`$1.$Version.zip")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(ps2-native-hub|black|bully|captain-tsubasa|cars-race-o-rama|crash-wrath-of-cortex|crash-tag-team-racing|digimon-rumble-arena-2|sengoku-basara-2-heroes|the-incredibles|the-simpsons-game|the-warriors|ben-10-cosmic-destruction)-v\d+\.\d+(\.\d+)?', "`$1-$Version")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(PS2\.Native\.Hub|Black|Bully|Captain\.Tsubasa|Cars\.Race\.O\.Rama|Crash\.Bandicoot\.The\.Wrath\.of\.Cortex|Crash\.Tag\.Team\.Racing|Digimon\.Rumble\.Arena\.2|Sengoku\.Basara\.2\.Heroes|The\.Incredibles|The\.Simpsons\.Game|The\.Warriors|Ben\.10\.Ultimate\.Alien)\.v\d+\.\d+(\.\d+)?\.zip', "`$1.$Version.zip")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Rilis v\d+\.\d+(\.\d+)?', "Rilis $Version")
             $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Launcher \(v\d+\.\d+(\.\d+)?\)', "Launcher ($Version)")
             $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Download v\d+\.\d+(\.\d+)?', "Download $Version")
             if ($newTxt -ne $txt) {

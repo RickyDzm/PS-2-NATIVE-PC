@@ -516,7 +516,8 @@ namespace Ps2NativeHub
             }
 
             // Title & meta line
-            TextRenderer.DrawText(g, Entry.Title, new Font("Segoe UI", 12.2f, FontStyle.Bold),
+            float titlePt = Width < 340 ? 10.5f : 12.2f;
+            TextRenderer.DrawText(g, Entry.Title, new Font("Segoe UI", titlePt, FontStyle.Bold),
                 new Rectangle(16, 130, Width - 32, 26), Color.White, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
             string meta;
@@ -542,7 +543,10 @@ namespace Ps2NativeHub
     {
         [DllImport("user32.dll")] private static extern bool SetProcessDPIAware();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, string lParam);
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)] private static extern int SetWindowTheme(IntPtr hWnd, string pszSubAppName, string pszSubIdList);
         private const int EM_SETCUEBANNER = 0x1501;
+        private string _activeFilter = "all";
+        private HubButton _fltAll, _fltInstalled, _fltUpdates;
 
         private const string AppVersion = "v1.2.1";
         private const string ReleasesApiUrl = "https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50";
@@ -712,6 +716,18 @@ namespace Ps2NativeHub
             footer.Controls.Add(wm);
             Controls.Add(footer);
 
+            var filterBar = new Panel { Dock = DockStyle.Top, Height = 40, BackColor = Color.FromArgb(16, 20, 31) };
+            filterBar.Paint += (s, e) =>
+            {
+                using (var pen = new Pen(Color.FromArgb(38, 46, 68)))
+                    e.Graphics.DrawLine(pen, 0, filterBar.Height - 1, filterBar.Width, filterBar.Height - 1);
+            };
+            _fltAll = MakeFilterPill("All", "all", 26);
+            _fltInstalled = MakeFilterPill("Installed", "installed", 114);
+            _fltUpdates = MakeFilterPill("Updates", "updates", 224);
+            filterBar.Controls.AddRange(new Control[] { _fltAll, _fltInstalled, _fltUpdates });
+            Controls.Add(filterBar);
+
             _grid = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill, AutoScroll = true,
@@ -719,9 +735,48 @@ namespace Ps2NativeHub
                 BackColor = Color.FromArgb(14, 17, 26),
                 WrapContents = true
             };
+            _grid.HandleCreated += (s, e) => { try { SetWindowTheme(_grid.Handle, "DarkMode_Explorer", null); } catch { } };
             _grid.Resize += (s, e) => LayoutCards();
             Controls.Add(_grid);
             _grid.BringToFront();
+            UpdateFilterStyles();
+        }
+
+        private HubButton MakeFilterPill(string label, string key, int x)
+        {
+            var b = new HubButton(label, x, 7, key == "all" ? 80 : 102, 26)
+            {
+                Radius = 13,
+                Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
+                ColorA = Color.FromArgb(32, 39, 58),
+                ColorB = Color.FromArgb(32, 39, 58)
+            };
+            b.Click += (s, e) => { _activeFilter = key; UpdateFilterStyles(); RenderGrid(); };
+            return b;
+        }
+
+        private void UpdateFilterStyles()
+        {
+            var pairs = new[] { Tuple.Create(_fltAll, "all"), Tuple.Create(_fltInstalled, "installed"), Tuple.Create(_fltUpdates, "updates") };
+            foreach (var p in pairs)
+            {
+                if (p.Item1 == null) continue;
+                bool active = _activeFilter == p.Item2;
+                p.Item1.IsGradient = active;
+                if (active)
+                {
+                    p.Item1.ColorA = Color.FromArgb(245, 158, 11);
+                    p.Item1.ColorB = Color.FromArgb(234, 88, 12);
+                    p.Item1.TextCol = Color.White;
+                }
+                else
+                {
+                    p.Item1.ColorA = Color.FromArgb(28, 34, 52);
+                    p.Item1.ColorB = Color.FromArgb(28, 34, 52);
+                    p.Item1.TextCol = Color.FromArgb(182, 196, 222);
+                }
+                p.Item1.Invalidate();
+            }
         }
 
         private void LayoutCards()
@@ -1299,16 +1354,22 @@ namespace Ps2NativeHub
             int installed = 0, available = 0, updates = 0;
             foreach (var g in _allGames)
             {
-                if (!string.IsNullOrEmpty(q) && !g.Title.ToLowerInvariant().Contains(q) && !g.Serial.ToLowerInvariant().Contains(q))
-                    continue;
-                _grid.Controls.Add(new GameCard(g, _gamesDir, () => { ScanGames(); RenderGrid(); }));
                 if (g.IsInstalled)
                 {
                     installed++;
                     if (g.HasUpdate) updates++;
                 }
                 else available++;
+
+                if (_activeFilter == "installed" && !g.IsInstalled) continue;
+                if (_activeFilter == "updates" && !(g.IsInstalled && g.HasUpdate)) continue;
+                if (!string.IsNullOrEmpty(q) && !g.Title.ToLowerInvariant().Contains(q) && !g.Serial.ToLowerInvariant().Contains(q))
+                    continue;
+                _grid.Controls.Add(new GameCard(g, _gamesDir, () => { ScanGames(); RenderGrid(); }));
             }
+            if (_fltAll != null) _fltAll.Text = "All (" + _allGames.Count + ")";
+            if (_fltInstalled != null) _fltInstalled.Text = "Installed (" + installed + ")";
+            if (_fltUpdates != null) _fltUpdates.Text = "Updates (" + updates + ")";
             string summary = "Ricky_Dzm  •  " + AppVersion + "  •  " + installed + (installed == 1 ? " game" : " games");
             if (available > 0) summary += "  •  " + available + " available";
             if (updates > 0) summary += "  •  " + updates + (updates == 1 ? " update!" : " updates!");

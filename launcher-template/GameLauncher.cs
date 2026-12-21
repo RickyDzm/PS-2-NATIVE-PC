@@ -2584,7 +2584,7 @@ namespace Ps2NativeLauncher
                 _patchChk.Checked = false;
                 _patchChk.AutoCheck = false;
                 _patchChk.ForeColor = TextMuted;
-                _patchChk.Text = "No patches.txt";
+                _patchChk.Text = "Apply Patches (none)";
             }
         }
 
