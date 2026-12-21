@@ -33,6 +33,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 | 8 | **Crash Tag Team Racing** | `SLUS-21191` | Rilis v1.2.1 | [`crash-tag-team-racing`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-tag-team-racing) · [`crash-tag-team-racing-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-tag-team-racing-v1.2.1) | [Crash.Tag.Team.Racing.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.1/Crash.Tag.Team.Racing.v1.2.1.zip) (`35.12 MB`) |
 | 9 | **Digimon Rumble Arena 2** | `SLUS-21067` | Rilis v1.2.1 | [`digimon-rumble-arena-2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/digimon-rumble-arena-2) · [`digimon-rumble-arena-2-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.1) | [Digimon.Rumble.Arena.2.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.1/Digimon.Rumble.Arena.2.v1.2.1.zip) (`31.35 MB`) |
 | 10 | **Cars: Race-O-Rama** | `SLUS-21883` | Rilis v1.2.1 | [`cars-race-o-rama`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/cars-race-o-rama) · [`cars-race-o-rama-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/cars-race-o-rama-v1.2.1) | [Cars.Race.O.Rama.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/cars-race-o-rama-v1.2.1/Cars.Race.O.Rama.v1.2.1.zip) (`30.26 MB`) |
+| 11 | **The Incredibles** | `SLUS-20905` | Rilis v1.2.1 | [`the-incredibles`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-incredibles) · [`the-incredibles-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.1) | [The.Incredibles.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-incredibles-v1.2.1/The.Incredibles.v1.2.1.zip) (`33.80 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
@@ -83,6 +84,11 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 > - **208 unit C++ + 66 program VU1** terkompilasi native di dalam runner (`CRC E4278493` / ELF `D229EFE0`), seluruh **162 global constructor** masuk ke `entries.txt`, lolos **3600 frame / 0 missing code**.
 > - **3 patch `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `50/60 FPS Patch`, `NTSC / 480p Progressive Mode`, dan `Widescreen Hack 16:9` (lulus tes live **2400 frame / 0 error**). Ditambah **6 cheat bawaan game** (`Options > Cheat Codes`, case-sensitive): `SLVRKEY`, `GOLDKEY`, `EVRYBDY`, `GR8MODS`, `CARSHOW`, dan `STICKERS`.
 > - Ikon & banner kustom tema **Crimson Red → Sunset Gold** terpasang di launcher, runner `.exe`, dan Hub.
+
+> **Detail Rilis — The Incredibles (`SLUS-20905`):**
+> - **240 unit C++ + 11 program VU1** terkompilasi native di dalam runner (`CRC EBDB6E4B` / ELF `B936B387`), round 1 langsung lolos **3600 frame / 0 missing code**.
+> - **1 patch `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Widescreen Hack 16:9` (`SLUS_209.05.cht`). Ditambah **6 cheat bawaan game** (Pause > `Secrets`, case-sensitive): `PINKSLIP`, `TONYLOAF`, `UUDDLRLRBAS`, `SHOWTIME`, `FLEXIBLE`, dan `DASHLIKES`.
+> - Ikon & banner kustom tema **Molten Crimson → Heroic Gold** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
 
