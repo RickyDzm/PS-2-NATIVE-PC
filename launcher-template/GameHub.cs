@@ -791,6 +791,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Cars: Race-O-Rama",
+                Serial = "SLUS-21883",
+                Tag = "COR",
+                ReleaseTag = "cars-race-o-rama-v1.2.1",
+                SizeLabel = "30.3 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/cars-race-o-rama-v1.2.1/Cars.Race.O.Rama.v1.2.1.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/cars-race-o-rama-v1.2.1",
+                AccentA = Color.FromArgb(220, 38, 38),
+                AccentB = Color.FromArgb(245, 158, 11)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
@@ -1041,6 +1053,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLPS-25691")) { a = Color.FromArgb(14, 165, 233); b = Color.FromArgb(250, 204, 21); }
                     else if (ser.Contains("SLUS-21191")) { a = Color.FromArgb(255, 138, 0); b = Color.FromArgb(0, 212, 255); }
                     else if (ser.Contains("SLUS-21067")) { a = Color.FromArgb(0, 212, 255); b = Color.FromArgb(255, 115, 20); }
+                    else if (ser.Contains("SLUS-21883")) { a = Color.FromArgb(220, 38, 38); b = Color.FromArgb(245, 158, 11); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";
