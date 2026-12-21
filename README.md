@@ -2,7 +2,7 @@
   <img src="docs/banner.jpg" alt="Crash Bandicoot: The Wrath of Cortex Banner" width="100%" />
 </p>
 
-<h1 align="center">Crash Bandicoot: The Wrath of Cortex — Native PC Launcher (v1.2.1)</h1>
+<h1 align="center">Crash Bandicoot: The Wrath of Cortex — Native PC Launcher (v1.2.2)</h1>
 
 <p align="center">
   <strong>Serial:</strong> <code>SLUS-20238</code> &nbsp;|&nbsp;
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.1"><strong>Download v1.2.1 (Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.1.zip)</strong></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.2"><strong>Download v1.2.2 (Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.2.zip)</strong></a>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 
 ## Cara Pakai
 
-1. Unduh & ekstrak `Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.1.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.1).
+1. Unduh & ekstrak `Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.2.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.2).
 2. Jalankan `Crash Bandicoot Launcher.exe`, lalu pilih file ISO PS2 **Crash Bandicoot: The Wrath of Cortex (USA)** milik sendiri (`Bring Your Own Disc`).
 3. Klik **PLAY GAME**.
 
