@@ -155,14 +155,16 @@ if ($Upload) {
             }
         }
     }
-    if (-not $SkipHub) {
-        Publish-One "ps2-native-hub" "ps2-native-hub-$Version" "PS2 Native PC Hub $Version - Ricky_Dzm" $hubZip
-    }
     foreach ($g in $Games) {
         $outZip = Join-Path $RelDir "$($g.Base) $Version.zip"
         if (Test-Path $outZip) {
             Publish-One $g.TagBase "$($g.TagBase)-$Version" $g.Title $outZip
         }
+    }
+    if (-not $SkipHub) {
+        Publish-One "ps2-native-hub" "ps2-native-hub-$Version" "PS2 Native PC Hub $Version - Ricky_Dzm" $hubZip
+        gh release edit "ps2-native-hub-$Version" --repo $GhRepo --latest
+        Write-Host "  Marked ps2-native-hub-$Version as Latest (pinned at top of Releases)" -ForegroundColor Green
     }
     Write-Host "All $Version releases published!" -ForegroundColor Green
 
