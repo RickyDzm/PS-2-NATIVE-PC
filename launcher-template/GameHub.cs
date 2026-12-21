@@ -779,6 +779,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Digimon Rumble Arena 2",
+                Serial = "SLUS-21067",
+                Tag = "DRA",
+                ReleaseTag = "digimon-rumble-arena-2-v1.2.1",
+                SizeLabel = "31.4 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.1/Digimon.Rumble.Arena.2.v1.2.1.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.1",
+                AccentA = Color.FromArgb(0, 212, 255),
+                AccentB = Color.FromArgb(255, 115, 20)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
@@ -1028,6 +1040,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-21376")) { a = Color.FromArgb(234, 88, 12); b = Color.FromArgb(100, 116, 139); }
                     else if (ser.Contains("SLPS-25691")) { a = Color.FromArgb(14, 165, 233); b = Color.FromArgb(250, 204, 21); }
                     else if (ser.Contains("SLUS-21191")) { a = Color.FromArgb(255, 138, 0); b = Color.FromArgb(0, 212, 255); }
+                    else if (ser.Contains("SLUS-21067")) { a = Color.FromArgb(0, 212, 255); b = Color.FromArgb(255, 115, 20); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";

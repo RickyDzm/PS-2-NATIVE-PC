@@ -42,7 +42,8 @@ $Games = @(
     @{ Slug = "crash-wrath-of-cortex";   Base = "Crash Bandicoot - The Wrath of Cortex"; Title = "Crash Bandicoot: The Wrath of Cortex - Native PC Port $Version"; TagBase = "crash-wrath-of-cortex"; Launcher = "Crash Bandicoot Launcher.exe" },
     @{ Slug = "black";                   Base = "Black";                   Title = "Black - Native PC Port $Version";                         TagBase = "black";                   Launcher = "Black Launcher.exe" },
     @{ Slug = "captain-tsubasa";         Base = "Captain Tsubasa";         Title = "Captain Tsubasa - Native PC Port $Version";               TagBase = "captain-tsubasa";         Launcher = "Captain Tsubasa Launcher.exe" },
-    @{ Slug = "crash-tag-team-racing";   Base = "Crash Tag Team Racing";   Title = "Crash Tag Team Racing - Native PC Port $Version";         TagBase = "crash-tag-team-racing";   Launcher = "Crash Tag Team Racing Launcher.exe" }
+    @{ Slug = "crash-tag-team-racing";   Base = "Crash Tag Team Racing";   Title = "Crash Tag Team Racing - Native PC Port $Version";         TagBase = "crash-tag-team-racing";   Launcher = "Crash Tag Team Racing Launcher.exe" },
+    @{ Slug = "digimon-rumble-arena-2";  Base = "Digimon Rumble Arena 2";  Title = "Digimon Rumble Arena 2 - Native PC Port $Version";        TagBase = "digimon-rumble-arena-2";  Launcher = "Digimon Rumble Arena 2 Launcher.exe" }
 )
 
 if (-not $SkipHub) {
