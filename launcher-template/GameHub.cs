@@ -548,7 +548,7 @@ namespace Ps2NativeHub
         private string _activeFilter = "all";
         private HubButton _fltAll, _fltInstalled, _fltUpdates;
 
-        private const string AppVersion = "v1.2.1";
+        private const string AppVersion = "v1.2.2";
         private const string ReleasesApiUrl = "https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50";
         private readonly string _rootDir;
         private readonly string _gamesDir;
@@ -727,6 +727,7 @@ namespace Ps2NativeHub
             _fltUpdates = MakeFilterPill("Updates", "updates", 224);
             filterBar.Controls.AddRange(new Control[] { _fltAll, _fltInstalled, _fltUpdates });
             Controls.Add(filterBar);
+            filterBar.BringToFront();
 
             _grid = new FlowLayoutPanel
             {
