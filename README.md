@@ -81,7 +81,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 
 > **Detail Rilis — Cars: Race-O-Rama (`SLUS-21883`):**
 > - **208 unit C++ + 66 program VU1** terkompilasi native di dalam runner (`CRC E4278493` / ELF `D229EFE0`), seluruh **162 global constructor** masuk ke `entries.txt`, lolos **3600 frame / 0 missing code**.
-> - **5 cheat bawaan game** (menu `Options > Cheat Codes`, case-sensitive): `SLVRKEY`, `GOLDKEY`, `EVRYBDY`, `GR8MODS`, dan `CARSHOW`.
+> - **3 patch `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `50/60 FPS Patch`, `NTSC / 480p Progressive Mode`, dan `Widescreen Hack 16:9` (lulus tes live **2400 frame / 0 error**). Ditambah **6 cheat bawaan game** (`Options > Cheat Codes`, case-sensitive): `SLVRKEY`, `GOLDKEY`, `EVRYBDY`, `GR8MODS`, `CARSHOW`, dan `STICKERS`.
 > - Ikon & banner kustom tema **Crimson Red → Sunset Gold** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
