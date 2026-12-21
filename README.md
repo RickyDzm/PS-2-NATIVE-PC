@@ -30,6 +30,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 | 5 | **Crash Bandicoot: The Wrath of Cortex** | `SLUS-20238` | Rilis v1.2.1 | [`crash-bandicoot-wrath-of-cortex`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-bandicoot-wrath-of-cortex) · [`crash-wrath-of-cortex-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.1) | [Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-wrath-of-cortex-v1.2.1/Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.1.zip) (`27.24 MB`) |
 | 6 | **Black** | `SLUS-21376` | Rilis v1.2.1 | [`black`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/black) · [`black-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.1) | [Black.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/black-v1.2.1/Black.v1.2.1.zip) (`47.56 MB`) |
 | 7 | **Captain Tsubasa** | `SLPS-25691` | Rilis v1.2.1 | [`captain-tsubasa`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/captain-tsubasa) · [`captain-tsubasa-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.1) | [Captain.Tsubasa.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/captain-tsubasa-v1.2.1/Captain.Tsubasa.v1.2.1.zip) (`24.27 MB`) |
+| 8 | **Crash Tag Team Racing** | `SLUS-21191` | Rilis v1.2.1 | [`crash-tag-team-racing`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-tag-team-racing) · [`crash-tag-team-racing-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-tag-team-racing-v1.2.1) | [Crash.Tag.Team.Racing.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.1/Crash.Tag.Team.Racing.v1.2.1.zip) (`35.12 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
@@ -65,6 +66,11 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 > - **83 unit C++** (`3593` fungsi) terkompilasi native di dalam runner (`CRC 0893E488`), lulus **7200 frame / 60 FPS stabil / 0 missing code** (termasuk fix async `FILEIO` `dopen`/`dread`/`dclose`).
 > - **8 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `TP Max`, `Stamina Maximum (Tsubasa)`, `Skill / Sphere Power Max`, `Experience Multiplier 256x`, `Infinite Special / Unlimited Shot`, `Shoot Command Always Visible`, `Ability Limit Break`, dan `My Captain Stats Bonus x255`.
 > - Ikon & banner kustom tema **Samurai Royal Blue → Blazing Drive Gold** terpasang di launcher, runner `.exe`, dan Hub.
+
+> **Detail Rilis — Crash Tag Team Racing (`SLUS-21191`):**
+> - **258 unit C++ + 106 program VU** (`103` VU1 + `3` VU0) terkompilasi native di dalam runner (`CRC 21A0DBF3` / ELF `217E434B`), round 1 langsung lolos **3600 frame / 0 missing code**.
+> - **10 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Infinite Coins`, `Max Coins (9999999)`, `Have All Power Crystals`, `Infinite Health (Only You)`, `Unlock All Movies`, `View Progress - All Missions`, `All Minigames`, `All Chicken Challenges`, `All Track Secrets`, dan `All Character Outfits`.
+> - Ikon & banner kustom tema **Turbo Orange → Electric Cyan** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
 
