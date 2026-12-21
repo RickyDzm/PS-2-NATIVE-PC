@@ -2,7 +2,7 @@
   <img src="docs/banner.jpg" alt="Black Banner" width="100%" />
 </p>
 
-<h1 align="center">Black — Native PC Launcher (v1.2.1)</h1>
+<h1 align="center">Black — Native PC Launcher (v1.2.2)</h1>
 
 <p align="center">
   <strong>Serial:</strong> <code>SLUS-21376</code> &nbsp;|&nbsp;
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.1"><strong>Download v1.2.1 (Black.v1.2.1.zip)</strong></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.2"><strong>Download v1.2.2 (Black.v1.2.2.zip)</strong></a>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 
 ## Cara Pakai
 
-1. Unduh & ekstrak `Black.v1.2.1.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.1).
+1. Unduh & ekstrak `Black.v1.2.2.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.2).
 2. Jalankan `Black Launcher.exe`, lalu pilih file ISO PS2 **Black (USA)** milik sendiri (`Bring Your Own Disc`).
 3. Klik **PLAY GAME**.
 
