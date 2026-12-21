@@ -47,6 +47,8 @@
 #include <iterator>
 #include <mutex>
 #include <stdexcept>
+#include <unordered_map>
+#include <unordered_set>
 #ifndef __EMSCRIPTEN__
 #include <condition_variable>
 #include <ctime>
@@ -281,16 +283,66 @@ void time_frames() {
 bool g_other_program = false;
 void program_after_load();
 
+std::unordered_map<std::uint32_t, std::uint8_t> g_cheat_orig;
+std::uint64_t g_cheat_last_sig = 0;
+bool g_cheat_last_valid = false;
+
+void clear_cheat_backups() {
+    g_cheat_orig.clear();
+    g_cheat_last_sig = 0;
+    g_cheat_last_valid = false;
+}
+
 void apply_patches(bool boot) {
     if (g_other_program) return;   // the patches are for the boot program's memory
-    for (const Patch &p : g_options.patches) {
-        if (boot ? p.place == 1 : p.place == 0) continue;
+    const auto run_one = [boot](const Patch &p) {
+        if (boot ? p.place == 1 : p.place == 0) return;
+        if (p.has_cond) {
+            const std::uint16_t cur = ld16(p.cond_addr);
+            if ((cur == p.cond_val) != p.cond_eq) return;
+        }
         switch (p.bytes) {
         case 1: st8(p.address, static_cast<std::uint8_t>(p.value)); break;
         case 2: st16(p.address, static_cast<std::uint16_t>(p.value)); break;
         case 4: st32(p.address, static_cast<std::uint32_t>(p.value)); break;
         default: st64(p.address, p.value); break;
         }
+    };
+    for (const Patch &p : g_options.patches) run_one(p);
+    if (g_options.cheats.empty() && g_cheat_orig.empty()) return;
+
+    std::uint64_t sig = 0xCBF29CE484222325ull;
+    for (const CheatGroup &g : g_options.cheats) {
+        sig = (sig ^ static_cast<std::uint64_t>(g.enabled ? 1u : 0u)) * 0x100000001B3ull;
+        sig = (sig ^ static_cast<std::uint64_t>(g.patches.size())) * 0x100000001B3ull;
+    }
+    if (!boot && (!g_cheat_last_valid || sig != g_cheat_last_sig)) {
+        std::unordered_set<std::uint32_t> wanted;
+        for (const CheatGroup &g : g_options.cheats) {
+            if (!g.enabled) continue;
+            for (const Patch &p : g.patches) {
+                if (p.place == 0) continue;
+                const std::uint32_t sz = (p.bytes == 1 || p.bytes == 2 || p.bytes == 4) ? p.bytes : 8u;
+                for (std::uint32_t b = 0; b < sz; ++b)
+                    if (p.address + b < kRamSize) wanted.insert(p.address + b);
+            }
+        }
+        for (auto it = g_cheat_orig.begin(); it != g_cheat_orig.end();) {
+            if (wanted.find(it->first) == wanted.end()) {
+                if (it->first < kRamSize) st8(it->first, it->second);
+                it = g_cheat_orig.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        for (const std::uint32_t addr : wanted)
+            g_cheat_orig.try_emplace(addr, ld8(addr));
+        g_cheat_last_sig = sig;
+        g_cheat_last_valid = true;
+    }
+    for (const CheatGroup &g : g_options.cheats) {
+        if (!g.enabled) continue;
+        for (const Patch &p : g.patches) run_one(p);
     }
 }
 
@@ -692,6 +744,7 @@ bool load_state(const std::uint8_t *data, std::size_t size) {
         state::Reader r(data, size);
         machine_state(r);
         program_after_load();
+        clear_cheat_backups();
         // The state's memory may come from a build with other patches (a cave's data words, a table): put the patches that hold
         // every frame back now, before the first frame runs, not at its end.
         apply_patches(false);
@@ -1119,6 +1172,7 @@ void boot(std::uint32_t entry, const std::vector<std::string> &args) {
     kernel::start_main_thread(entry, 0, static_cast<std::uint32_t>(guest_args.size()), argv);
     setup_pace();
     setup_ee_speed();
+    clear_cheat_backups();
     apply_patches(true);
     schedule(hw::kEventVblank, frame_cycles(g_frames), vblank);
 }
@@ -1472,6 +1526,169 @@ bool load_patches(const std::string &path) {
         g_options.patches.push_back({static_cast<std::uint8_t>(place), static_cast<std::uint8_t>(bytes), static_cast<std::uint32_t>(address), value});
     std::fclose(f);
     return true;
+}
+
+bool load_cheats_pnach(const std::string &pnach_path, const std::string &disabled_path) {
+    g_options.cheats.clear();
+    g_options.cheats_disabled_path = disabled_path;
+    std::FILE *f = os::open(pnach_path, "r");
+    if (!f) return false;
+
+    const auto trim_s = [](std::string s) {
+        while (!s.empty() && (s.back() == '\r' || s.back() == '\n' || s.back() == ' ' || s.back() == '\t')) s.pop_back();
+        std::size_t i = 0;
+        while (i < s.size() && (s[i] == ' ' || s[i] == '\t')) ++i;
+        return s.substr(i);
+    };
+    const auto phys = [](std::uint32_t a) -> std::uint32_t { return a & 0x0FFFFFFFu; };
+
+    std::vector<std::string> disabled;
+    if (std::FILE *df = os::open(disabled_path, "r")) {
+        char buf[512];
+        while (std::fgets(buf, sizeof buf, df)) {
+            std::string name = trim_s(buf);
+            if (!name.empty()) disabled.push_back(std::move(name));
+        }
+        std::fclose(df);
+    }
+
+    int cur_group = -1;
+    const auto ensure_group = [&](const std::string &name) -> int {
+        for (int i = 0; i < static_cast<int>(g_options.cheats.size()); ++i)
+            if (g_options.cheats[i].name == name) return i;
+        CheatGroup g;
+        g.name = name;
+        g.enabled = std::find(disabled.begin(), disabled.end(), name) == disabled.end();
+        g_options.cheats.push_back(std::move(g));
+        return static_cast<int>(g_options.cheats.size()) - 1;
+    };
+
+    bool waiting_serial = false;
+    std::uint32_t serial_base = 0, serial_count = 0, serial_step = 0;
+    std::uint8_t serial_place = 1;
+    int cond_rem = 0;
+    bool cond_eq = true;
+    std::uint32_t cond_addr = 0;
+    std::uint16_t cond_val = 0;
+
+    char line_buf[1024];
+    while (std::fgets(line_buf, sizeof line_buf, f)) {
+        std::string line = line_buf;
+        if (const auto cpos = line.find("//"); cpos != std::string::npos) line.resize(cpos);
+        line = trim_s(line);
+        if (line.empty()) continue;
+        if (line.front() == '[' && line.back() == ']' && line.size() > 2) {
+            cur_group = ensure_group(trim_s(line.substr(1, line.size() - 2)));
+            waiting_serial = false;
+            cond_rem = 0;
+            continue;
+        }
+        if (line.rfind("patch=", 0) != 0) continue;
+
+        std::string parts[5];
+        std::size_t pos = 6, idx = 0;
+        while (idx < 5 && pos <= line.size()) {
+            const auto comma = line.find(',', pos);
+            parts[idx++] = trim_s(line.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos));
+            if (comma == std::string::npos) break;
+            pos = comma + 1;
+        }
+        if (idx < 5 || parts[1] != "EE") continue;
+        if (cur_group < 0) cur_group = ensure_group("Default Cheats");
+
+        const std::uint8_t place = static_cast<std::uint8_t>(std::strtoul(parts[0].c_str(), nullptr, 10));
+        const std::uint32_t raw_addr = static_cast<std::uint32_t>(std::strtoul(parts[2].c_str(), nullptr, 16));
+        const std::uint64_t val = std::strtoull(parts[4].c_str(), nullptr, 16);
+        auto &vec = g_options.cheats[cur_group].patches;
+
+        if (waiting_serial) {
+            waiting_serial = false;
+            const std::uint32_t inc = static_cast<std::uint32_t>(val & 0xFFFFFFFFu);
+            for (std::uint32_t n = 0; n < serial_count && n < 4096; ++n) {
+                Patch p{serial_place, 4, phys(serial_base + n * serial_step * 4u), static_cast<std::uint64_t>(raw_addr + n * inc)};
+                if (cond_rem > 0) {
+                    p.has_cond = true;
+                    p.cond_eq = cond_eq;
+                    p.cond_addr = cond_addr;
+                    p.cond_val = cond_val;
+                }
+                vec.push_back(p);
+            }
+            if (cond_rem > 0) --cond_rem;
+            continue;
+        }
+
+        const std::string &kind = parts[3];
+        if (kind == "extended") {
+            const std::uint32_t type = raw_addr >> 28;
+            if (type == 4) {
+                waiting_serial = true;
+                serial_place = place;
+                serial_base = phys(raw_addr);
+                serial_count = static_cast<std::uint32_t>((val >> 16) & 0xFFFFu);
+                serial_step = static_cast<std::uint32_t>(val & 0xFFFFu);
+                continue;
+            }
+            if (type == 0xD || type == 0xE) {
+                cond_addr = type == 0xD ? phys(raw_addr) : phys(static_cast<std::uint32_t>(val));
+                cond_val = type == 0xD ? static_cast<std::uint16_t>(val & 0xFFFFu) : static_cast<std::uint16_t>(raw_addr & 0xFFFFu);
+                const std::uint8_t cmp = type == 0xD ? static_cast<std::uint8_t>((raw_addr >> 20) & 0xFu) : static_cast<std::uint8_t>(val >> 28);
+                cond_eq = (cmp == 0);
+                cond_rem = type == 0xD ? 1 : static_cast<int>((raw_addr >> 16) & 0xFFu);
+                continue;
+            }
+            const std::uint8_t bytes = type == 0 ? 1 : type == 1 ? 2 : 4;
+            Patch p{place, bytes, phys(raw_addr), val};
+            if (cond_rem > 0) {
+                p.has_cond = true;
+                p.cond_eq = cond_eq;
+                p.cond_addr = cond_addr;
+                p.cond_val = cond_val;
+                --cond_rem;
+            }
+            vec.push_back(p);
+        } else {
+            const std::uint8_t bytes = (kind == "byte") ? 1 : (kind == "short" || kind == "beshort") ? 2 : (kind == "double" || kind == "bedouble") ? 8 : 4;
+            Patch p{place, bytes, phys(raw_addr), val};
+            if (cond_rem > 0) {
+                p.has_cond = true;
+                p.cond_eq = cond_eq;
+                p.cond_addr = cond_addr;
+                p.cond_val = cond_val;
+                --cond_rem;
+            }
+            vec.push_back(p);
+        }
+    }
+    std::fclose(f);
+    std::fprintf(stderr, "[cheats] loaded %zu cheat(s) from %s\n", g_options.cheats.size(), pnach_path.c_str());
+    return true;
+}
+
+bool save_cheats_disabled() {
+    if (g_options.cheats_disabled_path.empty()) return false;
+    std::FILE *f = os::open(g_options.cheats_disabled_path, "w");
+    if (!f) return false;
+    for (const CheatGroup &g : g_options.cheats)
+        if (!g.enabled) std::fprintf(f, "%s\n", g.name.c_str());
+    std::fclose(f);
+    return true;
+}
+
+bool cheat_owns_pc(std::uint32_t pc) {
+    if (pc >= kRamSize) return false;
+    for (const CheatGroup &g : g_options.cheats) {
+        if (!g.enabled) continue;
+        for (const Patch &p : g.patches) {
+            if (pc < 0x00100000u) {
+                if ((p.address >> 12) == (pc >> 12)) return true;
+            } else {
+                const std::uint32_t sz = (p.bytes == 1 || p.bytes == 2 || p.bytes == 4) ? p.bytes : 8u;
+                if (pc >= p.address && pc < p.address + sz) return true;
+            }
+        }
+    }
+    return false;
 }
 
 bool parse_axis(const std::string &spec, AxisPress &press) {

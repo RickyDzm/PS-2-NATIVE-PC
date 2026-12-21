@@ -17,6 +17,12 @@ struct Entry {
     bool directory;
 };
 
+struct DirEntry {
+    std::string name;
+    std::uint32_t size;
+    bool directory;
+};
+
 using Reader = std::function<std::size_t(std::uint64_t offset, void *out, std::size_t size)>;
 using Probe = std::function<bool(std::uint64_t offset, std::size_t size)>;
 
@@ -27,6 +33,7 @@ bool read(std::uint32_t sector, std::uint32_t count, void *out);
 bool ready(std::uint32_t sector, std::uint32_t count);
 std::optional<Entry> find(const std::string &path);  // layer 0's file system first, as cdvdman's sceCdSearchFile
 std::optional<Entry> find(const std::string &path, int layer);  // sceCdLayerSearchFile: layer 1's entry when it has one
+std::vector<DirEntry> list_dir(const std::string &path);
 std::uint32_t layer1_start();
 std::uint64_t sector_count();
 

@@ -260,6 +260,20 @@ std::optional<Entry> find(const std::string &raw, int layer) {
     return find(raw);  // layer 0, a one-layer disc, or a path only layer 0 has (as before)
 }
 
+std::vector<DirEntry> list_dir(const std::string &raw) {
+    std::string prefix = index_key(raw);
+    while (!prefix.empty() && prefix.back() == '/') prefix.pop_back();
+    if (!prefix.empty()) prefix.push_back('/');
+    std::vector<DirEntry> out;
+    for (const auto &[key, entry] : g_index) {
+        if (key.size() <= prefix.size() || !key.starts_with(prefix)) continue;
+        const std::string rest = key.substr(prefix.size());
+        if (rest.find('/') != std::string::npos) continue;
+        out.push_back({rest, entry.size, entry.directory});
+    }
+    return out;
+}
+
 namespace {
 
 bool read_boot_file(const std::string &path, std::size_t limit, std::vector<std::uint8_t> &out, std::string &why) {
