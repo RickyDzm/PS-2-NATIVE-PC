@@ -143,6 +143,11 @@ foreach ($g in $Games) {
 
 if ($Upload) {
     Write-Host "[4/4] Publishing $Version to GitHub Releases ($GhRepo)..." -ForegroundColor Cyan
+    $PublishedSizes = @{}
+    function Format-Size($bytes) {
+        if ($bytes -ge 1MB) { return ("{0:N2} MB" -f ($bytes / 1MB)) }
+        return ("{0:N1} KB" -f ($bytes / 1KB))
+    }
     function Publish-One($tagBase, $tag, $title, $zipPath, $targetBranch, $gameFolder) {
         $exists = $false
         try {
@@ -165,10 +170,11 @@ if ($Upload) {
                 Write-Host "  Cleaned old release & tag: $t" -ForegroundColor Yellow
             }
         }
-        if ($gameFolder -and (Test-Path $gameFolder)) {
-            $info = gh api "repos/$GhRepo/releases/tags/$tag" | ConvertFrom-Json
-            if ($info.assets -and $info.assets.Count -gt 0) {
-                $a = $info.assets[0]
+        $info = gh api "repos/$GhRepo/releases/tags/$tag" | ConvertFrom-Json
+        if ($info.assets -and $info.assets.Count -gt 0) {
+            $a = $info.assets[0]
+            $PublishedSizes[$tagBase] = Format-Size ([long]$a.size)
+            if ($gameFolder -and (Test-Path $gameFolder)) {
                 $verJson = @{ tag = $tag; updatedAt = $a.updated_at; size = [long]$a.size } | ConvertTo-Json -Compress
                 [System.IO.File]::WriteAllText((Join-Path $gameFolder ".hub_version.json"), $verJson, $Utf8NoBom)
             }
@@ -207,6 +213,28 @@ if ($Upload) {
             $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Rilis v\d+\.\d+(\.\d+)?', "Rilis $Version")
             $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Launcher \(v\d+\.\d+(\.\d+)?\)', "Launcher ($Version)")
             $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Download v\d+\.\d+(\.\d+)?', "Download $Version")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(Suite_Version|Version|ALL--IN--ONE_HUB|DOWNLOAD_LAUNCHER|HUB)-v\d+\.\d+(\.\d+)?', "`$1-$Version")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(`)v\d+\.\d+(\.\d+)?(`)', "`$1$Version`$3")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(Version\s+)v\d+\.\d+(\.\d+)?', "`$1$Version")
+            $verEsc = [regex]::Escape($Version)
+            foreach ($tb in $PublishedSizes.Keys) {
+                $sz = $PublishedSizes[$tb]
+                $szUs = $sz -replace ' ', '_'
+                # Update Hub/game badge button sizes and table/inline sizes tied to tagBase
+                $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, "($tb-$verEsc/[^`"]+\.zip`"[^>]*>\s*<img[^>]*-)${verEsc}_\([\d\.]+_[KM]B\)", "`${1}${Version}_($szUs)")
+                $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, "($tb-$verEsc/[^)]+\.zip\)\]\s*\()[\d\.]+\s*[KM]B(\))", "`${1}$sz`$2")
+                $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, "($tb-$verEsc/[^)]+\.zip\)\]\s*\(``)[\d\.]+\s*[KM]B(``\))", "`${1}$sz`$2")
+                $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, "(\[)[\d\.]+\s*[KM]B(\]\(https://github\.com/$GhRepo/releases/download/$tb-$verEsc/)", "`${1}$sz`$2")
+            }
+            if ($b -ne "main") {
+                $tbSelf = if ($b -eq "crash-bandicoot-wrath-of-cortex") { "crash-wrath-of-cortex" } else { $b }
+                if ($PublishedSizes.ContainsKey($tbSelf)) {
+                    $sz = $PublishedSizes[$tbSelf]
+                    $szUs = $sz -replace ' ', '_'
+                    $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, "DOWNLOAD_LAUNCHER-${verEsc}_\([\d\.]+_[KM]B\)", "DOWNLOAD_LAUNCHER-${Version}_($szUs)")
+                    $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '\.zip\)\*\*\s*\(`[\d\.]+\s*[KM]B`\)', ".zip)** (``$sz``)")
+                }
+            }
             if ($newTxt -ne $txt) {
                 [System.IO.File]::WriteAllText($rp, $newTxt, $utf8)
                 git -C $Repo add README.md
