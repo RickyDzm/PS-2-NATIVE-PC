@@ -759,11 +759,23 @@ namespace Ps2NativeHub
                 Serial = "SLPS-25691",
                 Tag = "CTB",
                 ReleaseTag = "captain-tsubasa-v1.2.1",
-                SizeLabel = "22.6 MB",
+                SizeLabel = "24.3 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/captain-tsubasa-v1.2.1/Captain.Tsubasa.v1.2.1.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.1",
                 AccentA = Color.FromArgb(14, 165, 233),
                 AccentB = Color.FromArgb(250, 204, 21)
+            },
+            new CatalogGame
+            {
+                Title = "Crash Tag Team Racing",
+                Serial = "SLUS-21191",
+                Tag = "CTR",
+                ReleaseTag = "crash-tag-team-racing-v1.2.1",
+                SizeLabel = "35.1 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.1/Crash.Tag.Team.Racing.v1.2.1.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-tag-team-racing-v1.2.1",
+                AccentA = Color.FromArgb(255, 138, 0),
+                AccentB = Color.FromArgb(0, 212, 255)
             },
             new CatalogGame
             {
@@ -1015,6 +1027,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-20238")) { a = Color.FromArgb(249, 115, 22); b = Color.FromArgb(6, 182, 212); }
                     else if (ser.Contains("SLUS-21376")) { a = Color.FromArgb(234, 88, 12); b = Color.FromArgb(100, 116, 139); }
                     else if (ser.Contains("SLPS-25691")) { a = Color.FromArgb(14, 165, 233); b = Color.FromArgb(250, 204, 21); }
+                    else if (ser.Contains("SLUS-21191")) { a = Color.FromArgb(255, 138, 0); b = Color.FromArgb(0, 212, 255); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";

@@ -41,7 +41,8 @@ $Games = @(
     @{ Slug = "the-warriors";            Base = "The Warriors";            Title = "The Warriors - Native PC Port $Version";                  TagBase = "the-warriors";            Launcher = "The Warriors Launcher.exe" },
     @{ Slug = "crash-wrath-of-cortex";   Base = "Crash Bandicoot - The Wrath of Cortex"; Title = "Crash Bandicoot: The Wrath of Cortex - Native PC Port $Version"; TagBase = "crash-wrath-of-cortex"; Launcher = "Crash Bandicoot Launcher.exe" },
     @{ Slug = "black";                   Base = "Black";                   Title = "Black - Native PC Port $Version";                         TagBase = "black";                   Launcher = "Black Launcher.exe" },
-    @{ Slug = "captain-tsubasa";         Base = "Captain Tsubasa";         Title = "Captain Tsubasa - Native PC Port $Version";               TagBase = "captain-tsubasa";         Launcher = "Captain Tsubasa Launcher.exe" }
+    @{ Slug = "captain-tsubasa";         Base = "Captain Tsubasa";         Title = "Captain Tsubasa - Native PC Port $Version";               TagBase = "captain-tsubasa";         Launcher = "Captain Tsubasa Launcher.exe" },
+    @{ Slug = "crash-tag-team-racing";   Base = "Crash Tag Team Racing";   Title = "Crash Tag Team Racing - Native PC Port $Version";         TagBase = "crash-tag-team-racing";   Launcher = "Crash Tag Team Racing Launcher.exe" }
 )
 
 if (-not $SkipHub) {
