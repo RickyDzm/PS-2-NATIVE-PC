@@ -1,151 +1,239 @@
-<p align="center">
-  <img src="assets/logo-ricky-dzm.png" width="220" alt="Ricky_Dzm — The Chill Builder">
+<div align="center">
+
+<img src="assets/logo-ricky-dzm.png" width="180" alt="Ricky_Dzm — The Chill Builder" />
+
+# PS 2 NATIVE PC — Ricky_Dzm
+
+**Koleksi Porting Game PlayStation 2 Native untuk PC (Windows 64-bit)**<br/>
+Jalan langsung tanpa emulator terpisah · **Bring Your Own Disc** (`.iso` / `.bin` / `.chd`)
+
+<p>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/latest">
+    <img src="https://img.shields.io/badge/Suite_Version-v1.2.2-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Version v1.2.2" />
+  </a>
+  <img src="https://img.shields.io/badge/Native_Ports-12_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="12 Games" />
+  <img src="https://img.shields.io/badge/Platform-Windows_64--bit-0ea5e9?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
+  <img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License" />
 </p>
 
-<h1 align="center">PS 2 NATIVE PC — Ricky_Dzm</h1>
-
-<p align="center">
-  Porting game PlayStation 2 agar berjalan <strong>secara native di PC (Windows)</strong> tanpa perlu emulator terpisah.<br>
-  <strong>Bring Your Own Disc:</strong> tidak menyertakan ISO, BIOS, atau file save berhak cipta — cukup pilih file <code>.iso</code> / <code>.bin</code> / <code>.chd</code> milik sendiri dan langsung main.
+<p>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip">
+    <img src="https://img.shields.io/badge/⬇_DOWNLOAD_ALL--IN--ONE_HUB-v1.2.2_(284.8_KB)-ea580c?style=for-the-badge" alt="Download Hub v1.2.2" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases">
+    <img src="https://img.shields.io/badge/📦_LIHAT_SEMUA_RELEASES-GitHub-1e293b?style=for-the-badge&logo=github" alt="All Releases" />
+  </a>
 </p>
+
+<sub>Tidak menyertakan file ISO, BIOS, atau save game berhak cipta. Cukup pilih disc PS2 milik sendiri dan langsung main.</sub>
+
+</div>
 
 ---
 
-## All-in-One Hub (Opsional)
+## 🎮 All-in-One Hub (Rekomendasi)
 
-Unduh **[PS2.Native.Hub.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip)** (`284.8 KB`) — [Halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ps2-native-hub-v1.2.2). Ekstrak di folder induk tempat `Games\` berada agar semua game portabel yang sudah diunduh tampil rapi dalam satu aplikasi.
+Kelola semua game portabel dalam **satu aplikasi modern**: deteksi otomatis folder `Games\`, filter **All / Installed / Updates**, pencarian cepat, dan cek pembaruan otomatis dari GitHub.
+
+> **Cara pasang Hub:** Unduh **[PS2.Native.Hub.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip)** (`284.8 KB`), ekstrak di folder induk tempat `Games\` berada, lalu jalankan `PS2 Native Hub.exe`. ([Halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ps2-native-hub-v1.2.2))
 
 ---
 
-## Daftar Game yang Sudah Dibuat
+## 🖼️ Galeri Game (12 Native Ports)
 
-Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar konfigurasi, patch, dan kodenya tidak tercampur.
+Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masing game.
 
-| # | Judul Game | Serial | Status | Branch / Tag | Unduh Portabel |
+| | | |
+| :---: | :---: | :---: |
+| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/ben-10-cosmic-destruction"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/ben-10-cosmic-destruction/docs/banner.jpg" alt="Ben 10: Ultimate Alien" width="100%" /><br/><strong>Ben 10: Ultimate Alien</strong></a><br/><sub>`SLUS-21938` · 1 Patch + 5 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/black"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/black/docs/banner.jpg" alt="Black" width="100%" /><br/><strong>Black</strong></a><br/><sub>`SLUS-21376` · 9 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/bully/docs/banner.jpg" alt="Bully" width="100%" /><br/><strong>Bully (USA)</strong></a><br/><sub>`SLUS-21269` · 18 Cheats</sub> |
+| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/captain-tsubasa"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/captain-tsubasa/docs/banner.jpg" alt="Captain Tsubasa" width="100%" /><br/><strong>Captain Tsubasa</strong></a><br/><sub>`SLPS-25691` · 8 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/cars-race-o-rama"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/cars-race-o-rama/docs/banner.jpg" alt="Cars: Race-O-Rama" width="100%" /><br/><strong>Cars: Race-O-Rama</strong></a><br/><sub>`SLUS-21883` · 3 Patches + 6 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-bandicoot-wrath-of-cortex"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/crash-bandicoot-wrath-of-cortex/docs/banner.jpg" alt="Crash Bandicoot: The Wrath of Cortex" width="100%" /><br/><strong>Crash: Wrath of Cortex</strong></a><br/><sub>`SLUS-20238` · 10 Cheats</sub> |
+| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-tag-team-racing"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/crash-tag-team-racing/docs/banner.jpg" alt="Crash Tag Team Racing" width="100%" /><br/><strong>Crash Tag Team Racing</strong></a><br/><sub>`SLUS-21191` · 10 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/digimon-rumble-arena-2"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/digimon-rumble-arena-2/docs/banner.jpg" alt="Digimon Rumble Arena 2" width="100%" /><br/><strong>Digimon Rumble Arena 2</strong></a><br/><sub>`SLUS-21067` · 14 Cheats + 3 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/sengoku-basara-2-heroes/docs/banner.jpg" alt="Sengoku Basara 2 Heroes" width="100%" /><br/><strong>Sengoku Basara 2 Heroes</strong></a><br/><sub>`SLPM-66848` · 18 Cheats</sub> |
+| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-incredibles"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/the-incredibles/docs/banner.jpg" alt="The Incredibles" width="100%" /><br/><strong>The Incredibles</strong></a><br/><sub>`SLUS-20905` · 3 Cheats + 32 Secrets</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/the-simpsons-game/docs/banner.jpg" alt="The Simpsons Game" width="100%" /><br/><strong>The Simpsons Game</strong></a><br/><sub>`SLUS-21665` · 6 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/the-warriors/docs/banner.jpg" alt="The Warriors" width="100%" /><br/><strong>The Warriors</strong></a><br/><sub>`SLUS-21215` · 18 Cheats</sub> |
+
+---
+
+## 📦 Daftar Unduhan Portabel (`v1.2.2`)
+
+Setiap game memiliki **branch** dan **tag release** tersendiri agar rapi dan mudah diunduh satu per satu.
+
+| # | Judul Game | Serial | Cheat | Branch & Release | Unduh ZIP |
 | :-: | :--- | :---: | :---: | :--- | :--- |
-| 1 | **Sengoku Basara 2 Heroes** | `SLPM-66848` | Rilis v1.2.2 | [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes) · [`sengoku-basara-2-heroes-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2.2) | [Sengoku.Basara.2.Heroes.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.2.2/Sengoku.Basara.2.Heroes.v1.2.2.zip) (`43.02 MB`) |
-| 2 | **Bully (USA)** | `SLUS-21269` | Rilis v1.2.2 | [`bully`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully) · [`bully-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.2.2) | [Bully.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.2.2/Bully.v1.2.2.zip) (`36.27 MB`) |
-| 3 | **The Simpsons Game** | `SLUS-21665` | Rilis v1.2.2 | [`the-simpsons-game`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`the-simpsons-game-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.2.2) | [The.Simpsons.Game.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.2.2/The.Simpsons.Game.v1.2.2.zip) (`39.81 MB`) |
-| 4 | **The Warriors** | `SLUS-21215` | Rilis v1.2.2 | [`the-warriors`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors) · [`the-warriors-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.2) | [The.Warriors.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.2/The.Warriors.v1.2.2.zip) (`53.76 MB`) |
-| 5 | **Crash Bandicoot: The Wrath of Cortex** | `SLUS-20238` | Rilis v1.2.2 | [`crash-bandicoot-wrath-of-cortex`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-bandicoot-wrath-of-cortex) · [`crash-wrath-of-cortex-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.2) | [Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-wrath-of-cortex-v1.2.2/Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.2.zip) (`27.24 MB`) |
-| 6 | **Black** | `SLUS-21376` | Rilis v1.2.2 | [`black`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/black) · [`black-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.2) | [Black.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/black-v1.2.2/Black.v1.2.2.zip) (`47.56 MB`) |
-| 7 | **Captain Tsubasa** | `SLPS-25691` | Rilis v1.2.2 | [`captain-tsubasa`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/captain-tsubasa) · [`captain-tsubasa-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.2) | [Captain.Tsubasa.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/captain-tsubasa-v1.2.2/Captain.Tsubasa.v1.2.2.zip) (`24.27 MB`) |
-| 8 | **Crash Tag Team Racing** | `SLUS-21191` | Rilis v1.2.2 | [`crash-tag-team-racing`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-tag-team-racing) · [`crash-tag-team-racing-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-tag-team-racing-v1.2.2) | [Crash.Tag.Team.Racing.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.2/Crash.Tag.Team.Racing.v1.2.2.zip) (`35.12 MB`) |
-| 9 | **Digimon Rumble Arena 2** | `SLUS-21067` | Rilis v1.2.2 | [`digimon-rumble-arena-2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/digimon-rumble-arena-2) · [`digimon-rumble-arena-2-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.2) | [Digimon.Rumble.Arena.2.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.2/Digimon.Rumble.Arena.2.v1.2.2.zip) (`31.35 MB`) |
-| 10 | **Cars: Race-O-Rama** | `SLUS-21883` | Rilis v1.2.2 | [`cars-race-o-rama`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/cars-race-o-rama) · [`cars-race-o-rama-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/cars-race-o-rama-v1.2.2) | [Cars.Race.O.Rama.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/cars-race-o-rama-v1.2.2/Cars.Race.O.Rama.v1.2.2.zip) (`30.26 MB`) |
-| 11 | **The Incredibles** | `SLUS-20905` | Rilis v1.2.2 | [`the-incredibles`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-incredibles) · [`the-incredibles-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.2) | [The.Incredibles.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-incredibles-v1.2.2/The.Incredibles.v1.2.2.zip) (`33.80 MB`) |
-| 12 | **Ben 10: Ultimate Alien** | `SLUS-21938` | Rilis v1.2.2 | [`ben-10-cosmic-destruction`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/ben-10-cosmic-destruction) · [`ben-10-cosmic-destruction-v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ben-10-cosmic-destruction-v1.2.2) | [Ben.10.Ultimate.Alien.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ben-10-cosmic-destruction-v1.2.2/Ben.10.Ultimate.Alien.v1.2.2.zip) (`35.25 MB`) |
-
-> **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
-> - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
-> - **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health (HP), Infinite Basara Gauge, Battle Drive Always Active, Battle Drive Max Duration (L2), Giant Character Size, Max Money / Koban, Max Experience, EXP Multiplier x128, Max K.O. Counter, Max Combo / Hits, Unlock All Items / Weapons / Armors / Costumes 2 & 3 / Music Tracks / Movies, Disable Tonemap, Disable Bloom.
-> - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
-
-> **Detail Rilis — Bully (USA) (`SLUS-21269`):**
-> - **307 unit C++ + 53 program VU1** terkompilasi native di dalam runner dengan patch **Widescreen 16:9** (`CRC 28703748`).
-> - **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health, Max Pocket Change, Always Low Trouble Meter, Trouble Meter Low/High, All Status at 100%, Disable Mission Timer, Unlock All Collectables, Bully Hidden Cheat Enabler (P2 Pad), 6 preset kontrol jam, 60 FPS (EE Speed 200%), Disable Depth of Field (DOF), dan 480p Progressive Mode.
-> - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
-
-> **Detail Rilis — The Simpsons Game (`SLUS-21665`):**
-> - **163 unit C++ + 217 program VU1 + 2 program VU0** terkompilasi native di dalam runner (`CRC BBE4D862`), termasuk cache modul dinamis `ee-live` (`.dll`) untuk jalan tanpa compiler.
-> - **6 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health (Main Character), Infinite Health (Partner), Infinite Blue Power Bar, Max Power Bar After 1 Pick-Up, Infinite Shield Powerup On Pickup, dan `60 FPS (Use EE Speed 150%)`.
-> - Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
-
-> **Detail Rilis — The Warriors (`SLUS-21215`):**
-> - **254 unit C++ + 375 program VU1** terkompilasi native di dalam runner dengan patch **Widescreen 16:9** (`CRC B99A75DE`).
-> - **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Max Infinite Health (Slot 1–4), Infinite Rage, Infinite Item Usage, Max Items (Upon Usage), Infinite Time (Timed Missions), Max Money / Flash / Spray Paint / Powercuffs / Handcuff Keys, Max Score, Max Points & Infinite Credits (Armies of the Night), `60 FPS BETA (R2+Up ON / R2+Down OFF)`, dan `480p Progressive Mode`.
-> - Ikon & banner kustom terpasang di launcher, runner `.exe`, dan Hub.
-
-> **Detail Rilis — Crash Bandicoot: The Wrath of Cortex (`SLUS-20238`):**
-> - **95 unit C++ + 335 program VU1** terkompilasi native di dalam runner (`CRC 67040242`), berjalan **60 FPS stabil**.
-> - **10 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`, termasuk Invincible & Super Jump hasil dekripsi **OmniConvertCS**): Infinite Lives (99), Invincible (Kebal, Select Off), Super Jump / Moon Jump (Hold X), Always Low Time / Freeze Timer, All Powers Unlocked, Unlock All Worlds / Levels, Get Wumpa/Lives/Masks Anywhere, Hit Anywhere With Spin, Stage 1 - All Items (Arctic Antics), dan Widescreen 16:9 Hack.
-> - Ikon & banner kustom tema **Wumpa Orange → Elemental Cyan** terpasang di launcher, runner `.exe`, dan Hub.
-
-> **Detail Rilis — Black (`SLUS-21376`):**
-> - **166 unit C++ + 737 program VU1** terkompilasi native di dalam runner (`CRC 5C891FF1`), round 1 langsung lolos **0 missing code**.
-> - **9 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`, cocok CRC `5C891FF1`): `60 FPS Patch`, `Infinite Health`, `Infinite Ammo & No Reload`, `Infinite Grenades`, `Infinite Health Packs`, `Rapid Fire`, `Unlock All Levels / Missions`, `All Levels Completed`, dan `Widescreen 16:9 Hack`.
-> - Ikon & banner kustom tema **Gunmetal Steel → Tactical Amber** terpasang di launcher, runner `.exe`, dan Hub.
-
-> **Detail Rilis — Captain Tsubasa (`SLPS-25691`):**
-> - **83 unit C++** (`3593` fungsi) terkompilasi native di dalam runner (`CRC 0893E488`), lulus **7200 frame / 60 FPS stabil / 0 missing code** (termasuk fix async `FILEIO` `dopen`/`dread`/`dclose`).
-> - **8 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `TP Max`, `Stamina Maximum (Tsubasa)`, `Skill / Sphere Power Max`, `Experience Multiplier 256x`, `Infinite Special / Unlimited Shot`, `Shoot Command Always Visible`, `Ability Limit Break`, dan `My Captain Stats Bonus x255`.
-> - Ikon & banner kustom tema **Samurai Royal Blue → Blazing Drive Gold** terpasang di launcher, runner `.exe`, dan Hub.
-
-> **Detail Rilis — Crash Tag Team Racing (`SLUS-21191`):**
-> - **258 unit C++ + 106 program VU** (`103` VU1 + `3` VU0) terkompilasi native di dalam runner (`CRC 21A0DBF3` / ELF `217E434B`), round 1 langsung lolos **3600 frame / 0 missing code**.
-> - **10 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Infinite Coins`, `Max Coins (9999999)`, `Have All Power Crystals`, `Infinite Health (Only You)`, `Unlock All Movies`, `View Progress - All Missions`, `All Minigames`, `All Chicken Challenges`, `All Track Secrets`, dan `All Character Outfits`.
-> - Ikon & banner kustom tema **Turbo Orange → Electric Cyan** terpasang di launcher, runner `.exe`, dan Hub.
-
-> **Detail Rilis — Digimon Rumble Arena 2 (`SLUS-21067`):**
-> - **203 unit C++ + 80 program VU1** terkompilasi native di dalam runner (`CRC 4780D9D2` / ELF `94BC629F`), round 1 langsung lolos **3600 frame / 0 missing code / 60 FPS**.
-> - **14 cheat raw terverifikasi** (`cheats.pnach`, hasil dekripsi `OmniConvertCS` CBv7+, default nonaktif di `cheats_disabled.txt`): `Master Hook`, `Infinite Health P1/P2`, `Infinite Digimeter P1/P2`, `Unlock All Characters`, plus 8 unlock karakter satuan (`Duskmon`, `Diaboromon`, `Omnimon`, `MaloMyotismon`, `BlackAgumon`, `BlackGabumon`, `BlackGuilmon`, `Neemon`). Ditambah **3 cheat tombol bawaan game** (Title Screen).
-> - Ikon & banner kustom tema **Electric Cyan → Solar Orange** terpasang di launcher, runner `.exe`, dan Hub.
-
-> **Detail Rilis — Cars: Race-O-Rama (`SLUS-21883`):**
-> - **208 unit C++ + 66 program VU1** terkompilasi native di dalam runner (`CRC E4278493` / ELF `D229EFE0`), seluruh **162 global constructor** masuk ke `entries.txt`, lolos **3600 frame / 0 missing code**.
-> - **3 patch `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `50/60 FPS Patch`, `NTSC / 480p Progressive Mode`, dan `Widescreen Hack 16:9` (lulus tes live **2400 frame / 0 error**). Ditambah **6 cheat bawaan game** (`Options > Cheat Codes`, case-sensitive): `SLVRKEY`, `GOLDKEY`, `EVRYBDY`, `GR8MODS`, `CARSHOW`, dan `STICKERS`.
-> - Ikon & banner kustom tema **Crimson Red → Sunset Gold** terpasang di launcher, runner `.exe`, dan Hub.
-
-> **Detail Rilis — The Incredibles (`SLUS-20905`):**
-> - **240 unit C++ + 11 program VU1** terkompilasi native di dalam runner (`CRC EBDB6E4B` / ELF `B936B387`), round 1 langsung lolos **3600 frame / 0 missing code**.
-> - **3 cheat raw `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Widescreen Hack 16:9` (`SLUS_209.05.cht`), `Infinite Health For Incredi-Ball`, dan `Infinite Incredi-Meter For Dash` (lulus tes live **2400 frame / 0 error**). Ditambah **32 cheat bawaan game** (Pause > `Secrets`, case-sensitive, tercantum di `cheats.pnach` & README branch).
-> - Ikon & banner kustom tema **Molten Crimson → Heroic Gold** terpasang di launcher, runner `.exe`, dan Hub.
-
-> **Detail Rilis — Ben 10: Ultimate Alien (`SLUS-21938`):**
-> - **246 unit C++ + 46 program VU1** terkompilasi native di dalam runner (`CRC 5902F6D2` / ELF `09763C89`), round 1 langsung lolos **3600 frame / 0 missing code**.
-> - **1 patch `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Widescreen Hack 16:9` (`SLUS_219.38.cht`). Ditambah **5 cheat bawaan game** (Pause > `Cheats`): `health`, `energy`, `cash`, `upgrade`, dan `levels`.
-> - Ikon & banner kustom tema **Cosmic Emerald → Electric Lime** terpasang di launcher, runner `.exe`, dan Hub.
+| 1 | **Sengoku Basara 2 Heroes** | `SLPM-66848` | `18` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2.2) | [43.02 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.2.2/Sengoku.Basara.2.Heroes.v1.2.2.zip) |
+| 2 | **Bully (USA)** | `SLUS-21269` | `18` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/bully) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.2.2) | [36.27 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.2.2/Bully.v1.2.2.zip) |
+| 3 | **The Simpsons Game** | `SLUS-21665` | `6` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.2.2) | [39.81 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.2.2/The.Simpsons.Game.v1.2.2.zip) |
+| 4 | **The Warriors** | `SLUS-21215` | `18` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.2) | [53.76 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.2/The.Warriors.v1.2.2.zip) |
+| 5 | **Crash Bandicoot: The Wrath of Cortex** | `SLUS-20238` | `10` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-bandicoot-wrath-of-cortex) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-wrath-of-cortex-v1.2.2) | [27.24 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-wrath-of-cortex-v1.2.2/Crash.Bandicoot.The.Wrath.of.Cortex.v1.2.2.zip) |
+| 6 | **Black** | `SLUS-21376` | `9` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/black) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.2) | [47.56 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/black-v1.2.2/Black.v1.2.2.zip) |
+| 7 | **Captain Tsubasa** | `SLPS-25691` | `8` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/captain-tsubasa) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.2) | [24.27 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/captain-tsubasa-v1.2.2/Captain.Tsubasa.v1.2.2.zip) |
+| 8 | **Crash Tag Team Racing** | `SLUS-21191` | `10` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-tag-team-racing) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-tag-team-racing-v1.2.2) | [35.12 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.2/Crash.Tag.Team.Racing.v1.2.2.zip) |
+| 9 | **Digimon Rumble Arena 2** | `SLUS-21067` | `14+3` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/digimon-rumble-arena-2) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.2) | [31.35 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.2/Digimon.Rumble.Arena.2.v1.2.2.zip) |
+| 10 | **Cars: Race-O-Rama** | `SLUS-21883` | `3+6` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/cars-race-o-rama) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/cars-race-o-rama-v1.2.2) | [30.26 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/cars-race-o-rama-v1.2.2/Cars.Race.O.Rama.v1.2.2.zip) |
+| 11 | **The Incredibles** | `SLUS-20905` | `3+32` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-incredibles) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.2) | [33.80 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-incredibles-v1.2.2/The.Incredibles.v1.2.2.zip) |
+| 12 | **Ben 10: Ultimate Alien** | `SLUS-21938` | `1+5` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/ben-10-cosmic-destruction) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ben-10-cosmic-destruction-v1.2.2) | [35.25 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ben-10-cosmic-destruction-v1.2.2/Ben.10.Ultimate.Alien.v1.2.2.zip) |
 
 ---
 
-## Fitur Aplikasi
+## 📋 Detail Spesifikasi & Cheat per Game
 
-### 1. Launcher Mandiri & Build Portabel (Tanpa Install)
-- **Zero-Install Portable:** Cukup ekstrak file ZIP, buka `<Nama Game> Launcher.exe`, pilih file disc `.iso` / `.bin` / `.chd`, lalu klik **PLAY GAME**.
-- **Ikon Game Kustom:** Ikon khusus tiap game tertanam pada Launcher, executable `ps2run.exe`, dan jendela game.
-- **Manajemen Save Rapi:** Memory card (`saves\memcard.ps2`), Quick Save states (`saves\states\`), dan pengaturan launcher tersimpan terpisah dalam folder portabel.
+Klik judul game untuk membuka detail build dan daftar cheat bawaan.
 
-### 2. Grafis & Tampilan (HD hingga 4K)
-- **GPU Backend:** Pilihan `Auto (DX12 -> Vulkan)`, `Direct3D 12`, dan `Vulkan`.
-- **Internal Resolution Scaling:** `1x (Native PS2)`, `2x (HD - Fastest)`, `3x (Full HD+ - Smooth)`, hingga `4x (4K - Heavy GPU)`.
-- **Widescreen & Rasio:** Dukungan `Widescreen (16:9)`, `Fullscreen (F11)`, `Overscan Crop` (`Off`, `3%`, `5%`, `7%`, `10%`), serta pemilihan Video Region (`Auto`, `NTSC 60 Hz`, `PAL 50 Hz`).
-- **Kejernihan Gambar & UI:** Pengaturan `2D / UI Sharpness` (`Soft`, `Sharp`, `Sharpest`), `Picture Style (F2)` (`sharp_edges`, `sharp`, `crisp`, `crisp_edges`, `soft`, `soft_edges`), `Mipmapping`, `Deinterlacing`, `Experimental HW Draw`, dan `Apply Patches (patches.txt)`.
+<details>
+<summary><strong>1. Sengoku Basara 2 Heroes</strong> (<code>SLPM-66848</code> · 84 VU1 + 4 VU0 · 18 Cheats)</summary>
 
-### 3. Performa, FPS & Audio Sinkron
-- **EE CPU Speed:** Pilihan kecepatan `100% (Console)`, `150%`, `200% (60fps Boost)`, `300%`, hingga `400%`.
-- **Frame Pace & FPS:** `Default (60 Hz Synced)`, `30 FPS (Console)`, `60 FPS / Off`, `120 FPS (Turbo 2x)`, `240 FPS (Turbo 4x)`, `Unlimited (Turbo)`, dan `Audio Paced`.
-- **Audio Anti-Patah:** Sinkronisasi buffer & time-stretch audio serta jeda audio otomatis saat masuk Quick Menu agar suara tetap stabil tanpa lag.
-- **Multitap:** Opsi mengaktifkan hingga 4 controller pada Port 1.
+- **Build:** 84 program VU1 + 4 program VU0 terkompilasi native di dalam runner.
+- **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health (HP), Infinite Basara Gauge, Battle Drive Always Active, Battle Drive Max Duration (L2), Giant Character Size, Max Money / Koban, Max Experience, EXP Multiplier x128, Max K.O. Counter, Max Combo / Hits, Unlock All Items / Weapons / Armors / Costumes 2 & 3 / Music Tracks / Movies, Disable Tonemap, Disable Bloom.
+- Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
 
-### 4. Kontrol Keyboard, Mouse & Stick + Indikator Live LED
-- **Indikator Perangkat Real-Time:** Header launcher menampilkan ikon **Keyboard**, **Mouse**, dan **Stick / Pad** lengkap dengan **lampu indikator menyala hijau** saat perangkat aktif/terdeteksi digunakan.
-- **Keymap Keyboard & Mouse (`game\keys.ini`):** Remap seluruh tombol PS2 langsung lewat UI launcher, Reset Defaults, Clear/Set None, serta pengaturan **Mouse-as-Stick** (`off` / `left` / `right`, Speed, Invert, Deadzone).
-- **Auto-Detect Controller (`SDL2`):** Mendukung XInput, DualShock, dan USB Gamepad secara otomatis untuk Player 1 & Player 2 (`Select + Start` atau tombol `Guide / PS` untuk membuka Quick Menu di stik).
+</details>
 
-### 5. In-Game Quick Menu (`F1`) & Live Cheats
-- **Quick Menu Modern (GDI+):** Tekan `F1` kapan saja di tengah permainan untuk **Resume**, **Quick Save (`F5`)**, **Quick Load (`F8`)**, ubah **Resolution**, **Picture Look (`F2`)**, **2D Text & Menus**, **Overscan Crop**, **Fullscreen (`F11`)**, **Show Controls**, **Change Keymap**, **Cheats Toggle**, dan **Quit Game**.
-- **Live Cheats Manager:** Centang/matikan cheat dari tab **Cheats** di launcher atau langsung dari menu `F1` di dalam game — instruksi asli dipulihkan otomatis saat cheat dimatikan.
+<details>
+<summary><strong>2. Bully (USA)</strong> (<code>SLUS-21269</code> · CRC <code>28703748</code> · 18 Cheats)</summary>
+
+- **Build:** 307 unit C++ + 53 program VU1 terkompilasi native dengan patch **Widescreen 16:9** (`CRC 28703748`).
+- **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health, Max Pocket Change, Always Low Trouble Meter, Trouble Meter Low/High, All Status at 100%, Disable Mission Timer, Unlock All Collectables, Bully Hidden Cheat Enabler (P2 Pad), 6 preset kontrol jam, 60 FPS (EE Speed 200%), Disable Depth of Field (DOF), dan 480p Progressive Mode.
+- Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
+
+</details>
+
+<details>
+<summary><strong>3. The Simpsons Game</strong> (<code>SLUS-21665</code> · CRC <code>BBE4D862</code> · 6 Cheats)</summary>
+
+- **Build:** 163 unit C++ + 217 program VU1 + 2 program VU0 (`CRC BBE4D862`), termasuk cache modul dinamis `ee-live` (`.dll`) untuk jalan tanpa compiler.
+- **6 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Infinite Health (Main Character), Infinite Health (Partner), Infinite Blue Power Bar, Max Power Bar After 1 Pick-Up, Infinite Shield Powerup On Pickup, dan `60 FPS (Use EE Speed 150%)`.
+- Ikon game kustom terpasang di launcher, runner `.exe`, dan taskbar Windows.
+
+</details>
+
+<details>
+<summary><strong>4. The Warriors</strong> (<code>SLUS-21215</code> · CRC <code>B99A75DE</code> · 18 Cheats)</summary>
+
+- **Build:** 254 unit C++ + 375 program VU1 terkompilasi native dengan patch **Widescreen 16:9** (`CRC B99A75DE`).
+- **18 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): Max Infinite Health (Slot 1–4), Infinite Rage, Infinite Item Usage, Max Items (Upon Usage), Infinite Time (Timed Missions), Max Money / Flash / Spray Paint / Powercuffs / Handcuff Keys, Max Score, Max Points & Infinite Credits (Armies of the Night), `60 FPS BETA (R2+Up ON / R2+Down OFF)`, dan `480p Progressive Mode`.
+- Ikon & banner kustom terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>5. Crash Bandicoot: The Wrath of Cortex</strong> (<code>SLUS-20238</code> · CRC <code>67040242</code> · 10 Cheats)</summary>
+
+- **Build:** 95 unit C++ + 335 program VU1 terkompilasi native (`CRC 67040242`), berjalan **60 FPS stabil**.
+- **10 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`, termasuk hasil dekripsi **OmniConvertCS**): Infinite Lives (99), Invincible (Kebal, Select Off), Super Jump / Moon Jump (Hold X), Always Low Time / Freeze Timer, All Powers Unlocked, Unlock All Worlds / Levels, Get Wumpa/Lives/Masks Anywhere, Hit Anywhere With Spin, Stage 1 - All Items (Arctic Antics), dan Widescreen 16:9 Hack.
+- Tema **Wumpa Orange → Elemental Cyan** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>6. Black</strong> (<code>SLUS-21376</code> · CRC <code>5C891FF1</code> · 9 Cheats)</summary>
+
+- **Build:** 166 unit C++ + 737 program VU1 terkompilasi native (`CRC 5C891FF1`), lulus round 1 dengan **0 missing code**.
+- **9 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `60 FPS Patch`, `Infinite Health`, `Infinite Ammo & No Reload`, `Infinite Grenades`, `Infinite Health Packs`, `Rapid Fire`, `Unlock All Levels / Missions`, `All Levels Completed`, dan `Widescreen 16:9 Hack`.
+- Tema **Gunmetal Steel → Tactical Amber** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>7. Captain Tsubasa</strong> (<code>SLPS-25691</code> · CRC <code>0893E488</code> · 8 Cheats)</summary>
+
+- **Build:** 83 unit C++ (`3593` fungsi, `CRC 0893E488`), lulus **7200 frame / 60 FPS stabil / 0 missing code** (termasuk fix async `FILEIO` `dopen`/`dread`/`dclose`).
+- **8 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `TP Max`, `Stamina Maximum (Tsubasa)`, `Skill / Sphere Power Max`, `Experience Multiplier 256x`, `Infinite Special / Unlimited Shot`, `Shoot Command Always Visible`, `Ability Limit Break`, dan `My Captain Stats Bonus x255`.
+- Tema **Samurai Royal Blue → Blazing Drive Gold** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>8. Crash Tag Team Racing</strong> (<code>SLUS-21191</code> · CRC <code>21A0DBF3</code> · 10 Cheats)</summary>
+
+- **Build:** 258 unit C++ + 106 program VU (`103` VU1 + `3` VU0, `CRC 21A0DBF3` / ELF `217E434B`), lulus **3600 frame / 0 missing code**.
+- **10 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Infinite Coins`, `Max Coins (9999999)`, `Have All Power Crystals`, `Infinite Health (Only You)`, `Unlock All Movies`, `View Progress - All Missions`, `All Minigames`, `All Chicken Challenges`, `All Track Secrets`, dan `All Character Outfits`.
+- Tema **Turbo Orange → Electric Cyan** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>9. Digimon Rumble Arena 2</strong> (<code>SLUS-21067</code> · CRC <code>4780D9D2</code> · 14+3 Cheats)</summary>
+
+- **Build:** 203 unit C++ + 80 program VU1 (`CRC 4780D9D2` / ELF `94BC629F`), lulus **3600 frame / 0 missing code / 60 FPS**.
+- **14 cheat raw terverifikasi** (`cheats.pnach`, hasil dekripsi `OmniConvertCS` CBv7+): `Master Hook`, `Infinite Health P1/P2`, `Infinite Digimeter P1/P2`, `Unlock All Characters`, plus 8 unlock karakter satuan (`Duskmon`, `Diaboromon`, `Omnimon`, `MaloMyotismon`, `BlackAgumon`, `BlackGabumon`, `BlackGuilmon`, `Neemon`). Ditambah **3 cheat tombol bawaan game** (Title Screen).
+- Tema **Electric Cyan → Solar Orange** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>10. Cars: Race-O-Rama</strong> (<code>SLUS-21883</code> · CRC <code>E4278493</code> · 3+6 Cheats)</summary>
+
+- **Build:** 208 unit C++ + 66 program VU1 (`CRC E4278493` / ELF `D229EFE0`), seluruh **162 global constructor** masuk ke `entries.txt`, lulus **3600 frame / 0 missing code**.
+- **3 patch `.pnach` terverifikasi**: `50/60 FPS Patch`, `NTSC / 480p Progressive Mode`, dan `Widescreen Hack 16:9` (lulus tes live **2400 frame / 0 error**). Ditambah **6 cheat bawaan game** (`Options > Cheat Codes`, case-sensitive): `SLVRKEY`, `GOLDKEY`, `EVRYBDY`, `GR8MODS`, `CARSHOW`, `STICKERS`.
+- Tema **Crimson Red → Sunset Gold** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>11. The Incredibles</strong> (<code>SLUS-20905</code> · CRC <code>EBDB6E4B</code> · 3+32 Cheats)</summary>
+
+- **Build:** 240 unit C++ + 11 program VU1 (`CRC EBDB6E4B` / ELF `B936B387`), lulus **3600 frame / 0 missing code**.
+- **3 cheat raw `.pnach` terverifikasi**: `Widescreen Hack 16:9`, `Infinite Health For Incredi-Ball`, dan `Infinite Incredi-Meter For Dash` (lulus tes live **2400 frame / 0 error**). Ditambah **32 cheat bawaan game** (Pause > `Secrets`, tercantum di `cheats.pnach` & README branch).
+- Tema **Molten Crimson → Heroic Gold** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>12. Ben 10: Ultimate Alien</strong> (<code>SLUS-21938</code> · CRC <code>5902F6D2</code> · 1+5 Cheats)</summary>
+
+- **Build:** 246 unit C++ + 46 program VU1 (`CRC 5902F6D2` / ELF `09763C89`), lulus **3600 frame / 0 missing code**.
+- **1 patch `.pnach` terverifikasi**: `Widescreen Hack 16:9` (`SLUS_219.38.cht`). Ditambah **5 cheat bawaan game** (Pause > `Cheats`): `health`, `energy`, `cash`, `upgrade`, `levels`.
+- Tema **Cosmic Emerald → Electric Lime** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
 
 ---
 
-## Cara Memainkan (Pengguna Baru)
+## ✨ Fitur Utama Suite (`v1.2.2`)
 
-1. Unduh paket portabel dari tab **[Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases)** sesuai game yang diinginkan.
-2. Ekstrak file `.zip` ke folder mana saja (tidak perlu instalasi).
-3. Siapkan file `.iso` / `.bin` / `.chd` game PS2 milik sendiri.
-4. Jalankan `<Nama Game> Launcher.exe`, klik **Browse ISO...**, pilih file disc, atur grafis/kontrol bila perlu, lalu klik **PLAY GAME**.
-
----
-
-## Struktur Repository
-
-- `main` — Beranda repo (`README.md`, logo `Ricky_Dzm`, dan engine dasar `ps2-native-recomp`).
-- `<nama-game>` (contoh: [`sengoku-basara-2-heroes`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes)) — Branch khusus per game berisi source modifikasi, `launcher-template/`, serta konfigurasi aman per game (`cheats.pnach`, `hooks.txt`, `patches.txt`, `keys.ini`, `icon.ico`).
-- Tag `<nama-game>-vX.Y` — Penanda versi rilis & tempat file ZIP portabel di GitHub Releases.
+| Kategori | Fitur |
+| :--- | :--- |
+| **🚀 Portable & Hub** | Zero-install (ekstrak & main), ikon kustom di launcher / `ps2run.exe` / taskbar, save rapi (`saves\memcard.ps2` & `saves\states\`), cek update otomatis. |
+| **🎨 Grafis HD–4K** | Backend `Auto (DX12 -> Vulkan)` / `Direct3D 12` / `Vulkan`, internal scale `1x`–`4x (4K)`, Widescreen `16:9`, Overscan Crop, Mipmapping, Deinterlacing, `2D / UI Sharpness`, `Picture Style (F2)`. |
+| **⚡ Performa & Audio** | EE CPU Speed `100%`–`400%`, Frame Pace (`60 Hz Synced`, `30 FPS`, `120/240 FPS Turbo`, `Unlimited`, `Audio Paced`), sinkronisasi audio anti-patah, Multitap (4 stick Port 1). |
+| **🎮 Kontrol & Quick Menu** | Auto-detect `SDL2` (XInput / DualShock / USB), indikator LED hijau real-time (**Keyboard / Mouse / Controller**), remap penuh + Mouse-as-Stick, **F1 Quick Menu 100% solid**, **Live Cheats Manager**. |
 
 ---
 
-## Kredit & Lisensi
+## ⌨️ Tombol Pintas In-Game
 
-- Dibangun di atas [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp) dan [ps2-web-recomp](https://github.com/snuri00/ps2-web-recomp) oleh Samir Nuri.
-- Kode proyek ini menggunakan lisensi **MIT** (lihat [LICENSE](LICENSE)). Tidak menyertakan aset atau disc game berhak cipta.
+| Tombol | Fungsi |
+| :---: | :--- |
+| `F1` | Buka / tutup **Quick Menu** (Resume, Save/Load, Resolution, Cheats, Keymap, Quit) |
+| `F2` | Ganti **Picture Style** (`sharp_edges`, `sharp`, `crisp`, `soft`, dll.) |
+| `F5` | **Quick Save** state |
+| `F8` | **Quick Load** state |
+| `F11` | Toggle **Fullscreen / Windowed** |
+| `Select + Start` / `Guide` | Buka **Quick Menu** langsung dari controller |
+
+---
+
+## 🚀 Cara Memainkan (Pengguna Baru)
+
+1. Unduh **[PS2 Native Hub](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/latest)** atau paket portabel game dari tabel di atas.
+2. Ekstrak file `.zip` ke folder mana saja (tanpa perlu instalasi).
+3. Siapkan file `.iso` / `.bin` / `.chd` game PS2 milik sendiri (**Bring Your Own Disc**).
+4. Buka `<Nama Game> Launcher.exe` → klik **Browse ISO...** → klik **PLAY GAME**.
+
+---
+
+## 🗂️ Struktur Repository
+
+| Branch | Isi |
+| :--- | :--- |
+| **`main`** | Beranda repo, engine utama (`host/`, `runtime/`, `recomp/`), `launcher-template/` (termasuk Hub), dan dokumentasi teknis. |
+| **`<nama-game>`** | Branch bersih khusus tiap game — hanya berisi **`README.md`**, **`docs/`** (`banner.jpg` & `launcher.png`), dan **`games/`**. |
+| **Tag `<nama-game>-vX.Y.Z`** | Penanda rilis & lampiran file ZIP portabel di GitHub Releases. |
+
+---
+
+<div align="center">
+
+Dibangun di atas [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp) & [ps2-web-recomp](https://github.com/snuri00/ps2-web-recomp) oleh Samir Nuri.<br/>
+Lisensi kode: **[MIT](LICENSE)** · Tidak menyertakan aset, BIOS, atau disc game berhak cipta.
+
+</div>
