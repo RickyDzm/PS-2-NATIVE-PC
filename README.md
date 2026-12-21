@@ -2,7 +2,7 @@
   <img src="docs/banner.jpg" alt="Sengoku Basara 2 Heroes Banner" width="100%" />
 </p>
 
-<h1 align="center">Sengoku Basara 2 Heroes — Native PC Launcher (v1.2.1)</h1>
+<h1 align="center">Sengoku Basara 2 Heroes — Native PC Launcher (v1.2.2)</h1>
 
 <p align="center">
   <strong>Serial:</strong> <code>SLPM-66848</code> &nbsp;|&nbsp;
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2.1"><strong>Download v1.2.1 (Sengoku.Basara.2.Heroes.v1.2.1.zip)</strong></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2.2"><strong>Download v1.2.2 (Sengoku.Basara.2.Heroes.v1.2.2.zip)</strong></a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@
 
 ## Cara Pakai
 
-1. Unduh & ekstrak `Sengoku.Basara.2.Heroes.v1.2.1.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2.1).
+1. Unduh & ekstrak `Sengoku.Basara.2.Heroes.v1.2.2.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2.2).
 2. Jalankan `Sengoku Basara 2 Heroes Launcher.exe`, lalu pilih file ISO PS2 **Sengoku Basara 2 Heroes** milik sendiri (`Bring Your Own Disc`).
 3. Klik **PLAY GAME**.
 
