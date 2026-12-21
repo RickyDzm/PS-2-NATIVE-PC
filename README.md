@@ -5,9 +5,7 @@
 # Digimon Rumble Arena 2 — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.2">
-    <img src="https://img.shields.io/badge/Version-v1.2.2-06b6d4?style=for-the-badge" alt="Version v1.2.2" />
-  </a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.2"><img src="https://img.shields.io/badge/Version-v1.2.2-06b6d4?style=for-the-badge" alt="Version v1.2.2" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21067-0ea5e9?style=for-the-badge" alt="Serial SLUS-21067" />
   <img src="https://img.shields.io/badge/CRC-4780D9D2-475569?style=for-the-badge" alt="CRC 4780D9D2" />
   <img src="https://img.shields.io/badge/Built--In-14+3_Codes-10b981?style=for-the-badge" alt="14+3_Codes" />
@@ -15,17 +13,11 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.2/Digimon.Rumble.Arena.2.v1.2.2.zip">
-    <img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(31.35_MB)-06b6d4?style=for-the-badge" alt="Download Digimon.Rumble.Arena.2.v1.2.2.zip" />
-  </a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.2/Digimon.Rumble.Arena.2.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(31.35_MB)-06b6d4?style=for-the-badge" alt="Download Digimon.Rumble.Arena.2.v1.2.2.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip">
-    <img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" />
-  </a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main">
-    <img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" />
-  </a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
 
 <sub>Port native Windows tanpa emulator terpisah · <strong>Bring Your Own Disc</strong> · By <strong>Ricky_Dzm</strong></sub>
