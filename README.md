@@ -32,6 +32,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 | 7 | **Captain Tsubasa** | `SLPS-25691` | Rilis v1.2.1 | [`captain-tsubasa`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/captain-tsubasa) · [`captain-tsubasa-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.1) | [Captain.Tsubasa.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/captain-tsubasa-v1.2.1/Captain.Tsubasa.v1.2.1.zip) (`24.27 MB`) |
 | 8 | **Crash Tag Team Racing** | `SLUS-21191` | Rilis v1.2.1 | [`crash-tag-team-racing`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-tag-team-racing) · [`crash-tag-team-racing-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-tag-team-racing-v1.2.1) | [Crash.Tag.Team.Racing.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.1/Crash.Tag.Team.Racing.v1.2.1.zip) (`35.12 MB`) |
 | 9 | **Digimon Rumble Arena 2** | `SLUS-21067` | Rilis v1.2.1 | [`digimon-rumble-arena-2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/digimon-rumble-arena-2) · [`digimon-rumble-arena-2-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.1) | [Digimon.Rumble.Arena.2.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.1/Digimon.Rumble.Arena.2.v1.2.1.zip) (`31.35 MB`) |
+| 10 | **Cars: Race-O-Rama** | `SLUS-21883` | Rilis v1.2.1 | [`cars-race-o-rama`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/cars-race-o-rama) · [`cars-race-o-rama-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/cars-race-o-rama-v1.2.1) | [Cars.Race.O.Rama.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/cars-race-o-rama-v1.2.1/Cars.Race.O.Rama.v1.2.1.zip) (`30.26 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
@@ -77,6 +78,11 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 > - **203 unit C++ + 80 program VU1** terkompilasi native di dalam runner (`CRC 4780D9D2` / ELF `94BC629F`), round 1 langsung lolos **3600 frame / 0 missing code / 60 FPS**.
 > - **14 cheat raw terverifikasi** (`cheats.pnach`, hasil dekripsi `OmniConvertCS` CBv7+, default nonaktif di `cheats_disabled.txt`): `Master Hook`, `Infinite Health P1/P2`, `Infinite Digimeter P1/P2`, `Unlock All Characters`, plus 8 unlock karakter satuan (`Duskmon`, `Diaboromon`, `Omnimon`, `MaloMyotismon`, `BlackAgumon`, `BlackGabumon`, `BlackGuilmon`, `Neemon`). Ditambah **3 cheat tombol bawaan game** (Title Screen).
 > - Ikon & banner kustom tema **Electric Cyan → Solar Orange** terpasang di launcher, runner `.exe`, dan Hub.
+
+> **Detail Rilis — Cars: Race-O-Rama (`SLUS-21883`):**
+> - **208 unit C++ + 66 program VU1** terkompilasi native di dalam runner (`CRC E4278493` / ELF `D229EFE0`), seluruh **162 global constructor** masuk ke `entries.txt`, lolos **3600 frame / 0 missing code**.
+> - **5 cheat bawaan game** (menu `Options > Cheat Codes`, case-sensitive): `SLVRKEY`, `GOLDKEY`, `EVRYBDY`, `GR8MODS`, dan `CARSHOW`.
+> - Ikon & banner kustom tema **Crimson Red → Sunset Gold** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
 
