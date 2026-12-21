@@ -45,7 +45,8 @@ $Games = @(
     @{ Slug = "crash-tag-team-racing";   Base = "Crash Tag Team Racing";   Title = "Crash Tag Team Racing - Native PC Port $Version";         TagBase = "crash-tag-team-racing";   Launcher = "Crash Tag Team Racing Launcher.exe" },
     @{ Slug = "digimon-rumble-arena-2";  Base = "Digimon Rumble Arena 2";  Title = "Digimon Rumble Arena 2 - Native PC Port $Version";        TagBase = "digimon-rumble-arena-2";  Launcher = "Digimon Rumble Arena 2 Launcher.exe" },
     @{ Slug = "cars-race-o-rama";        Base = "Cars Race O Rama";        Title = "Cars Race-O-Rama - Native PC Port $Version";              TagBase = "cars-race-o-rama";        Launcher = "Cars Race O Rama Launcher.exe" },
-    @{ Slug = "the-incredibles";         Base = "The Incredibles";         Title = "The Incredibles - Native PC Port $Version";               TagBase = "the-incredibles";         Launcher = "The Incredibles Launcher.exe" }
+    @{ Slug = "the-incredibles";         Base = "The Incredibles";         Title = "The Incredibles - Native PC Port $Version";               TagBase = "the-incredibles";         Launcher = "The Incredibles Launcher.exe" },
+    @{ Slug = "ben-10-cosmic-destruction"; Base = "Ben 10 Ultimate Alien"; Title = "Ben 10: Ultimate Alien - Native PC Port $Version";        TagBase = "ben-10-cosmic-destruction"; Launcher = "Ben 10 Ultimate Alien Launcher.exe" }
 )
 
 if (-not $SkipHub) {

@@ -815,6 +815,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Ben 10: Ultimate Alien",
+                Serial = "SLUS-21938",
+                Tag = "B10",
+                ReleaseTag = "ben-10-cosmic-destruction-v1.2.1",
+                SizeLabel = "35.3 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ben-10-cosmic-destruction-v1.2.1/Ben.10.Ultimate.Alien.v1.2.1.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ben-10-cosmic-destruction-v1.2.1",
+                AccentA = Color.FromArgb(16, 185, 129),
+                AccentB = Color.FromArgb(132, 204, 22)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
@@ -1067,6 +1079,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-21067")) { a = Color.FromArgb(0, 212, 255); b = Color.FromArgb(255, 115, 20); }
                     else if (ser.Contains("SLUS-21883")) { a = Color.FromArgb(220, 38, 38); b = Color.FromArgb(245, 158, 11); }
                     else if (ser.Contains("SLUS-20905")) { a = Color.FromArgb(185, 28, 28); b = Color.FromArgb(250, 204, 21); }
+                    else if (ser.Contains("SLUS-21938")) { a = Color.FromArgb(16, 185, 129); b = Color.FromArgb(132, 204, 22); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";
