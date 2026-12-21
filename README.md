@@ -31,6 +31,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 | 6 | **Black** | `SLUS-21376` | Rilis v1.2.1 | [`black`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/black) · [`black-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/black-v1.2.1) | [Black.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/black-v1.2.1/Black.v1.2.1.zip) (`47.56 MB`) |
 | 7 | **Captain Tsubasa** | `SLPS-25691` | Rilis v1.2.1 | [`captain-tsubasa`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/captain-tsubasa) · [`captain-tsubasa-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.1) | [Captain.Tsubasa.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/captain-tsubasa-v1.2.1/Captain.Tsubasa.v1.2.1.zip) (`24.27 MB`) |
 | 8 | **Crash Tag Team Racing** | `SLUS-21191` | Rilis v1.2.1 | [`crash-tag-team-racing`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-tag-team-racing) · [`crash-tag-team-racing-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-tag-team-racing-v1.2.1) | [Crash.Tag.Team.Racing.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.1/Crash.Tag.Team.Racing.v1.2.1.zip) (`35.12 MB`) |
+| 9 | **Digimon Rumble Arena 2** | `SLUS-21067` | Rilis v1.2.1 | [`digimon-rumble-arena-2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/digimon-rumble-arena-2) · [`digimon-rumble-arena-2-v1.2.1`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.1) | [Digimon.Rumble.Arena.2.v1.2.1.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.1/Digimon.Rumble.Arena.2.v1.2.1.zip) (`31.35 MB`) |
 
 > **Detail Rilis — Sengoku Basara 2 Heroes (`SLPM-66848`):**
 > - **84 program VU1 + 4 program VU0** terkompilasi native di dalam runner.
@@ -71,6 +72,11 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 > - **258 unit C++ + 106 program VU** (`103` VU1 + `3` VU0) terkompilasi native di dalam runner (`CRC 21A0DBF3` / ELF `217E434B`), round 1 langsung lolos **3600 frame / 0 missing code**.
 > - **10 cheat bawaan** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Infinite Coins`, `Max Coins (9999999)`, `Have All Power Crystals`, `Infinite Health (Only You)`, `Unlock All Movies`, `View Progress - All Missions`, `All Minigames`, `All Chicken Challenges`, `All Track Secrets`, dan `All Character Outfits`.
 > - Ikon & banner kustom tema **Turbo Orange → Electric Cyan** terpasang di launcher, runner `.exe`, dan Hub.
+
+> **Detail Rilis — Digimon Rumble Arena 2 (`SLUS-21067`):**
+> - **203 unit C++ + 80 program VU1** terkompilasi native di dalam runner (`CRC 4780D9D2` / ELF `94BC629F`), round 1 langsung lolos **3600 frame / 0 missing code / 60 FPS**.
+> - **1 cheat raw terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Infinite Digimeter P1` (hook `0x00192858`), ditambah **3 cheat tombol bawaan game** (Title Screen).
+> - Ikon & banner kustom tema **Electric Cyan → Solar Orange** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
 
