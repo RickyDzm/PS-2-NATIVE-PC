@@ -2,7 +2,7 @@
   <img src="docs/banner.jpg" alt="Captain Tsubasa Banner" width="100%" />
 </p>
 
-<h1 align="center">Captain Tsubasa — Native PC Launcher (v1.2.1)</h1>
+<h1 align="center">Captain Tsubasa — Native PC Launcher (v1.2.2)</h1>
 
 <p align="center">
   <strong>Serial:</strong> <code>SLPS-25691</code> &nbsp;|&nbsp;
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.1"><strong>Download v1.2.1 (Captain.Tsubasa.v1.2.1.zip)</strong></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.2"><strong>Download v1.2.2 (Captain.Tsubasa.v1.2.2.zip)</strong></a>
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@
 
 ## Cara Pakai
 
-1. Unduh & ekstrak `Captain.Tsubasa.v1.2.1.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.1).
+1. Unduh & ekstrak `Captain.Tsubasa.v1.2.2.zip` dari [Releases](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/captain-tsubasa-v1.2.2).
 2. Jalankan `Captain Tsubasa Launcher.exe`, lalu pilih file ISO PS2 **Captain Tsubasa** milik sendiri (`Bring Your Own Disc`).
 3. Klik **PLAY GAME**.
 
