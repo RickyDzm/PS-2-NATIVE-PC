@@ -75,7 +75,7 @@ Setiap game dipisahkan pada **branch** dan **tag release** masing-masing agar ko
 
 > **Detail Rilis — Digimon Rumble Arena 2 (`SLUS-21067`):**
 > - **203 unit C++ + 80 program VU1** terkompilasi native di dalam runner (`CRC 4780D9D2` / ELF `94BC629F`), round 1 langsung lolos **3600 frame / 0 missing code / 60 FPS**.
-> - **1 cheat raw terverifikasi** (`cheats.pnach`, default nonaktif di `cheats_disabled.txt`): `Infinite Digimeter P1` (hook `0x00192858`), ditambah **3 cheat tombol bawaan game** (Title Screen).
+> - **14 cheat raw terverifikasi** (`cheats.pnach`, hasil dekripsi `OmniConvertCS` CBv7+, default nonaktif di `cheats_disabled.txt`): `Master Hook`, `Infinite Health P1/P2`, `Infinite Digimeter P1/P2`, `Unlock All Characters`, plus 8 unlock karakter satuan (`Duskmon`, `Diaboromon`, `Omnimon`, `MaloMyotismon`, `BlackAgumon`, `BlackGabumon`, `BlackGuilmon`, `Neemon`). Ditambah **3 cheat tombol bawaan game** (Title Screen).
 > - Ikon & banner kustom tema **Electric Cyan → Solar Orange** terpasang di launcher, runner `.exe`, dan Hub.
 
 ---
