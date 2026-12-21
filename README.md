@@ -22,8 +22,21 @@
 - **Zero-Install Portable:** Ekstrak ZIP, jalankan `Digimon Rumble Arena 2 Launcher.exe`, pilih ISO milik sendiri (`Bring Your Own Disc`), klik **PLAY GAME**.
 - **Grafis HD hingga 4K:** Direct3D 12 / Vulkan, skala internal `1x`–`4x`, Widescreen `16:9`, `2D/UI Sharpness`, `Mipmapping`, dan `Deinterlacing`.
 - **80 Program VU1 Terkompilasi Native:** `203` unit C++ + `80` program VU1 (`40` jump targets, `39` dari boot ELF), lolos round 1 (**0 missing code**, 3600 frame terverifikasi, **60 FPS**).
-- **1 Cheat Raw Terverifikasi (`cheats.pnach`, default nonaktif):**
-  1. `Infinite Digimeter P1` (hook `0x00192858`, cave `0x000C0000..0x000C0068`)
+- **14 Cheat Raw Terverifikasi (`cheats.pnach`, hasil dekripsi `OmniConvertCS` CBv7+, default nonaktif):**
+  1. `Master Hook (Required for P1/P2 Cheats)` *(hook `0x00192858`, cave `0x000C0000..0x000C0068`)*
+  2. `Infinite Health P1`
+  3. `Infinite Digimeter P1`
+  4. `Infinite Health P2`
+  5. `Infinite Digimeter P2`
+  6. `Unlock All Characters` *(slide `4053CD04` -> semua 8 karakter)*
+  7. `Unlock Duskmon`
+  8. `Unlock Diaboromon`
+  9. `Unlock Omnimon`
+  10. `Unlock MaloMyotismon`
+  11. `Unlock BlackAgumon`
+  12. `Unlock BlackGabumon`
+  13. `Unlock BlackGuilmon`
+  14. `Unlock Neemon`
 - **3 Cheat Tombol Bawaan Game (di Title Screen "Press Start"):**
   - **One-Hit Kill:** `Right, Up, Left, Down, X, L1 + R1`
   - **Evolve Meter Always Full:** `Square, Right, X, Triangle, Left, Circle, L1 + R1`
