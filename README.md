@@ -2,7 +2,7 @@
   <img src="docs/banner.jpg" alt="Digimon Rumble Arena 2 Banner" width="100%" />
 </p>
 
-<h1 align="center">Digimon Rumble Arena 2 — Native PC Launcher (v1.2.1)</h1>
+<h1 align="center">Digimon Rumble Arena 2 — Native PC Launcher (v1.2.2)</h1>
 
 <p align="center">
   <strong>Serial:</strong> <code>SLUS-21067</code> &nbsp;|&nbsp;
@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.1"><strong>Download v1.2.1 (Digimon.Rumble.Arena.2.v1.2.1.zip)</strong></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/digimon-rumble-arena-2-v1.2.2"><strong>Download v1.2.2 (Digimon.Rumble.Arena.2.v1.2.2.zip)</strong></a>
 </p>
 
 ---
