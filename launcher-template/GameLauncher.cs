@@ -897,6 +897,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(220, 38, 38);
                 AccentSoft = Color.FromArgb(254, 240, 138);
             }
+            else if (serial.Contains("SLUS-21840") || title.Contains("madagascar"))
+            {
+                // Madagascar 2: Savanna Sunset Orange -> Lush Safari Jungle Green
+                BgDark = Color.FromArgb(14, 16, 12);
+                HeaderBg = Color.FromArgb(22, 26, 18);
+                CardBg = Color.FromArgb(28, 32, 22);
+                CardBorder = Color.FromArgb(72, 84, 52);
+                InputBg = Color.FromArgb(36, 42, 29);
+                Accent = Color.FromArgb(249, 115, 22);
+                AccentB = Color.FromArgb(34, 197, 94);
+                AccentSoft = Color.FromArgb(253, 186, 116);
+            }
             else if (serial.Contains("SLPS-25691") || title.Contains("tsubasa"))
             {
                 // Captain Tsubasa: Samurai Royal Blue -> Blazing Drive Gold on midnight stadium navy

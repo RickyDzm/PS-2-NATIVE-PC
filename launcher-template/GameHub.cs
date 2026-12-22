@@ -1029,6 +1029,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Madagascar: Escape 2 Africa",
+                Serial = "SLUS-21840",
+                Tag = "MD2",
+                ReleaseTag = "madagascar-2-v1.2.2",
+                SizeLabel = "33.6 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-2-v1.2.2/Madagascar.Escape.2.Africa.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-2-v1.2.2",
+                AccentA = Color.FromArgb(249, 115, 22),
+                AccentB = Color.FromArgb(34, 197, 94)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
