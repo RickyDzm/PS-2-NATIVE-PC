@@ -945,6 +945,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(250, 204, 21);
                 AccentSoft = Color.FromArgb(254, 202, 202);
             }
+            else if (serial.Contains("SLUS-21087") || title.Contains("shaolin") || title.Contains("mortal kombat"))
+            {
+                // Mortal Kombat: Shaolin Monks: Dragon Blood Crimson -> Shaolin Ember Gold
+                BgDark = Color.FromArgb(14, 9, 9);
+                HeaderBg = Color.FromArgb(24, 12, 12);
+                CardBg = Color.FromArgb(28, 16, 16);
+                CardBorder = Color.FromArgb(96, 40, 32);
+                InputBg = Color.FromArgb(38, 22, 20);
+                Accent = Color.FromArgb(220, 38, 38);
+                AccentB = Color.FromArgb(245, 158, 11);
+                AccentSoft = Color.FromArgb(253, 224, 71);
+            }
             else if (serial.Contains("SLUS-21840") || title.Contains("madagascar"))
             {
                 // Madagascar 2: Savanna Sunset Orange -> Lush Safari Jungle Green

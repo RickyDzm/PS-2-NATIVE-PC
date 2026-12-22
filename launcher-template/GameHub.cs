@@ -1089,6 +1089,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Mortal Kombat: Shaolin Monks",
+                Serial = "SLUS-21087",
+                Tag = "MKM",
+                ReleaseTag = "shaolin-monks-v1.2.2",
+                SizeLabel = "30.3 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/shaolin-monks-v1.2.2/Shaolin.Monks.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/shaolin-monks-v1.2.2",
+                AccentA = Color.FromArgb(220, 38, 38),
+                AccentB = Color.FromArgb(245, 158, 11)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
