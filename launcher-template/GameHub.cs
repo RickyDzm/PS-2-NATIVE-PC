@@ -993,6 +993,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Toy Story 3",
+                Serial = "SLUS-21931",
+                Tag = "TS3",
+                ReleaseTag = "toy-story-3-v1.2.2",
+                SizeLabel = "34.2 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.2.2/Toy.Story.3.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/toy-story-3-v1.2.2",
+                AccentA = Color.FromArgb(14, 165, 233),
+                AccentB = Color.FromArgb(250, 204, 21)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",

@@ -861,6 +861,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(56, 189, 248);
                 AccentSoft = Color.FromArgb(252, 211, 77);
             }
+            else if (serial.Contains("SLUS-21931") || title.Contains("toy story"))
+            {
+                // Toy Story 3: Andy's Sky Royal Blue -> Sheriff Gold & Space Ranger Green
+                BgDark = Color.FromArgb(10, 18, 36);
+                HeaderBg = Color.FromArgb(14, 26, 52);
+                CardBg = Color.FromArgb(19, 34, 66);
+                CardBorder = Color.FromArgb(48, 86, 146);
+                InputBg = Color.FromArgb(26, 45, 84);
+                Accent = Color.FromArgb(14, 165, 233);
+                AccentB = Color.FromArgb(250, 204, 21);
+                AccentSoft = Color.FromArgb(125, 211, 252);
+            }
             else if (serial.Contains("SLPS-25691") || title.Contains("tsubasa"))
             {
                 // Captain Tsubasa: Samurai Royal Blue -> Blazing Drive Gold on midnight stadium navy

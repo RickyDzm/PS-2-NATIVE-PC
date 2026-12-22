@@ -48,7 +48,8 @@ $Games = @(
     @{ Slug = "the-incredibles";         Base = "The Incredibles";         Title = "The Incredibles - Native PC Port $Version";               TagBase = "the-incredibles";         Launcher = "The Incredibles Launcher.exe" },
     @{ Slug = "ben-10-cosmic-destruction"; Base = "Ben 10 Ultimate Alien"; Title = "Ben 10: Ultimate Alien - Native PC Port $Version";        TagBase = "ben-10-cosmic-destruction"; Launcher = "Ben 10 Ultimate Alien Launcher.exe" },
     @{ Slug = "conflict-global-storm";     Base = "Conflict Global Storm"; Title = "Conflict: Global Storm - Native PC Port $Version";        TagBase = "conflict-global-storm";     Launcher = "Conflict Global Storm Launcher.exe" },
-    @{ Slug = "ratatouille";               Base = "Ratatouille";           Title = "Disney-Pixar Ratatouille - Native PC Port $Version";      TagBase = "ratatouille";               Launcher = "Ratatouille Launcher.exe" }
+    @{ Slug = "ratatouille";               Base = "Ratatouille";           Title = "Disney-Pixar Ratatouille - Native PC Port $Version";      TagBase = "ratatouille";               Launcher = "Ratatouille Launcher.exe" },
+    @{ Slug = "toy-story-3";               Base = "Toy Story 3";           Title = "Disney-Pixar Toy Story 3 - Native PC Port $Version";      TagBase = "toy-story-3";               Launcher = "Toy Story 3 Launcher.exe" }
 )
 
 if (-not $SkipHub) {
