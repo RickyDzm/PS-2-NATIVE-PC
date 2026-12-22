@@ -1065,6 +1065,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Jackass: The Game",
+                Serial = "SLUS-21627",
+                Tag = "JKS",
+                ReleaseTag = "jackass-v1.2.2",
+                SizeLabel = "32.0 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jackass-v1.2.2/Jackass.The.Game.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jackass-v1.2.2",
+                AccentA = Color.FromArgb(250, 204, 21),
+                AccentB = Color.FromArgb(239, 68, 68)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",

@@ -921,6 +921,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(56, 189, 248);
                 AccentSoft = Color.FromArgb(252, 165, 165);
             }
+            else if (serial.Contains("SLUS-21627") || title.Contains("jackass"))
+            {
+                // Jackass: Stunt Hazard Yellow -> Warning Red on Matte Black
+                BgDark = Color.FromArgb(12, 12, 12);
+                HeaderBg = Color.FromArgb(20, 19, 16);
+                CardBg = Color.FromArgb(24, 24, 22);
+                CardBorder = Color.FromArgb(72, 68, 48);
+                InputBg = Color.FromArgb(34, 33, 28);
+                Accent = Color.FromArgb(250, 204, 21);
+                AccentB = Color.FromArgb(239, 68, 68);
+                AccentSoft = Color.FromArgb(254, 240, 138);
+            }
             else if (serial.Contains("SLUS-21840") || title.Contains("madagascar"))
             {
                 // Madagascar 2: Savanna Sunset Orange -> Lush Safari Jungle Green
