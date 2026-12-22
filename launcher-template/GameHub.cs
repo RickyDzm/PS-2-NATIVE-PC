@@ -1077,6 +1077,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Looney Tunes: Back in Action",
+                Serial = "SLUS-20853",
+                Tag = "LTB",
+                ReleaseTag = "looney-tunes-v1.2.2",
+                SizeLabel = "26.5 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/looney-tunes-v1.2.2/Looney.Tunes.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/looney-tunes-v1.2.2",
+                AccentA = Color.FromArgb(239, 68, 68),
+                AccentB = Color.FromArgb(250, 204, 21)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",

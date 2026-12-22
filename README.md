@@ -9,7 +9,7 @@ Jalan langsung tanpa emulator terpisah · **Bring Your Own Disc** (`.iso` / `.bi
 
 <p>
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/latest"><img src="https://img.shields.io/badge/Suite_Version-v1.2.2-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Version v1.2.2" /></a>
-  <img src="https://img.shields.io/badge/Native_Ports-21_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="21 Games" />
+  <img src="https://img.shields.io/badge/Native_Ports-22_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="22 Games" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-0ea5e9?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
   <img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License" />
 </p>
@@ -34,7 +34,7 @@ Kelola semua game portabel dalam **satu aplikasi modern**: deteksi otomatis fold
 
 ---
 
-## 🖼️ Galeri Game (21 Native Ports)
+## 🖼️ Galeri Game (22 Native Ports)
 
 Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masing game.
 
@@ -47,6 +47,7 @@ Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masi
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/conflict-global-storm"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/conflict-global-storm/docs/banner.jpg" alt="Conflict: Global Storm" width="100%" /><br/><strong>Conflict: Global Storm</strong></a><br/><sub>`SLES-52573` · 5 Cheats + Menu</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/ratatouille"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/ratatouille/docs/banner.jpg" alt="Ratatouille" width="100%" /><br/><strong>Ratatouille</strong></a><br/><sub>`SLUS-21541` · 19 Secret Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/toy-story-3"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/toy-story-3/docs/banner.jpg" alt="Toy Story 3" width="100%" /><br/><strong>Toy Story 3</strong></a><br/><sub>`SLUS-21931` · 5 Cheats + 4 Codes</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/up"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/up/docs/banner.jpg" alt="Up" width="100%" /><br/><strong>Up</strong></a><br/><sub>`SLUS-21864` · 4 ABC Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/wall-e"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/wall-e/docs/banner.jpg" alt="WALL-E" width="100%" /><br/><strong>WALL-E</strong></a><br/><sub>`SLUS-21736` · 12 In-Game Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/madagascar-2"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/madagascar-2/docs/banner.jpg" alt="Madagascar: Escape 2 Africa" width="100%" /><br/><strong>Madagascar 2</strong></a><br/><sub>`SLUS-21840` · 7 Cheats + 9 Icons</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/madagascar"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/madagascar/docs/banner.jpg" alt="Madagascar" width="100%" /><br/><strong>Madagascar</strong></a><br/><sub>`SLUS-21015` · WS + 3 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/family-guy"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/family-guy/docs/banner.jpg" alt="Family Guy" width="100%" /><br/><strong>Family Guy</strong></a><br/><sub>`SLUS-21560` · 9 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/jackass"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/jackass/docs/banner.jpg" alt="Jackass: The Game" width="100%" /><br/><strong>Jackass: The Game</strong></a><br/><sub>`SLUS-21627` · 2 Button Codes</sub> |
+| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/looney-tunes"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/looney-tunes/docs/banner.jpg" alt="Looney Tunes: Back in Action" width="100%" /><br/><strong>Looney Tunes: Back in Action</strong></a><br/><sub>`SLUS-20853` · WS + 8 Passwords</sub> | | |
 
 ---
 
@@ -77,6 +78,7 @@ Setiap game memiliki **branch** dan **tag release** tersendiri agar rapi dan mud
 | 19 | **Madagascar** | `SLUS-21015` | `1+3` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/madagascar) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-v1.2.2) | [30.96 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.2.2/Madagascar.v1.2.2.zip) |
 | 20 | **Family Guy** | `SLUS-21560` | `9` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/family-guy) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/family-guy-v1.2.2) | [24.34 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/family-guy-v1.2.2/Family.Guy.v1.2.2.zip) |
 | 21 | **Jackass: The Game** | `SLUS-21627` | `2 Codes` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/jackass) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jackass-v1.2.2) | [31.99 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jackass-v1.2.2/Jackass.The.Game.v1.2.2.zip) |
+| 22 | **Looney Tunes: Back in Action** | `SLUS-20853` | `1+8` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/looney-tunes) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/looney-tunes-v1.2.2) | [26.45 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/looney-tunes-v1.2.2/Looney.Tunes.v1.2.2.zip) |
 
 ---
 
@@ -270,6 +272,15 @@ Klik judul game untuk membuka detail build dan daftar cheat bawaan.
 - **Build:** 303 unit C++ (termasuk 83 global constructor di `0x006af690..0x006af7d8`) + **3 program VU** (`2` jump targets, 0 fallback, `CRC 0204033A`, NTSC-U `VER 1.01`), round 1 lulus **3600 frame / 0 missing code** (layar loading **`MTV jackass the game`** tampil; ada unmapped memory access di loading bar).
 - **2 cheat tombol resmi bawaan game** (`Main Menu / Jackass Mart`, tercatat di `cheats.pnach`): `Unlock All Episodes` dan `Unlock All Jackass Characters & Costumes`.
 - Tema **Stunt Hazard Yellow → Warning Red** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>22. Looney Tunes: Back in Action</strong> (<code>SLUS-20853</code> · CRC <code>0BB7AE9B</code> · WS + 8 Passwords)</summary>
+
+- **Build:** 116 unit C++ + **99 program VU** (`30` jump targets, `68` dari boot ELF, 8 VU0 fallback interpreter, `CRC 0BB7AE9B`, NTSC-U `VER 1.00`), round 1 lulus **3600 frame / 0 missing code** (logo **WB Interactive**, **WARTHOG**, & animasi Bugs/Daffy tampil).
+- **1 patch `.pnach` terverifikasi**: `Widescreen 16:9 Hack` (`0x002d1f3c`, CRC `0BB7AE9B`, default nonaktif). Ditambah **8 password resmi bawaan game** (`Options -> Cheat Codes / Passwords`): `DANGERD`, `HENSAWAY`, `AMUNKEY`, `PASSPORT`, `WEENY`, `CANNON`, `OUTTAKE`, `SUITSYOU`.
+- Tema **Classic Concentric Red Bullseye → ACME Gold** terpasang di launcher, runner `.exe`, dan Hub.
 
 </details>
 

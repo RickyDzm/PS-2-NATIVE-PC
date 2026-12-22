@@ -933,6 +933,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(239, 68, 68);
                 AccentSoft = Color.FromArgb(254, 240, 138);
             }
+            else if (serial.Contains("SLUS-20853") || title.Contains("looney"))
+            {
+                // Looney Tunes: Classic Concentric Red Bullseye -> ACME Gold
+                BgDark = Color.FromArgb(15, 11, 14);
+                HeaderBg = Color.FromArgb(24, 15, 20);
+                CardBg = Color.FromArgb(29, 20, 26);
+                CardBorder = Color.FromArgb(88, 48, 56);
+                InputBg = Color.FromArgb(38, 27, 34);
+                Accent = Color.FromArgb(239, 68, 68);
+                AccentB = Color.FromArgb(250, 204, 21);
+                AccentSoft = Color.FromArgb(254, 202, 202);
+            }
             else if (serial.Contains("SLUS-21840") || title.Contains("madagascar"))
             {
                 // Madagascar 2: Savanna Sunset Orange -> Lush Safari Jungle Green
