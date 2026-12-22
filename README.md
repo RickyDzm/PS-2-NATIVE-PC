@@ -9,7 +9,7 @@ Jalan langsung tanpa emulator terpisah · **Bring Your Own Disc** (`.iso` / `.bi
 
 <p>
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/latest"><img src="https://img.shields.io/badge/Suite_Version-v1.2.2-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Version v1.2.2" /></a>
-  <img src="https://img.shields.io/badge/Native_Ports-12_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="12 Games" />
+  <img src="https://img.shields.io/badge/Native_Ports-13_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="13 Games" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-0ea5e9?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
   <img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License" />
 </p>
@@ -34,7 +34,7 @@ Kelola semua game portabel dalam **satu aplikasi modern**: deteksi otomatis fold
 
 ---
 
-## 🖼️ Galeri Game (12 Native Ports)
+## 🖼️ Galeri Game (13 Native Ports)
 
 Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masing game.
 
@@ -44,6 +44,7 @@ Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masi
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/captain-tsubasa"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/captain-tsubasa/docs/banner.jpg" alt="Captain Tsubasa" width="100%" /><br/><strong>Captain Tsubasa</strong></a><br/><sub>`SLPS-25691` · 8 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/cars-race-o-rama"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/cars-race-o-rama/docs/banner.jpg" alt="Cars: Race-O-Rama" width="100%" /><br/><strong>Cars: Race-O-Rama</strong></a><br/><sub>`SLUS-21883` · 3 Patches + 6 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-bandicoot-wrath-of-cortex"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/crash-bandicoot-wrath-of-cortex/docs/banner.jpg" alt="Crash Bandicoot: The Wrath of Cortex" width="100%" /><br/><strong>Crash: Wrath of Cortex</strong></a><br/><sub>`SLUS-20238` · 10 Cheats</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-tag-team-racing"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/crash-tag-team-racing/docs/banner.jpg" alt="Crash Tag Team Racing" width="100%" /><br/><strong>Crash Tag Team Racing</strong></a><br/><sub>`SLUS-21191` · 10 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/digimon-rumble-arena-2"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/digimon-rumble-arena-2/docs/banner.jpg" alt="Digimon Rumble Arena 2" width="100%" /><br/><strong>Digimon Rumble Arena 2</strong></a><br/><sub>`SLUS-21067` · 14 Cheats + 3 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/sengoku-basara-2-heroes/docs/banner.jpg" alt="Sengoku Basara 2 Heroes" width="100%" /><br/><strong>Sengoku Basara 2 Heroes</strong></a><br/><sub>`SLPM-66848` · 18 Cheats</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-incredibles"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/the-incredibles/docs/banner.jpg" alt="The Incredibles" width="100%" /><br/><strong>The Incredibles</strong></a><br/><sub>`SLUS-20905` · 3 Cheats + 32 Secrets</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/the-simpsons-game/docs/banner.jpg" alt="The Simpsons Game" width="100%" /><br/><strong>The Simpsons Game</strong></a><br/><sub>`SLUS-21665` · 6 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/the-warriors/docs/banner.jpg" alt="The Warriors" width="100%" /><br/><strong>The Warriors</strong></a><br/><sub>`SLUS-21215` · 18 Cheats</sub> |
+| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/conflict-global-storm"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/conflict-global-storm/docs/banner.jpg" alt="Conflict: Global Storm" width="100%" /><br/><strong>Conflict: Global Storm</strong></a><br/><sub>`SLES-52573` · 5 Cheats + Menu</sub> | | |
 
 ---
 
@@ -65,6 +66,7 @@ Setiap game memiliki **branch** dan **tag release** tersendiri agar rapi dan mud
 | 10 | **Cars: Race-O-Rama** | `SLUS-21883` | `3+6` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/cars-race-o-rama) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/cars-race-o-rama-v1.2.2) | [30.26 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/cars-race-o-rama-v1.2.2/Cars.Race.O.Rama.v1.2.2.zip) |
 | 11 | **The Incredibles** | `SLUS-20905` | `3+32` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-incredibles) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.2) | [33.80 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-incredibles-v1.2.2/The.Incredibles.v1.2.2.zip) |
 | 12 | **Ben 10: Ultimate Alien** | `SLUS-21938` | `1+5` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/ben-10-cosmic-destruction) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ben-10-cosmic-destruction-v1.2.2) | [35.25 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ben-10-cosmic-destruction-v1.2.2/Ben.10.Ultimate.Alien.v1.2.2.zip) |
+| 13 | **Conflict: Global Storm** | `SLES-52573` | `5+Menu` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/conflict-global-storm) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/conflict-global-storm-v1.2.2) | [75.40 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/conflict-global-storm-v1.2.2/Conflict.Global.Storm.v1.2.2.zip) |
 
 ---
 
@@ -177,6 +179,15 @@ Klik judul game untuk membuka detail build dan daftar cheat bawaan.
 - **Build:** 246 unit C++ + 46 program VU1 (`CRC 5902F6D2` / ELF `09763C89`), lulus **3600 frame / 0 missing code**.
 - **1 patch `.pnach` terverifikasi**: `Widescreen Hack 16:9` (`SLUS_219.38.cht`). Ditambah **5 cheat bawaan game** (Pause > `Cheats`): `health`, `energy`, `cash`, `upgrade`, `levels`.
 - Tema **Cosmic Emerald → Electric Lime** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>13. Conflict: Global Storm</strong> (<code>SLES-52573</code> · CRC <code>73973370</code> · 5 Cheats + Menu)</summary>
+
+- **Build:** 368 unit C++ + 17 modul relocatable (`.REL` SNR2/xff2) + **2889 program VU** (`2264` jump targets, `623` dari boot ELF, `CRC 73973370`, PAL `VER 1.01`), round 1 lulus **3600 frame / 0 missing code**.
+- **5 cheat `.pnach` terverifikasi**: `Disable Player Damage (God Mode)`, `Infinite Ammo (Guns)`, `Infinite Grenades`, `Disable AI (Enemies Won't Shoot)`, dan `Widescreen 16:9 Hack` (Arapapa). Ditambah **Cheat Menu bawaan** (Main Menu: `L1, R1, L1, R1, O, O, O, O`).
+- Tema **Storm Olive-Gunmetal → Tactical Amber** terpasang di launcher, runner `.exe`, dan Hub.
 
 </details>
 

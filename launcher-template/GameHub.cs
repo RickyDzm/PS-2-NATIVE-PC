@@ -969,6 +969,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Conflict: Global Storm",
+                Serial = "SLES-52573",
+                Tag = "CGS",
+                ReleaseTag = "conflict-global-storm-v1.2.2",
+                SizeLabel = "75.4 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/conflict-global-storm-v1.2.2/Conflict.Global.Storm.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/conflict-global-storm-v1.2.2",
+                AccentA = Color.FromArgb(245, 158, 11),
+                AccentB = Color.FromArgb(100, 116, 139)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",

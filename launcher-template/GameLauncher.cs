@@ -837,6 +837,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(148, 163, 184);
                 AccentSoft = Color.FromArgb(251, 146, 60);
             }
+            else if (serial.Contains("SLES-52573") || title.Contains("conflict"))
+            {
+                // Conflict: Global Storm: Storm Olive-Gunmetal -> Tactical Amber Spark
+                BgDark = Color.FromArgb(13, 16, 18);
+                HeaderBg = Color.FromArgb(19, 24, 26);
+                CardBg = Color.FromArgb(25, 31, 34);
+                CardBorder = Color.FromArgb(63, 76, 82);
+                InputBg = Color.FromArgb(33, 41, 45);
+                Accent = Color.FromArgb(245, 158, 11);
+                AccentB = Color.FromArgb(100, 116, 139);
+                AccentSoft = Color.FromArgb(252, 211, 77);
+            }
             else if (serial.Contains("SLPS-25691") || title.Contains("tsubasa"))
             {
                 // Captain Tsubasa: Samurai Royal Blue -> Blazing Drive Gold on midnight stadium navy
