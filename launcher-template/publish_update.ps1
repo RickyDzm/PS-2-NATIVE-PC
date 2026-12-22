@@ -52,7 +52,8 @@ $Games = @(
     @{ Slug = "toy-story-3";               Base = "Toy Story 3";           Title = "Disney-Pixar Toy Story 3 - Native PC Port $Version";      TagBase = "toy-story-3";               Launcher = "Toy Story 3 Launcher.exe" },
     @{ Slug = "up";                        Base = "Up";                    Title = "Disney-Pixar Up - Native PC Port $Version";               TagBase = "up";                        Launcher = "Up Launcher.exe" },
     @{ Slug = "wall-e";                    Base = "WALL-E";                Title = "Disney-Pixar WALL-E - Native PC Port $Version";           TagBase = "wall-e";                    Launcher = "WALL-E Launcher.exe" },
-    @{ Slug = "madagascar-2";              Base = "Madagascar 2";          Title = "Madagascar: Escape 2 Africa - Native PC Port $Version";   TagBase = "madagascar-2";              Launcher = "Madagascar 2 Launcher.exe" }
+    @{ Slug = "madagascar-2";              Base = "Madagascar 2";          Title = "Madagascar: Escape 2 Africa - Native PC Port $Version";   TagBase = "madagascar-2";              Launcher = "Madagascar 2 Launcher.exe" },
+    @{ Slug = "madagascar";                Base = "Madagascar";            Title = "DreamWorks Madagascar - Native PC Port $Version";         TagBase = "madagascar";                Launcher = "Madagascar Launcher.exe" }
 )
 
 if (-not $SkipHub) {

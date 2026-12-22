@@ -1041,6 +1041,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Madagascar",
+                Serial = "SLUS-21015",
+                Tag = "MD1",
+                ReleaseTag = "madagascar-v1.2.2",
+                SizeLabel = "31.0 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.2.2/Madagascar.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-v1.2.2",
+                AccentA = Color.FromArgb(245, 158, 11),
+                AccentB = Color.FromArgb(14, 165, 233)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
