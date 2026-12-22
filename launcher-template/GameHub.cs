@@ -1053,6 +1053,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Family Guy",
+                Serial = "SLUS-21560",
+                Tag = "FGY",
+                ReleaseTag = "family-guy-v1.2.2",
+                SizeLabel = "24.3 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/family-guy-v1.2.2/Family.Guy.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/family-guy-v1.2.2",
+                AccentA = Color.FromArgb(220, 38, 38),
+                AccentB = Color.FromArgb(56, 189, 248)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",

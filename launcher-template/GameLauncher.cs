@@ -909,6 +909,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(14, 165, 233);
                 AccentSoft = Color.FromArgb(252, 211, 77);
             }
+            else if (serial.Contains("SLUS-21560") || title.Contains("family guy"))
+            {
+                // Family Guy: Classic Sitcom Crimson -> Quahog Sky Blue
+                BgDark = Color.FromArgb(12, 13, 22);
+                HeaderBg = Color.FromArgb(18, 20, 34);
+                CardBg = Color.FromArgb(24, 27, 44);
+                CardBorder = Color.FromArgb(62, 68, 104);
+                InputBg = Color.FromArgb(32, 36, 58);
+                Accent = Color.FromArgb(220, 38, 38);
+                AccentB = Color.FromArgb(56, 189, 248);
+                AccentSoft = Color.FromArgb(252, 165, 165);
+            }
             else if (serial.Contains("SLUS-21840") || title.Contains("madagascar"))
             {
                 // Madagascar 2: Savanna Sunset Orange -> Lush Safari Jungle Green
