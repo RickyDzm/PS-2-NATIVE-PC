@@ -885,6 +885,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(245, 158, 11);
                 AccentSoft = Color.FromArgb(186, 230, 253);
             }
+            else if (serial.Contains("SLUS-21736") || title.Contains("wall-e") || title.Contains("wall e"))
+            {
+                // WALL-E: Cosmic Blueprint Navy -> Solar Yellow & Red-Badge Accent
+                BgDark = Color.FromArgb(10, 13, 22);
+                HeaderBg = Color.FromArgb(14, 19, 34);
+                CardBg = Color.FromArgb(19, 25, 44);
+                CardBorder = Color.FromArgb(56, 68, 98);
+                InputBg = Color.FromArgb(26, 34, 58);
+                Accent = Color.FromArgb(234, 179, 8);
+                AccentB = Color.FromArgb(220, 38, 38);
+                AccentSoft = Color.FromArgb(254, 240, 138);
+            }
             else if (serial.Contains("SLPS-25691") || title.Contains("tsubasa"))
             {
                 // Captain Tsubasa: Samurai Royal Blue -> Blazing Drive Gold on midnight stadium navy

@@ -1017,6 +1017,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "WALL-E",
+                Serial = "SLUS-21736",
+                Tag = "WLE",
+                ReleaseTag = "wall-e-v1.2.2",
+                SizeLabel = "31.6 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL.E.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/wall-e-v1.2.2",
+                AccentA = Color.FromArgb(234, 179, 8),
+                AccentB = Color.FromArgb(220, 38, 38)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
