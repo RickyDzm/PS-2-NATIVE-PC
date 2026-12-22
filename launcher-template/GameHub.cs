@@ -981,6 +981,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Ratatouille",
+                Serial = "SLUS-21541",
+                Tag = "RAT",
+                ReleaseTag = "ratatouille-v1.2.2",
+                SizeLabel = "33.3 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ratatouille-v1.2.2/Ratatouille.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ratatouille-v1.2.2",
+                AccentA = Color.FromArgb(217, 119, 6),
+                AccentB = Color.FromArgb(56, 189, 248)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",

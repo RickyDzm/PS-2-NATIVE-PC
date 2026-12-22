@@ -849,6 +849,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(100, 116, 139);
                 AccentSoft = Color.FromArgb(252, 211, 77);
             }
+            else if (serial.Contains("SLUS-21541") || title.Contains("ratatouille"))
+            {
+                // Ratatouille: Parisian Midnight Blue -> Warm Bistro Copper-Gold
+                BgDark = Color.FromArgb(11, 15, 28);
+                HeaderBg = Color.FromArgb(16, 22, 42);
+                CardBg = Color.FromArgb(21, 29, 52);
+                CardBorder = Color.FromArgb(52, 68, 108);
+                InputBg = Color.FromArgb(28, 38, 66);
+                Accent = Color.FromArgb(217, 119, 6);
+                AccentB = Color.FromArgb(56, 189, 248);
+                AccentSoft = Color.FromArgb(252, 211, 77);
+            }
             else if (serial.Contains("SLPS-25691") || title.Contains("tsubasa"))
             {
                 // Captain Tsubasa: Samurai Royal Blue -> Blazing Drive Gold on midnight stadium navy
