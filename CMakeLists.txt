@@ -873,6 +873,7 @@ if(PS2_GENERATED)
             endif()
         endif()
         if(WIN32)
+            target_link_libraries(ps2run PRIVATE gdiplus)
             # Microsoft's shader compiler for Direct3D 12 (scripts/fetch_dxc.sh): used when the two DLLs sit next to ps2run.exe,
             # FXC otherwise. Not shipped with the source: each PC downloads it.
             foreach(dxc_dll dxcompiler.dll dxil.dll)
