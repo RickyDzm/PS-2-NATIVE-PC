@@ -873,6 +873,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(250, 204, 21);
                 AccentSoft = Color.FromArgb(125, 211, 252);
             }
+            else if (serial.Contains("SLUS-21864") || title == "up" || title.StartsWith("up "))
+            {
+                // Up: Paradise Falls Cerulean Sky -> Golden Balloon Sunrise
+                BgDark = Color.FromArgb(10, 17, 32);
+                HeaderBg = Color.FromArgb(15, 26, 48);
+                CardBg = Color.FromArgb(20, 34, 62);
+                CardBorder = Color.FromArgb(52, 90, 142);
+                InputBg = Color.FromArgb(27, 45, 80);
+                Accent = Color.FromArgb(56, 189, 248);
+                AccentB = Color.FromArgb(245, 158, 11);
+                AccentSoft = Color.FromArgb(186, 230, 253);
+            }
             else if (serial.Contains("SLPS-25691") || title.Contains("tsubasa"))
             {
                 // Captain Tsubasa: Samurai Royal Blue -> Blazing Drive Gold on midnight stadium navy

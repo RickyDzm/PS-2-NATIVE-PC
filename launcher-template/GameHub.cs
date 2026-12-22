@@ -1005,6 +1005,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Up",
+                Serial = "SLUS-21864",
+                Tag = "UP",
+                ReleaseTag = "up-v1.2.2",
+                SizeLabel = "35.6 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/up-v1.2.2/Up.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/up-v1.2.2",
+                AccentA = Color.FromArgb(56, 189, 248),
+                AccentB = Color.FromArgb(245, 158, 11)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",

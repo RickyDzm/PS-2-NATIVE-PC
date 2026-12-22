@@ -9,7 +9,7 @@ Jalan langsung tanpa emulator terpisah · **Bring Your Own Disc** (`.iso` / `.bi
 
 <p>
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/latest"><img src="https://img.shields.io/badge/Suite_Version-v1.2.2-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Version v1.2.2" /></a>
-  <img src="https://img.shields.io/badge/Native_Ports-15_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="15 Games" />
+  <img src="https://img.shields.io/badge/Native_Ports-16_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="16 Games" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-0ea5e9?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
   <img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License" />
 </p>
@@ -34,7 +34,7 @@ Kelola semua game portabel dalam **satu aplikasi modern**: deteksi otomatis fold
 
 ---
 
-## 🖼️ Galeri Game (15 Native Ports)
+## 🖼️ Galeri Game (16 Native Ports)
 
 Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masing game.
 
@@ -45,6 +45,7 @@ Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masi
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/crash-tag-team-racing"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/crash-tag-team-racing/docs/banner.jpg" alt="Crash Tag Team Racing" width="100%" /><br/><strong>Crash Tag Team Racing</strong></a><br/><sub>`SLUS-21191` · 10 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/digimon-rumble-arena-2"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/digimon-rumble-arena-2/docs/banner.jpg" alt="Digimon Rumble Arena 2" width="100%" /><br/><strong>Digimon Rumble Arena 2</strong></a><br/><sub>`SLUS-21067` · 14 Cheats + 3 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/sengoku-basara-2-heroes"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/sengoku-basara-2-heroes/docs/banner.jpg" alt="Sengoku Basara 2 Heroes" width="100%" /><br/><strong>Sengoku Basara 2 Heroes</strong></a><br/><sub>`SLPM-66848` · 18 Cheats</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-incredibles"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/the-incredibles/docs/banner.jpg" alt="The Incredibles" width="100%" /><br/><strong>The Incredibles</strong></a><br/><sub>`SLUS-20905` · 3 Cheats + 32 Secrets</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-simpsons-game"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/the-simpsons-game/docs/banner.jpg" alt="The Simpsons Game" width="100%" /><br/><strong>The Simpsons Game</strong></a><br/><sub>`SLUS-21665` · 6 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/the-warriors"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/the-warriors/docs/banner.jpg" alt="The Warriors" width="100%" /><br/><strong>The Warriors</strong></a><br/><sub>`SLUS-21215` · 18 Cheats</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/conflict-global-storm"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/conflict-global-storm/docs/banner.jpg" alt="Conflict: Global Storm" width="100%" /><br/><strong>Conflict: Global Storm</strong></a><br/><sub>`SLES-52573` · 5 Cheats + Menu</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/ratatouille"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/ratatouille/docs/banner.jpg" alt="Ratatouille" width="100%" /><br/><strong>Ratatouille</strong></a><br/><sub>`SLUS-21541` · 19 Secret Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/toy-story-3"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/toy-story-3/docs/banner.jpg" alt="Toy Story 3" width="100%" /><br/><strong>Toy Story 3</strong></a><br/><sub>`SLUS-21931` · 5 Cheats + 4 Codes</sub> |
+| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/up"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/up/docs/banner.jpg" alt="Up" width="100%" /><br/><strong>Up</strong></a><br/><sub>`SLUS-21864` · 4 ABC Codes</sub> | | |
 
 ---
 
@@ -69,6 +70,7 @@ Setiap game memiliki **branch** dan **tag release** tersendiri agar rapi dan mud
 | 13 | **Conflict: Global Storm** | `SLES-52573` | `5+Menu` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/conflict-global-storm) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/conflict-global-storm-v1.2.2) | [75.40 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/conflict-global-storm-v1.2.2/Conflict.Global.Storm.v1.2.2.zip) |
 | 14 | **Ratatouille** | `SLUS-21541` | `19 Codes` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/ratatouille) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ratatouille-v1.2.2) | [33.34 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ratatouille-v1.2.2/Ratatouille.v1.2.2.zip) |
 | 15 | **Toy Story 3** | `SLUS-21931` | `5+4` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/toy-story-3) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/toy-story-3-v1.2.2) | [34.17 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.2.2/Toy.Story.3.v1.2.2.zip) |
+| 16 | **Up** | `SLUS-21864` | `4 ABC` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/up) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/up-v1.2.2) | [35.60 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/up-v1.2.2/Up.v1.2.2.zip) |
 
 ---
 
@@ -208,6 +210,15 @@ Klik judul game untuk membuka detail build dan daftar cheat bawaan.
 - **Build:** 303 unit C++ (termasuk 98 global constructor di `0x00720f64..0x007210e8`) + **57 program VU** (`34` jump targets, `CRC EA6A9009`, NTSC-U `VER 1.00`), round 1 lulus **3600 frame / 0 missing code / 60 FPS**.
 - **5 cheat raw `.pnach` terverifikasi byte-for-byte di `SLUS_219.31`**: `Widescreen 16:9 Hack` (Arapapa), `Unlock All In-Game Cheats`, `Free Purchases / Unlock Content With Any Money`, `Go Through Objects and Walls`, dan `Jump and Walk in Mid-Air` (luc-ita). Ditambah **4 Bonus Cheat Codes** (`Main Menu > Bonus > Cheat Codes`): `BLASER`, `OLDMOV`, `3DGLAS`, `BANDIT`.
 - Tema **Andy's Sky Royal Blue → Sheriff Gold** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>16. Up</strong> (<code>SLUS-21864</code> · CRC <code>F78D6593</code> · 4 ABC Codes)</summary>
+
+- **Build:** 328 unit C++ (termasuk 90 global constructor di `0x0075d490..0x0075d5f4`) + **55 program VU** (`35` jump targets, `CRC F78D6593`, NTSC-U `VER 1.00`), round 1 lulus **3600 frame / 0 missing code / 60 FPS**.
+- **4 ABC Bonus Cheat Codes bawaan game** (`Main Menu > Bonuses > Cheats`, tercatat di `cheats.pnach`): `AVIATORGOGGLES`, `BUTTERFLY`, `CARLHEAVYWEIGHT`, `BALLOONPARTY`. *(7 kode raw online untuk PAL `SLES-55531` sengaja dikecualikan setelah verifikasi byte-for-byte karena tidak cocok dengan `SLUS_218.64`.)*
+- Tema **Paradise Falls Cerulean Sky → Golden Balloon Sunrise** terpasang di launcher, runner `.exe`, dan Hub.
 
 </details>
 
