@@ -969,6 +969,66 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(249, 115, 22);
                 AccentSoft = Color.FromArgb(186, 230, 253);
             }
+            else if (serial.Contains("SLUS-21938") || title.Contains("ben 10"))
+            {
+                // Ben 10: Ultimate Alien: Ultimatrix Neon Green -> Cosmic Emerald
+                BgDark = Color.FromArgb(8, 16, 12);
+                HeaderBg = Color.FromArgb(11, 24, 18);
+                CardBg = Color.FromArgb(14, 30, 22);
+                CardBorder = Color.FromArgb(34, 88, 56);
+                InputBg = Color.FromArgb(20, 42, 30);
+                Accent = Color.FromArgb(34, 197, 94);
+                AccentB = Color.FromArgb(132, 204, 22);
+                AccentSoft = Color.FromArgb(187, 247, 208);
+            }
+            else if (serial.Contains("SLUS-21883") || title.Contains("race-o-rama") || title.Contains("cars"))
+            {
+                // Cars: Race-O-Rama: Radiator Springs Racing Red -> Canyon Amber
+                BgDark = Color.FromArgb(18, 10, 10);
+                HeaderBg = Color.FromArgb(28, 14, 14);
+                CardBg = Color.FromArgb(34, 18, 18);
+                CardBorder = Color.FromArgb(104, 42, 38);
+                InputBg = Color.FromArgb(44, 24, 22);
+                Accent = Color.FromArgb(239, 68, 68);
+                AccentB = Color.FromArgb(245, 158, 11);
+                AccentSoft = Color.FromArgb(254, 202, 202);
+            }
+            else if (serial.Contains("SLUS-21191") || title.Contains("tag team"))
+            {
+                // Crash Tag Team Racing: Turbo Orange -> Electric Cyan
+                BgDark = Color.FromArgb(16, 11, 9);
+                HeaderBg = Color.FromArgb(26, 18, 14);
+                CardBg = Color.FromArgb(30, 22, 18);
+                CardBorder = Color.FromArgb(98, 58, 34);
+                InputBg = Color.FromArgb(40, 28, 22);
+                Accent = Color.FromArgb(249, 115, 22);
+                AccentB = Color.FromArgb(6, 182, 212);
+                AccentSoft = Color.FromArgb(254, 215, 170);
+            }
+            else if (serial.Contains("SLUS-21067") || title.Contains("digimon"))
+            {
+                // Digimon Rumble Arena 2: Digital Grid Cyan -> Plasma Blue
+                BgDark = Color.FromArgb(9, 14, 24);
+                HeaderBg = Color.FromArgb(12, 22, 36);
+                CardBg = Color.FromArgb(16, 28, 44);
+                CardBorder = Color.FromArgb(36, 80, 116);
+                InputBg = Color.FromArgb(22, 38, 58);
+                Accent = Color.FromArgb(6, 182, 212);
+                AccentB = Color.FromArgb(59, 130, 246);
+                AccentSoft = Color.FromArgb(165, 243, 252);
+            }
+            else if (serial.Contains("SLUS-20905") || title.Contains("incredibles"))
+            {
+                // The Incredibles: Supersuit Crimson -> Art-Deco Sunset Gold
+                BgDark = Color.FromArgb(17, 9, 10);
+                HeaderBg = Color.FromArgb(27, 13, 14);
+                CardBg = Color.FromArgb(32, 17, 18);
+                CardBorder = Color.FromArgb(100, 38, 38);
+                InputBg = Color.FromArgb(42, 23, 24);
+                Accent = Color.FromArgb(220, 38, 38);
+                AccentB = Color.FromArgb(251, 191, 36);
+                AccentSoft = Color.FromArgb(254, 215, 170);
+            }
             else if (serial.Contains("SLUS-21840") || title.Contains("madagascar"))
             {
                 // Madagascar 2: Savanna Sunset Orange -> Lush Safari Jungle Green
