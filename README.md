@@ -9,7 +9,7 @@ Jalan langsung tanpa emulator terpisah · **Bring Your Own Disc** (`.iso` / `.bi
 
 <p>
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/latest"><img src="https://img.shields.io/badge/Suite_Version-v1.2.2-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Version v1.2.2" /></a>
-  <img src="https://img.shields.io/badge/Native_Ports-23_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="23 Games" />
+  <img src="https://img.shields.io/badge/Native_Ports-24_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="24 Games" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-0ea5e9?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
   <img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License" />
 </p>
@@ -34,7 +34,7 @@ Kelola semua game portabel dalam **satu aplikasi modern**: deteksi otomatis fold
 
 ---
 
-## 🖼️ Galeri Game (23 Native Ports)
+## 🖼️ Galeri Game (24 Native Ports)
 
 Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masing game.
 
@@ -47,7 +47,7 @@ Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masi
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/conflict-global-storm"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/conflict-global-storm/docs/banner.jpg" alt="Conflict: Global Storm" width="100%" /><br/><strong>Conflict: Global Storm</strong></a><br/><sub>`SLES-52573` · 5 Cheats + Menu</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/ratatouille"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/ratatouille/docs/banner.jpg" alt="Ratatouille" width="100%" /><br/><strong>Ratatouille</strong></a><br/><sub>`SLUS-21541` · 19 Secret Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/toy-story-3"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/toy-story-3/docs/banner.jpg" alt="Toy Story 3" width="100%" /><br/><strong>Toy Story 3</strong></a><br/><sub>`SLUS-21931` · 5 Cheats + 4 Codes</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/up"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/up/docs/banner.jpg" alt="Up" width="100%" /><br/><strong>Up</strong></a><br/><sub>`SLUS-21864` · 4 ABC Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/wall-e"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/wall-e/docs/banner.jpg" alt="WALL-E" width="100%" /><br/><strong>WALL-E</strong></a><br/><sub>`SLUS-21736` · 12 In-Game Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/madagascar-2"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/madagascar-2/docs/banner.jpg" alt="Madagascar: Escape 2 Africa" width="100%" /><br/><strong>Madagascar 2</strong></a><br/><sub>`SLUS-21840` · 7 Cheats + 9 Icons</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/madagascar"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/madagascar/docs/banner.jpg" alt="Madagascar" width="100%" /><br/><strong>Madagascar</strong></a><br/><sub>`SLUS-21015` · WS + 3 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/family-guy"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/family-guy/docs/banner.jpg" alt="Family Guy" width="100%" /><br/><strong>Family Guy</strong></a><br/><sub>`SLUS-21560` · 9 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/jackass"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/jackass/docs/banner.jpg" alt="Jackass: The Game" width="100%" /><br/><strong>Jackass: The Game</strong></a><br/><sub>`SLUS-21627` · 2 Button Codes</sub> |
-| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/looney-tunes"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/looney-tunes/docs/banner.jpg" alt="Looney Tunes: Back in Action" width="100%" /><br/><strong>Looney Tunes: Back in Action</strong></a><br/><sub>`SLUS-20853` · WS + 8 Passwords</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/shaolin-monks"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/shaolin-monks/docs/banner.jpg" alt="Mortal Kombat: Shaolin Monks" width="100%" /><br/><strong>MK: Shaolin Monks</strong></a><br/><sub>`SLUS-21087` · 13 Cheats + 3 Codes</sub> | |
+| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/looney-tunes"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/looney-tunes/docs/banner.jpg" alt="Looney Tunes: Back in Action" width="100%" /><br/><strong>Looney Tunes: Back in Action</strong></a><br/><sub>`SLUS-20853` · WS + 8 Passwords</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/shaolin-monks"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/shaolin-monks/docs/banner.jpg" alt="Mortal Kombat: Shaolin Monks" width="100%" /><br/><strong>MK: Shaolin Monks</strong></a><br/><sub>`SLUS-21087` · 13 Cheats + 3 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/jimmy-neutron-boy-genius"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/jimmy-neutron-boy-genius/docs/banner.jpg" alt="Jimmy Neutron: Boy Genius" width="100%" /><br/><strong>Jimmy Neutron</strong></a><br/><sub>`SLUS-20537` · 6 Cheats + Password</sub> |
 
 ---
 
@@ -80,6 +80,7 @@ Setiap game memiliki **branch** dan **tag release** tersendiri agar rapi dan mud
 | 21 | **Jackass: The Game** | `SLUS-21627` | `2 Codes` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/jackass) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jackass-v1.2.2) | [31.99 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jackass-v1.2.2/Jackass.The.Game.v1.2.2.zip) |
 | 22 | **Looney Tunes: Back in Action** | `SLUS-20853` | `1+8` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/looney-tunes) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/looney-tunes-v1.2.2) | [26.45 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/looney-tunes-v1.2.2/Looney.Tunes.v1.2.2.zip) |
 | 23 | **Mortal Kombat: Shaolin Monks** | `SLUS-21087` | `13+3` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/shaolin-monks) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/shaolin-monks-v1.2.2) | [30.31 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/shaolin-monks-v1.2.2/Shaolin.Monks.v1.2.2.zip) |
+| 24 | **Jimmy Neutron: Boy Genius** | `SLUS-20537` | `6+1` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/jimmy-neutron-boy-genius) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.2.2) | [24.77 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.2.2/Jimmy.Neutron.v1.2.2.zip) |
 
 ---
 
@@ -291,6 +292,15 @@ Klik judul game untuk membuka detail build dan daftar cheat bawaan.
 - **Build:** 231 unit C++ + **34 program VU** (`8` jump targets, `25` dari boot ELF, 0 fallback, `CRC 455DD546`, NTSC-U `VER 1.02`), round 1 lulus **3600 frame / 0 missing code** (12/12 frame render penuh termasuk title screen Bahasa Indonesia).
 - **13 cheat `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif): `Widescreen 16:9`, `Disable Blur / Bloom`, `Infinite Energy / Health`, `Infinite Health (Codejunkies)`, `Fatality Meter Always Full`, `EXP Never Go Down`, `Max Enemies Killed (9999)`, `Kwik Kombo (+10)`, `Super Kombo (+100)`, `Unlock Scorpion`, `Unlock Sub-Zero`, `Unlock MK2 Arcade`, `Unlock All Arenas / Art / Movies`. Ditambah **3 cheat tombol resmi** (`Main Menu`, tahan `L2`).
 - Tema **Dragon Blood Crimson → Shaolin Ember Gold** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>24. Jimmy Neutron: Boy Genius</strong> (<code>SLUS-20537</code> · CRC <code>AE8AC8F2</code> · 6 Cheats + Password)</summary>
+
+- **Build:** 146 unit C++ (`CRC AE8AC8F2`, NTSC-U `VER 1.00`, VU diinterpretasi langsung saat runtime), round 1 lulus **3600 frame / 0 missing code** (10/11 frame render penuh termasuk FMV roket Jimmy & Goddard serta title screen **`Press START`**).
+- **6 cheat raw `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif): `Infinite Health / Energy`, `Infinite Lives`, `Extra Lives (Main Game)`, `Infinite Lives (Rocket Game)`, `Extra Lives (Rocket Game)`, dan `Hella Neutron Particles (99)`. Ditambah **password Level 3** (`KVZQG3Q50LZG`) & 2 rahasia RetroLand.
+- Tema **RetroLab Atomic Blue → Rocket Flame Orange** terpasang di launcher, runner `.exe`, dan Hub.
 
 </details>
 

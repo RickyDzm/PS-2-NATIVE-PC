@@ -1101,6 +1101,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Jimmy Neutron: Boy Genius",
+                Serial = "SLUS-20537",
+                Tag = "JNB",
+                ReleaseTag = "jimmy-neutron-boy-genius-v1.2.2",
+                SizeLabel = "24.8 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.2.2/Jimmy.Neutron.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.2.2",
+                AccentA = Color.FromArgb(56, 189, 248),
+                AccentB = Color.FromArgb(249, 115, 22)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",

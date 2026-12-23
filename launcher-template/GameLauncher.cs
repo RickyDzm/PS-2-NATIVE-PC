@@ -957,6 +957,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(245, 158, 11);
                 AccentSoft = Color.FromArgb(253, 224, 71);
             }
+            else if (serial.Contains("SLUS-20537") || title.Contains("jimmy neutron"))
+            {
+                // Jimmy Neutron: Boy Genius: RetroLab Atomic Blue -> Rocket Flame Orange
+                BgDark = Color.FromArgb(9, 13, 24);
+                HeaderBg = Color.FromArgb(12, 20, 38);
+                CardBg = Color.FromArgb(16, 25, 46);
+                CardBorder = Color.FromArgb(38, 72, 118);
+                InputBg = Color.FromArgb(22, 34, 62);
+                Accent = Color.FromArgb(56, 189, 248);
+                AccentB = Color.FromArgb(249, 115, 22);
+                AccentSoft = Color.FromArgb(186, 230, 253);
+            }
             else if (serial.Contains("SLUS-21840") || title.Contains("madagascar"))
             {
                 // Madagascar 2: Savanna Sunset Orange -> Lush Safari Jungle Green
