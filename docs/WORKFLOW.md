@@ -11,11 +11,17 @@ Checklist & alur standar dari file `.iso` sampai terbit di **PS2 Native PC Hub**
 - **Folder arsip rilis:** `D:\PS 2 NATIVE\Releases\<Nama Game> v1.2.2.zip`
 - **Bash untuk `port.sh`:** `D:\PS 2 NATIVE\ps2-native-recomp\tools\portable\mingit\usr\bin\bash.exe`
 - **Compiler Launcher/Hub:** `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`
+- **CLI pendukung:** `Python 3` (+ `Pillow`), `git`, `gh` CLI (authenticated), `curl.exe`
+- **AI Banner Lokal (Gratis, Tanpa Kuota):** **SD WebUI Forge** di `D:\AI\`
+  - Model: `D:\AI\webui\models\Stable-diffusion\Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors` (`6.62 GB`)
+  - Jalankan via API (RTX 4060 Laptop): `python.exe launch.py --api --skip-install` (`http://127.0.0.1:7860`, cek readiness lewat `/sdapi/v1/progress`, matikan setelah selesai agar VRAM/RAM bebas)
 - **Alat bantu permanen di repo (`launcher-template\tools\`):**
   - `set_exe_icon.exe` (`set_exe_icon.cs`) — tanam `icon.ico` ke `bin\ps2run.exe`
   - `capture_one.exe` (`capture_one.cs`) — ambil screenshot GUI launcher
   - `creator_logo.ico` — ikon untuk `PS2 Native Hub.exe`
   - `sync_all_hub_versions.py` — sinkronkan `.hub_version.json` untuk semua game
+  - `sync_sizes.py` — sinkronkan `SizeLabel` di `GameHub.cs` & tabel `main/README.md`
+  - `full_audit.py` — audit menyeluruh folder `Games\`, `Releases\`, kode, & GitHub API
   - *(Jika clone ulang di PC baru, compile sekali:)*
     ```powershell
     $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
@@ -80,7 +86,9 @@ Parse program header ELF (`games/<slug>/disc/<SERIAL>`) dan periksa nilai word a
 - Masukkan semua nama section `[...]` ke `game\cheats_disabled.txt` agar default **nonaktif**.
 
 ### 6. Aset & Tema Kustom
-- **`game\banner.jpg` (`1344×756`):** buat dari frame terbaik `frame_*.ppm` (gelapkan sisi kiri dengan gradasi agar judul launcher tetap terbaca jelas).
+- **`game\banner.jpg` (`1344×756`):** buat **ilustrasi *cinematic* seragam** tanpa teks/logo dengan sisi kiri gelap (agar judul launcher terbaca jelas).
+  - Gunakan **SD WebUI Forge lokal (`D:\AI\`, Juggernaut XL v9)** via `http://127.0.0.1:7860/sdapi/v1/txt2img` (`1344×756`, `DPM++ 2M Karras`, `28` steps, `CFG 5.5`, ~28 detik/gambar di RTX 4060 Laptop) — gratis & tanpa kuota.
+  - Tambahkan gradasi gelap halus di sisi kiri bila perlu. **Jangan** pakai tempelan logo/frame `frame_*.ppm` polos sebagai banner galeri.
 - **`game\icon.ico` (`512×512`, multi-size `256/128/64/48/32/16`):** potong logo/emblem asli game dan beri border/glow sesuai tema.
 - Update 3 file di `launcher-template/`:
   1. `GameHub.cs` — tambah `CatalogGame` baru (`Title`, `Serial`, `Tag`, `ReleaseTag`, `SizeLabel`, `DownloadUrl` harus sama persis dengan nama asset GitHub, `ReleaseUrl`, `AccentA`, `AccentB`).
@@ -125,10 +133,11 @@ Langkah akhir packaging:
    gh release upload ps2-native-hub-v1.2.2 "D:\PS 2 NATIVE\Releases\PS2 Native Hub v1.2.2.zip" --repo RickyDzm/PS-2-NATIVE-PC --clobber
    gh release edit ps2-native-hub-v1.2.2 --repo RickyDzm/PS-2-NATIVE-PC --latest
    ```
-8. Sinkronkan `.hub_version.json` dari GitHub API agar Hub tidak menampilkan notifikasi update palsu:
+8. Sinkronkan `.hub_version.json` dari GitHub API agar Hub tidak menampilkan notifikasi update palsu (atau jalankan `launcher-template\tools\sync_all_hub_versions.py` untuk semua game sekaligus):
    ```powershell
    gh api repos/RickyDzm/PS-2-NATIVE-PC/releases/tags/<slug>-v1.2.2 --jq '{tag: .tag_name, name: .assets[0].name, size: .assets[0].size, updatedAt: .assets[0].updated_at}' | Out-File -Encoding utf8 "D:\PS 2 NATIVE\Games\<Nama Game>\.hub_version.json"
    ```
+9. *(Opsional / berkala)* Jalankan `python launcher-template\tools\full_audit.py` dan `python launcher-template\tools\sync_sizes.py` untuk memastikan 0 link 404, 0 `.hub_version.json` bocor di ZIP, dan semua ukuran MB tepat.
 
 ---
 
