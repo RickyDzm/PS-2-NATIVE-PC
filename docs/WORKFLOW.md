@@ -16,6 +16,13 @@ Checklist & alur standar dari file `.iso` sampai terbit di **PS2 Native PC Hub**
   - `capture_one.exe` (`capture_one.cs`) — ambil screenshot GUI launcher
   - `creator_logo.ico` — ikon untuk `PS2 Native Hub.exe`
   - `sync_all_hub_versions.py` — sinkronkan `.hub_version.json` untuk semua game
+  - *(Jika clone ulang di PC baru, compile sekali:)*
+    ```powershell
+    $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+    $t = "D:\PS 2 NATIVE\ps2-native-recomp\launcher-template\tools"
+    & $csc /nologo /target:exe /optimize+ "/out:$t\set_exe_icon.exe" "$t\set_exe_icon.cs"
+    & $csc /nologo /target:exe /optimize+ /r:System.Drawing.dll /r:System.Windows.Forms.dll "/out:$t\capture_one.exe" "$t\capture_one.cs"
+    ```
 - **Aturan Wajib Cheat:** Cari **semua** cheat/patch (`.pnach`, Widescreen, `60 FPS`, CodeBreaker/GS, password & kode tombol). Verifikasi **setiap alamat raw *byte-for-byte*** terhadap ELF asli sebelum dipasang.
 
 ---
