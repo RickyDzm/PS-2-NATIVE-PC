@@ -11,6 +11,11 @@ Checklist & alur standar dari file `.iso` sampai terbit di **PS2 Native PC Hub**
 - **Folder arsip rilis:** `D:\PS 2 NATIVE\Releases\<Nama Game> v1.2.2.zip`
 - **Bash untuk `port.sh`:** `D:\PS 2 NATIVE\ps2-native-recomp\tools\portable\mingit\usr\bin\bash.exe`
 - **Compiler Launcher/Hub:** `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`
+- **Alat bantu permanen di repo (`launcher-template\tools\`):**
+  - `set_exe_icon.exe` (`set_exe_icon.cs`) — tanam `icon.ico` ke `bin\ps2run.exe`
+  - `capture_one.exe` (`capture_one.cs`) — ambil screenshot GUI launcher
+  - `creator_logo.ico` — ikon untuk `PS2 Native Hub.exe`
+  - `sync_all_hub_versions.py` — sinkronkan `.hub_version.json` untuk semua game
 - **Aturan Wajib Cheat:** Cari **semua** cheat/patch (`.pnach`, Widescreen, `60 FPS`, CodeBreaker/GS, password & kode tombol). Verifikasi **setiap alamat raw *byte-for-byte*** terhadap ELF asli sebelum dipasang.
 
 ---
@@ -83,12 +88,12 @@ Isi wajib folder game:
 - `creator_logo.png`, `game.json`, `launcher_settings.json`
 
 Langkah akhir packaging:
-1. Tanam `icon.ico` ke `bin\ps2run.exe` memakai `set_exe_icon.exe` (menghilangkan ikon kepiting merah).
+1. Tanam `icon.ico` ke `bin\ps2run.exe` memakai `launcher-template\tools\set_exe_icon.exe` (menghilangkan ikon kepiting merah).
 2. Compile `<Nama Game> Launcher.exe` dari `launcher-template\GameLauncher.cs` via `csc.exe` dengan `/win32icon:<icon.ico>`.
 3. Zip ke `D:\PS 2 NATIVE\Releases\<Nama Game> v1.2.2.zip` (tanpa `saves/` dan tanpa `.hub_version.json`).
 
 ### 8. Uji Akhir
-1. Ambil screenshot GUI launcher (`capture_one.exe`) dan cek visual: ikon, banner, warna tema, `Disc ready`, jumlah `Cheats (0/N)`.
+1. Ambil screenshot GUI launcher (`launcher-template\tools\capture_one.exe`) dan cek visual: ikon, banner, warna tema, `Disc ready`, jumlah `Cheats (0/N)`.
 2. Uji boot live 90 frame (pastikan `exit code 0`):
    ```powershell
    & "D:\PS 2 NATIVE\Games\<Nama Game>\bin\ps2run.exe" --game-dir "D:\PS 2 NATIVE\Games\<Nama Game>\game" --disc "D:\5. Bahasa Indonesia\BARU\<Nama>.iso" --frames 90
