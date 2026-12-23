@@ -1,7 +1,8 @@
-import json, os, re
+import json, os, re, subprocess
 
-jsonl = r"C:\Users\Ricky Saputra\.gemini\antigravity\brain\c4911589-1d89-436c-8377-7df218de5623\scratch\gh_releases.jsonl"
-rels = [json.loads(l) for l in open(jsonl, encoding="utf-8-sig") if l.strip()]
+jq = '.[] | {tag: .tag_name, name: .assets[0].name, size: .assets[0].size, url: .assets[0].browser_download_url, updatedAt: .assets[0].updated_at}'
+out = subprocess.check_output(["gh", "api", "repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50", "--jq", jq], text=True)
+rels = [json.loads(l) for l in out.splitlines() if l.strip()]
 by_base = {re.sub(r"-v[\d.]+$", "", r["tag"]): r for r in rels if r.get("tag")}
 
 hub_path = r"D:\PS 2 NATIVE\ps2-native-recomp\launcher-template\GameHub.cs"

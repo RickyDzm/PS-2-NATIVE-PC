@@ -1,10 +1,16 @@
-import json, os, re, zipfile, glob
+import json, os, re, subprocess, zipfile, glob
 
 ROOT = r"D:\PS 2 NATIVE"
 REPO = os.path.join(ROOT, "ps2-native-recomp")
 GAMES_DIR = os.path.join(ROOT, "Games")
 REL_DIR = os.path.join(ROOT, "Releases")
-GH_JSONL = r"C:\Users\Ricky Saputra\.gemini\antigravity\brain\c4911589-1d89-436c-8377-7df218de5623\scratch\audit_gh_releases.jsonl"
+
+def fetch_gh_releases():
+    jq = '.[] | {tag: .tag_name, name: .assets[0].name, size: .assets[0].size, url: .assets[0].browser_download_url, updatedAt: .assets[0].updated_at}'
+    r = subprocess.run(["gh", "api", "repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50", "--jq", jq], text=True, capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip())
+    return [json.loads(l) for l in r.stdout.splitlines() if l.strip()]
 
 issues = []
 warnings = []
@@ -127,8 +133,8 @@ readme_urls = set(re.findall(r"https://github\.com/RickyDzm/PS-2-NATIVE-PC/relea
 print(f"README.md download URLs: {len(readme_urls)}")
 
 print("\n=== 5. GITHUB RELEASES CROSS-CHECK ===")
-if os.path.isfile(GH_JSONL):
-    rels = [json.loads(l) for l in open(GH_JSONL, encoding="utf-8-sig") if l.strip()]
+if True:
+    rels = fetch_gh_releases()
     by_tag = {r["tag"]: r for r in rels}
     print(f"GitHub releases fetched: {len(rels)}")
 
