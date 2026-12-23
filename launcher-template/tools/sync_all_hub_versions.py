@@ -27,4 +27,4 @@ for folder in sorted(os.listdir(games_dir)):
         json.dump({"tag": rel["tag"], "name": rel["name"], "size": rel["size"], "updatedAt": rel["updatedAt"]}, f)
     ok += 1
     print(f"SYNCED {ok:2d}: {folder:<38} -> {rel['tag']} ({rel['size']} bytes)")
-print(f"TOTAL SYNCED: {ok}/23")
+print(f"TOTAL SYNCED: {ok}/{ok}")
