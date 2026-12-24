@@ -1053,6 +1053,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(250, 204, 21);
                 AccentSoft = Color.FromArgb(125, 211, 252);
             }
+            else if (serial.Contains("SLUS-20904") || title.Contains("spongebob"))
+            {
+                // SpongeBob SquarePants: The Movie (SLUS-20904): Bikini Bottom Teal -> Sponge Sandy Gold on deep ocean navy
+                BgDark = Color.FromArgb(9, 20, 34);
+                HeaderBg = Color.FromArgb(13, 28, 46);
+                CardBg = Color.FromArgb(17, 36, 58);
+                CardBorder = Color.FromArgb(46, 88, 124);
+                InputBg = Color.FromArgb(25, 48, 76);
+                Accent = Color.FromArgb(20, 184, 166);
+                AccentB = Color.FromArgb(250, 204, 21);
+                AccentSoft = Color.FromArgb(153, 246, 228);
+            }
             else if (iconImg != null)
             {
                 Color sampled = SampleAccentFromIcon(iconImg);

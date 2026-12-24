@@ -1366,6 +1366,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-21883")) { a = Color.FromArgb(220, 38, 38); b = Color.FromArgb(245, 158, 11); }
                     else if (ser.Contains("SLUS-20905")) { a = Color.FromArgb(185, 28, 28); b = Color.FromArgb(250, 204, 21); }
                     else if (ser.Contains("SLUS-21938")) { a = Color.FromArgb(16, 185, 129); b = Color.FromArgb(132, 204, 22); }
+                    else if (ser.Contains("SLUS-20904")) { a = Color.FromArgb(20, 184, 166); b = Color.FromArgb(250, 204, 21); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";
