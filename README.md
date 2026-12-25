@@ -309,7 +309,7 @@ Klik judul game untuk membuka detail build dan daftar cheat bawaan.
 <details>
 <summary><strong>25. SpongeBob SquarePants: The Movie</strong> (<code>SLUS-20904</code> · CRC <code>536FEB77</code> · 2 Patches + 9 Codes)</summary>
 
-- **Build:** 241 unit C++ + 5 program VU1 (`CRC 536FEB77`, NTSC-U), layar legal THQ / Heavy Iron / Criterion ter-render jernih di frame 300 *(catatan: explore berhenti di frame 566 karena `missing code at 0x00000000`, `ra 0x001103BC`)*.
+- **Build:** 241 unit C++ + **12 program VU1** (`CRC 536FEB77`, NTSC-U), lulus **3600 frame / 0 missing code** (**3.240 gambar baru** dalam 3.600 refresh, `EXIT=0`).
 - **2 patch `.pnach` terverifikasi** (format 8-digit hex diperbaiki, default nonaktif): `Widescreen Hack` (base `0x00437710`) & `NTSC Mode / FMV Skip` (`0x0049F310`, untuk disc PAL). Ditambah **9 cheat pause resmi** (`Pause` → tahan `L1 + L2 + R1 + R2`).
 - Tema **Bikini Bottom Teal → Sponge Sandy Gold** terpasang di launcher, runner `.exe`, dan Hub.
 
