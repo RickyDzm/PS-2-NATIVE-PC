@@ -9,7 +9,7 @@ Jalan langsung tanpa emulator terpisah · **Bring Your Own Disc** (`.iso` / `.bi
 
 <p>
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/latest"><img src="https://img.shields.io/badge/Suite_Version-v1.2.2-f59e0b?style=for-the-badge&logo=github&logoColor=white" alt="Version v1.2.2" /></a>
-  <img src="https://img.shields.io/badge/Native_Ports-24_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="24 Games" />
+  <img src="https://img.shields.io/badge/Native_Ports-25_Games-10b981?style=for-the-badge&logo=playstation&logoColor=white" alt="25 Games" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-0ea5e9?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
   <img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License" />
 </p>
@@ -34,7 +34,7 @@ Kelola semua game portabel dalam **satu aplikasi modern**: deteksi otomatis fold
 
 ---
 
-## 🖼️ Galeri Game (24 Native Ports)
+## 🖼️ Galeri Game (25 Native Ports)
 
 Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masing game.
 
@@ -48,6 +48,7 @@ Klik banner untuk langsung membuka halaman **branch & fitur khusus** masing-masi
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/up"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/up/docs/banner.jpg" alt="Up" width="100%" /><br/><strong>Up</strong></a><br/><sub>`SLUS-21864` · 4 ABC Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/wall-e"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/wall-e/docs/banner.jpg" alt="WALL-E" width="100%" /><br/><strong>WALL-E</strong></a><br/><sub>`SLUS-21736` · 12 In-Game Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/madagascar-2"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/madagascar-2/docs/banner.jpg" alt="Madagascar: Escape 2 Africa" width="100%" /><br/><strong>Madagascar 2</strong></a><br/><sub>`SLUS-21840` · 7 Cheats + 9 Icons</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/madagascar"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/madagascar/docs/banner.jpg" alt="Madagascar" width="100%" /><br/><strong>Madagascar</strong></a><br/><sub>`SLUS-21015` · WS + 3 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/family-guy"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/family-guy/docs/banner.jpg" alt="Family Guy" width="100%" /><br/><strong>Family Guy</strong></a><br/><sub>`SLUS-21560` · 9 Cheats</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/jackass"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/jackass/docs/banner.jpg" alt="Jackass: The Game" width="100%" /><br/><strong>Jackass: The Game</strong></a><br/><sub>`SLUS-21627` · 2 Button Codes</sub> |
 | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/looney-tunes"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/looney-tunes/docs/banner.jpg" alt="Looney Tunes: Back in Action" width="100%" /><br/><strong>Looney Tunes: Back in Action</strong></a><br/><sub>`SLUS-20853` · WS + 8 Passwords</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/shaolin-monks"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/shaolin-monks/docs/banner.jpg" alt="Mortal Kombat: Shaolin Monks" width="100%" /><br/><strong>MK: Shaolin Monks</strong></a><br/><sub>`SLUS-21087` · 13 Cheats + 3 Codes</sub> | <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/jimmy-neutron-boy-genius"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/jimmy-neutron-boy-genius/docs/banner.jpg" alt="Jimmy Neutron: Boy Genius" width="100%" /><br/><strong>Jimmy Neutron</strong></a><br/><sub>`SLUS-20537` · 6 Cheats + Password</sub> |
+| <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/spongebob-the-movie"><img src="https://raw.githubusercontent.com/RickyDzm/PS-2-NATIVE-PC/spongebob-the-movie/docs/banner.jpg" alt="SpongeBob SquarePants: The Movie" width="100%" /><br/><strong>SpongeBob: The Movie</strong></a><br/><sub>`SLUS-20904` · 2 Patches + 9 Codes</sub> | | |
 
 ---
 
@@ -81,6 +82,7 @@ Setiap game memiliki **branch** dan **tag release** tersendiri agar rapi dan mud
 | 22 | **Looney Tunes: Back in Action** | `SLUS-20853` | `1+8` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/looney-tunes) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/looney-tunes-v1.2.2) | [26.55 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/looney-tunes-v1.2.2/Looney.Tunes.v1.2.2.zip) |
 | 23 | **Mortal Kombat: Shaolin Monks** | `SLUS-21087` | `13+3` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/shaolin-monks) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/shaolin-monks-v1.2.2) | [30.44 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/shaolin-monks-v1.2.2/Shaolin.Monks.v1.2.2.zip) |
 | 24 | **Jimmy Neutron: Boy Genius** | `SLUS-20537` | `6+1` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/jimmy-neutron-boy-genius) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.2.2) | [24.85 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.2.2/Jimmy.Neutron.v1.2.2.zip) |
+| 25 | **SpongeBob SquarePants: The Movie** | `SLUS-20904` | `2+9` | [`branch`](https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/spongebob-the-movie) · [`v1.2.2`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/spongebob-the-movie-v1.2.2) | [32.35 MB](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.2.2/SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip) |
 
 ---
 
@@ -301,6 +303,15 @@ Klik judul game untuk membuka detail build dan daftar cheat bawaan.
 - **Build:** 146 unit C++ (`CRC AE8AC8F2`, NTSC-U `VER 1.00`, VU diinterpretasi langsung saat runtime), round 1 lulus **3600 frame / 0 missing code** (10/11 frame render penuh termasuk FMV roket Jimmy & Goddard serta title screen **`Press START`**).
 - **6 cheat raw `.pnach` terverifikasi** (`cheats.pnach`, default nonaktif): `Infinite Health / Energy`, `Infinite Lives`, `Extra Lives (Main Game)`, `Infinite Lives (Rocket Game)`, `Extra Lives (Rocket Game)`, dan `Hella Neutron Particles (99)`. Ditambah **password Level 3** (`KVZQG3Q50LZG`) & 2 rahasia RetroLand.
 - Tema **RetroLab Atomic Blue → Rocket Flame Orange** terpasang di launcher, runner `.exe`, dan Hub.
+
+</details>
+
+<details>
+<summary><strong>25. SpongeBob SquarePants: The Movie</strong> (<code>SLUS-20904</code> · CRC <code>536FEB77</code> · 2 Patches + 9 Codes)</summary>
+
+- **Build:** 241 unit C++ + 5 program VU1 (`CRC 536FEB77`, NTSC-U), layar legal THQ / Heavy Iron / Criterion ter-render jernih di frame 300 *(catatan: explore berhenti di frame 566 karena `missing code at 0x00000000`, `ra 0x001103BC`)*.
+- **2 patch `.pnach` terverifikasi** (format 8-digit hex diperbaiki, default nonaktif): `Widescreen Hack` (base `0x00437710`) & `NTSC Mode / FMV Skip` (`0x0049F310`, untuk disc PAL). Ditambah **9 cheat pause resmi** (`Pause` → tahan `L1 + L2 + R1 + R2`).
+- Tema **Bikini Bottom Teal → Sponge Sandy Gold** terpasang di launcher, runner `.exe`, dan Hub.
 
 </details>
 

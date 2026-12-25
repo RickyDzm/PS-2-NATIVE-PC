@@ -1113,6 +1113,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "SpongeBob SquarePants: The Movie",
+                Serial = "SLUS-20904",
+                Tag = "SBM",
+                ReleaseTag = "spongebob-the-movie-v1.2.2",
+                SizeLabel = "32.4 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.2.2/SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/spongebob-the-movie-v1.2.2",
+                AccentA = Color.FromArgb(20, 184, 166),
+                AccentB = Color.FromArgb(250, 204, 21)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
