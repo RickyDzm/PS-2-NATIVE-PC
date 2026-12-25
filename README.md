@@ -8,7 +8,7 @@
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/spongebob-the-movie-v1.2.2"><img src="https://img.shields.io/badge/Version-v1.2.2-14b8a6?style=for-the-badge" alt="Version v1.2.2" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--20904-facc15?style=for-the-badge" alt="Serial SLUS-20904" />
   <img src="https://img.shields.io/badge/CRC-536FEB77-475569?style=for-the-badge" alt="CRC 536FEB77" />
-  <img src="https://img.shields.io/badge/Built--In-2_Patches_+_9_Codes-10b981?style=for-the-badge" alt="2 Patches + 9 Codes" />
+  <img src="https://img.shields.io/badge/Built--In-3_Cheats_+_9_Codes-10b981?style=for-the-badge" alt="3 Cheats + 9 Codes" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-334155?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
 </p>
 
