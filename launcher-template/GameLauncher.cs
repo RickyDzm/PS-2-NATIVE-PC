@@ -569,10 +569,10 @@ namespace Ps2NativeLauncher
 
         private static readonly KeyActionDef[] KeyActions =
         {
-            new KeyActionDef("cross", "Cross (X) - Jump / Confirm", "Face Buttons", "Space, Enter, Keypad Enter"),
-            new KeyActionDef("circle", "Circle (O) - Heavy / Confirm JP", "Face Buttons", "E, Middle Mouse"),
-            new KeyActionDef("square", "Square ([]) - Light Attack", "Face Buttons", "Left Mouse"),
-            new KeyActionDef("triangle", "Triangle (/\\) - Special / Back", "Face Buttons", "Right Mouse"),
+            new KeyActionDef("cross", "Cross (X) · Jump / Confirm", "Face Buttons", "Space, Enter, Keypad Enter"),
+            new KeyActionDef("circle", "Circle (O) · Heavy / Confirm JP", "Face Buttons", "E, Middle Mouse"),
+            new KeyActionDef("square", "Square (□) · Light Attack", "Face Buttons", "Left Mouse"),
+            new KeyActionDef("triangle", "Triangle (△) · Special / Back", "Face Buttons", "Right Mouse"),
             new KeyActionDef("left_up", "Left Stick Up (Move)", "Movement (Left Stick)", "W"),
             new KeyActionDef("left_down", "Left Stick Down (Move)", "Movement (Left Stick)", "S"),
             new KeyActionDef("left_left", "Left Stick Left (Move)", "Movement (Left Stick)", "A"),
@@ -1450,135 +1450,348 @@ namespace Ps2NativeLauncher
             parent.Controls.Add(_playPage);
         }
 
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr hWnd, string pszSubAppName, string pszSubIdList);
+
         private void BuildControlsPage(Control parent)
         {
             _controlsPage = new Panel { Dock = DockStyle.Fill, BackColor = BgDark };
 
-            // Left: Keyboard & Mouse Keymap (edits game\keys.ini)
-            var kmCard = CreateCard(22, 16, 510, 490, "Keyboard & Mouse Keymap (game\\keys.ini)");
+            // Left: Keyboard & Mouse Keymap (modern dark owner-drawn list + keycap pills)
+            var kmCard = CreateCard(22, 14, 512, 492, "Keyboard & Mouse  •  Double-click to remap");
+
+            var listFrame = new Panel
+            {
+                Location = new Point(14, 38),
+                Size = new Size(484, 304),
+                BackColor = InputBg,
+                Padding = new Padding(1)
+            };
+            listFrame.Paint += (s, e) =>
+            {
+                using (var pen = new Pen(CardBorder, 1f))
+                    e.Graphics.DrawRectangle(pen, 0, 0, listFrame.Width - 1, listFrame.Height - 1);
+            };
 
             _keyList = new ListView
             {
-                Location = new Point(14, 38),
-                Size = new Size(482, 316),
+                Dock = DockStyle.Fill,
                 View = View.Details,
                 FullRowSelect = true,
-                GridLines = true,
+                GridLines = false,
                 MultiSelect = false,
+                OwnerDraw = true,
+                HideSelection = false,
+                HeaderStyle = ColumnHeaderStyle.Nonclickable,
                 BackColor = InputBg,
                 ForeColor = TextMain,
-                BorderStyle = BorderStyle.FixedSingle,
+                BorderStyle = BorderStyle.None,
                 Font = new Font("Segoe UI", 8.8f)
             };
-            _keyList.Columns.Add("PS2 Action", 220);
-            _keyList.Columns.Add("Assigned Key / Mouse", 238);
+            _keyList.Columns.Add("PS2 Action", 232);
+            _keyList.Columns.Add("Key / Mouse", 228);
+
+            // Taller rows via dummy ImageList (compatible with .NET 4.x csc.exe)
+            var rowH = new ImageList { ImageSize = new Size(1, 28) };
+            _keyList.SmallImageList = rowH;
+
+            _keyList.DrawColumnHeader += (s, e) =>
+            {
+                using (var bg = new SolidBrush(HeaderBg))
+                    e.Graphics.FillRectangle(bg, e.Bounds);
+                using (var line = new Pen(CardBorder, 1f))
+                    e.Graphics.DrawLine(line, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
+                TextRenderer.DrawText(
+                    e.Graphics, e.Header.Text,
+                    new Font("Segoe UI", 8.2f, FontStyle.Bold),
+                    new Rectangle(e.Bounds.Left + 10, e.Bounds.Top, e.Bounds.Width - 12, e.Bounds.Height),
+                    AccentSoft,
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix
+                );
+            };
+
+            _keyList.DrawItem += (s, e) => { e.DrawDefault = false; };
+            _keyList.DrawSubItem += (s, e) =>
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                bool selected = e.Item.Selected;
+                Color rowBg = selected
+                    ? Color.FromArgb(Math.Min(255, Accent.R / 4 + InputBg.R * 3 / 4), Math.Min(255, Accent.G / 4 + InputBg.G * 3 / 4), Math.Min(255, Accent.B / 4 + InputBg.B * 3 / 4))
+                    : (e.ItemIndex % 2 == 0 ? InputBg : Color.FromArgb(Math.Max(0, InputBg.R - 4), Math.Max(0, InputBg.G - 4), Math.Max(0, InputBg.B - 4)));
+
+                using (var b = new SolidBrush(rowBg))
+                    g.FillRectangle(b, e.Bounds);
+                using (var sep = new Pen(Color.FromArgb(32, 255, 255, 255), 1f))
+                    g.DrawLine(sep, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
+
+                if (e.ColumnIndex == 0)
+                {
+                    if (selected)
+                    {
+                        using (var bar = new SolidBrush(Accent))
+                            g.FillRectangle(bar, e.Bounds.Left, e.Bounds.Top + 3, 3, e.Bounds.Height - 6);
+                    }
+                    string actionKey = e.ItemIndex < KeyActions.Length ? KeyActions[e.ItemIndex].Key : "";
+                    Color dotCol = TextMuted;
+                    string glyph = "";
+                    if (actionKey == "cross") { dotCol = Color.FromArgb(96, 165, 250); glyph = "✕"; }
+                    else if (actionKey == "circle") { dotCol = Color.FromArgb(248, 113, 113); glyph = "○"; }
+                    else if (actionKey == "square") { dotCol = Color.FromArgb(244, 114, 182); glyph = "□"; }
+                    else if (actionKey == "triangle") { dotCol = Color.FromArgb(52, 211, 153); glyph = "△"; }
+
+                    int textX = e.Bounds.Left + 10;
+                    if (glyph.Length > 0)
+                    {
+                        var pill = new Rectangle(e.Bounds.Left + 8, e.Bounds.Top + 5, 18, e.Bounds.Height - 10);
+                        using (var pb = new SolidBrush(Color.FromArgb(36, dotCol)))
+                        using (var pp = new Pen(Color.FromArgb(140, dotCol), 1f))
+                        using (var path = DeviceBadge.RoundedRect(pill, 5))
+                        {
+                            g.FillPath(pb, path);
+                            g.DrawPath(pp, path);
+                        }
+                        TextRenderer.DrawText(g, glyph, new Font("Segoe UI Symbol", 8.2f, FontStyle.Bold), pill, dotCol,
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                        textX = pill.Right + 7;
+                    }
+                    TextRenderer.DrawText(
+                        g, e.SubItem.Text,
+                        new Font("Segoe UI", 8.6f, selected ? FontStyle.Bold : FontStyle.Regular),
+                        new Rectangle(textX, e.Bounds.Top, e.Bounds.Right - textX - 4, e.Bounds.Height),
+                        selected ? Color.White : TextMain,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix
+                    );
+                }
+                else
+                {
+                    string[] parts = (e.SubItem.Text ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                    int kx = e.Bounds.Left + 6;
+                    var kf = new Font("Segoe UI", 7.8f, FontStyle.Bold);
+                    foreach (var rawP in parts)
+                    {
+                        string label = rawP.Trim()
+                            .Replace("Left Mouse", "LMB")
+                            .Replace("Right Mouse", "RMB")
+                            .Replace("Middle Mouse", "MMB")
+                            .Replace("Keypad Enter", "NumEnt")
+                            .Replace("Left Shift", "LShift")
+                            .Replace("Mouse X2", "Mouse5")
+                            .Replace("Mouse X1", "Mouse4");
+                        if (label.Length == 0) continue;
+                        var sz = TextRenderer.MeasureText(g, label, kf, new Size(200, 22), TextFormatFlags.NoPadding);
+                        int pw = Math.Max(26, sz.Width + 14);
+                        if (kx + pw > e.Bounds.Right - 4) break;
+                        var kp = new Rectangle(kx, e.Bounds.Top + 4, pw, e.Bounds.Height - 8);
+                        bool isNone = label.Equals("None", StringComparison.OrdinalIgnoreCase);
+                        using (var path = DeviceBadge.RoundedRect(kp, 5))
+                        using (var kb = new SolidBrush(isNone ? Color.FromArgb(24, 255, 255, 255) : Color.FromArgb(selected ? 64 : 38, Accent)))
+                        using (var kpen = new Pen(isNone ? CardBorder : Color.FromArgb(selected ? 180 : 105, Accent), 1f))
+                        {
+                            g.FillPath(kb, path);
+                            g.DrawPath(kpen, path);
+                        }
+                        TextRenderer.DrawText(g, label, kf, kp, isNone ? TextMuted : (selected ? Color.White : AccentSoft),
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                        kx += pw + 5;
+                    }
+                }
+            };
+
             _keyList.DoubleClick += (s, e) => BeginKeyCapture();
             _keyList.SelectedIndexChanged += (s, e) => UpdateCaptureButtons();
-            kmCard.Controls.Add(_keyList);
+            _keyList.HandleCreated += (s, e) => { try { SetWindowTheme(_keyList.Handle, "DarkMode_Explorer", null); } catch { } };
+            listFrame.Controls.Add(_keyList);
+            kmCard.Controls.Add(listFrame);
 
             _remapPromptLbl = new Label
             {
-                Text = "Select an action and click 'Remap Key/Mouse' (or double-click a row).",
+                Text = "Select an action and click Remap Key (or double-click any row).",
                 UseMnemonic = false,
                 ForeColor = TextMuted,
                 BackColor = CardBg,
-                Font = new Font("Segoe UI", 8.5f),
+                Font = new Font("Segoe UI", 8.2f),
                 AutoSize = true,
-                Location = new Point(14, 362)
+                Location = new Point(14, 349)
             };
             kmCard.Controls.Add(_remapPromptLbl);
 
-            _captureBtn = CreateSecondaryButton("Remap Key / Mouse", 14, 388, 152, 32);
+            _captureBtn = new RoundButton("Remap Key / Mouse", 14, 371, 162, 34)
+            {
+                CornerRadius = 8,
+                IsGradient = true,
+                ColorA = Accent,
+                ColorB = AccentB,
+                TextCol = AccentText,
+                Font = new Font("Segoe UI", 8.8f, FontStyle.Bold)
+            };
             _captureBtn.Click += (s, e) => BeginKeyCapture();
             kmCard.Controls.Add(_captureBtn);
 
-            _clearKeyBtn = CreateSecondaryButton("Set None", 174, 388, 92, 32);
+            _clearKeyBtn = CreateSecondaryButton("Clear", 184, 371, 86, 34);
             _clearKeyBtn.Click += (s, e) => ClearSelectedKey();
             kmCard.Controls.Add(_clearKeyBtn);
 
-            var resetBtn = CreateSecondaryButton("Reset Defaults", 274, 388, 114, 32);
+            var resetBtn = CreateSecondaryButton("Reset Defaults", 278, 371, 114, 34);
             resetBtn.Click += (s, e) => ResetDefaultKeys();
             kmCard.Controls.Add(resetBtn);
 
-            var saveKmBtn = CreateSecondaryButton("Save keys.ini", 396, 388, 100, 32);
+            var saveKmBtn = CreateSecondaryButton("Save", 400, 371, 98, 34);
             saveKmBtn.Click += (s, e) => { SaveKeysIni(); _statusLbl.Text = "Saved game\\keys.ini"; };
             kmCard.Controls.Add(saveKmBtn);
 
-            // Mouse-as-Stick settings row
-            AddLabel(kmCard, "Mouse Stick:", 14, 436);
-            _mouseStickBox = AddCombo(kmCard, 96, 432, 74, new[] { "off", "left", "right" });
-            AddLabel(kmCard, "Speed:", 178, 436);
+            // Clean Mouse-as-Stick sub-card
+            var mouseBox = new Panel
+            {
+                Location = new Point(14, 415),
+                Size = new Size(484, 62),
+                BackColor = InputBg
+            };
+            mouseBox.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var path = DeviceBadge.RoundedRect(new Rectangle(0, 0, mouseBox.Width - 1, mouseBox.Height - 1), 8))
+                using (var pen = new Pen(CardBorder, 1f))
+                    e.Graphics.DrawPath(pen, path);
+                TextRenderer.DrawText(e.Graphics, "MOUSE-AS-STICK", new Font("Segoe UI", 7.2f, FontStyle.Bold),
+                    new Point(12, 7), AccentSoft, TextFormatFlags.NoPrefix);
+                TextRenderer.DrawText(e.Graphics, "Reserved keys: F1 · F2 · F5 · F8 · F9 · F11",
+                    new Font("Segoe UI", 7.2f), new Point(268, 7), TextMuted, TextFormatFlags.NoPrefix);
+            };
+            AddLabel(mouseBox, "Stick:", 12, 31);
+            _mouseStickBox = AddCombo(mouseBox, 52, 27, 74, new[] { "off", "left", "right" });
+            AddLabel(mouseBox, "Speed:", 136, 31);
             _mouseSpeedNum = new NumericUpDown
             {
-                Location = new Point(226, 432), Width = 54, DecimalPlaces = 1, Increment = 0.2m, Minimum = 0.1m, Maximum = 10.0m, Value = 1.0m,
-                BackColor = InputBg, ForeColor = TextMain
+                Location = new Point(182, 28), Width = 58, DecimalPlaces = 1, Increment = 0.2m, Minimum = 0.1m, Maximum = 10.0m, Value = 1.0m,
+                BackColor = HeaderBg, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle
             };
-            kmCard.Controls.Add(_mouseSpeedNum);
-            AddLabel(kmCard, "Invert:", 288, 436);
-            _mouseInvertBox = AddCombo(kmCard, 332, 432, 64, new[] { "off", "x", "y", "both" });
-            AddLabel(kmCard, "DZ%:", 404, 436);
+            mouseBox.Controls.Add(_mouseSpeedNum);
+            AddLabel(mouseBox, "Invert:", 252, 31);
+            _mouseInvertBox = AddCombo(mouseBox, 298, 27, 68, new[] { "off", "x", "y", "both" });
+            AddLabel(mouseBox, "DZ%:", 378, 31);
             _mouseDeadNum = new NumericUpDown
             {
-                Location = new Point(442, 432), Width = 54, Minimum = 0, Maximum = 90, Value = 0,
-                BackColor = InputBg, ForeColor = TextMain
+                Location = new Point(416, 28), Width = 56, Minimum = 0, Maximum = 90, Value = 0,
+                BackColor = HeaderBg, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle
             };
-            kmCard.Controls.Add(_mouseDeadNum);
+            mouseBox.Controls.Add(_mouseDeadNum);
             _mouseStickBox.SelectedIndexChanged += (s, e) => SaveKeysIni();
             _mouseInvertBox.SelectedIndexChanged += (s, e) => SaveKeysIni();
             _mouseSpeedNum.ValueChanged += (s, e) => SaveKeysIni();
             _mouseDeadNum.ValueChanged += (s, e) => SaveKeysIni();
+            kmCard.Controls.Add(mouseBox);
 
-            AddHint(kmCard, "Reserved in-game keys (cannot bind): F1, F2, F5, F8, F9, F11.", 14, 464);
             _controlsPage.Controls.Add(kmCard);
 
-            // Right: Stick / Gamepad Layout & Live Status
-            var stickCard = CreateCard(544, 16, 294, 490, "Stick / Gamepad Mapping");
+            // Right: Visual Stick / Gamepad Mapping Card (replaces raw Notepad TextBox!)
+            var stickCard = CreateCard(546, 14, 292, 492, "Controller / Gamepad");
             _stickLiveLbl = new Label
             {
-                Text = "Status: Checking...",
+                Text = "●  Checking controller...",
                 UseMnemonic = false,
                 ForeColor = TextMuted,
-                BackColor = CardBg,
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                BackColor = InputBg,
+                Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 6, 0),
                 AutoSize = false,
-                Size = new Size(266, 36),
+                Size = new Size(264, 30),
                 Location = new Point(14, 38)
+            };
+            _stickLiveLbl.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var pen = new Pen(CardBorder, 1f))
+                    e.Graphics.DrawRectangle(pen, 0, 0, _stickLiveLbl.Width - 1, _stickLiveLbl.Height - 1);
             };
             stickCard.Controls.Add(_stickLiveLbl);
 
-            var padMap = new TextBox
-            {
-                Location = new Point(14, 80),
-                Size = new Size(266, 304),
-                Multiline = true,
-                ReadOnly = true,
-                ScrollBars = ScrollBars.Vertical,
-                BackColor = InputBg,
-                ForeColor = TextMain,
-                BorderStyle = BorderStyle.FixedSingle,
-                Font = new Font("Consolas", 8.8f),
-                Text =
-                    "Stick auto-detected via SDL2!\r\n" +
-                    "(XInput / DualShock / USB Pad)\r\n\r\n" +
-                    "PS2 Button   <->  Controller\r\n" +
-                    "----------------------------\r\n" +
-                    "Cross  (X)   <->  A / Cross\r\n" +
-                    "Circle (O)   <->  B / Circle\r\n" +
-                    "Square ([])  <->  X / Square\r\n" +
-                    "Triangle(/\\) <->  Y / Triangle\r\n" +
-                    "L1 / R1      <->  LB / RB\r\n" +
-                    "L2 / R2      <->  LT / RT\r\n" +
-                    "L3 / R3      <->  LS / RS Click\r\n" +
-                    "Left Stick   <->  Move\r\n" +
-                    "Right Stick  <->  Camera\r\n" +
-                    "D-Pad        <->  D-Pad\r\n" +
-                    "Select/Start <->  Back / Start\r\n\r\n" +
-                    "Quick Menu: Select+Start or Guide\r\n" +
-                    "Stick 1 = P1, Stick 2 = P2."
+            // Structured modern visual mapping table (no scrollbars, no raw monospace)
+            var padRows = new[] {
+                new[] { "✕  Cross",     "A / Cross",     "60A5FA" },
+                new[] { "○  Circle",    "B / Circle",    "F87171" },
+                new[] { "□  Square",    "X / Square",    "F472B6" },
+                new[] { "△  Triangle",  "Y / Triangle",  "34D399" },
+                new[] { "L1 / R1",      "LB / RB",       "94A3B8" },
+                new[] { "L2 / R2",      "LT / RT",       "94A3B8" },
+                new[] { "L3 / R3",      "LS / RS Click", "94A3B8" },
+                new[] { "Left Stick",   "Move",          "38BDF8" },
+                new[] { "Right Stick",  "Camera",        "38BDF8" },
+                new[] { "D-Pad",        "D-Pad",         "94A3B8" },
+                new[] { "Select / Start","Back / Start", "FBBF24" }
             };
-            stickCard.Controls.Add(padMap);
+            var padTable = new Panel
+            {
+                Location = new Point(14, 76),
+                Size = new Size(264, 294),
+                BackColor = InputBg
+            };
+            padTable.Paint += (s, e) =>
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var bpen = new Pen(CardBorder, 1f))
+                    g.DrawRectangle(bpen, 0, 0, padTable.Width - 1, padTable.Height - 1);
+                // Header
+                using (var hb = new SolidBrush(HeaderBg))
+                    g.FillRectangle(hb, 1, 1, padTable.Width - 2, 24);
+                var hf = new Font("Segoe UI", 7.6f, FontStyle.Bold);
+                TextRenderer.DrawText(g, "PS2 BUTTON", hf, new Rectangle(10, 1, 118, 24), AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                TextRenderer.DrawText(g, "CONTROLLER", hf, new Rectangle(146, 1, 110, 24), AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                int rowY = 26;
+                int rowStep = 24;
+                var lf = new Font("Segoe UI Symbol", 8.2f, FontStyle.Bold);
+                var rf = new Font("Segoe UI", 8.0f, FontStyle.Bold);
+                for (int i = 0; i < padRows.Length; i++)
+                {
+                    if (i % 2 == 1)
+                    {
+                        using (var alt = new SolidBrush(Color.FromArgb(14, 255, 255, 255)))
+                            g.FillRectangle(alt, 1, rowY, padTable.Width - 2, rowStep);
+                    }
+                    Color tint = ColorTranslator.FromHtml("#" + padRows[i][2]);
+                    TextRenderer.DrawText(g, padRows[i][0], lf, new Rectangle(10, rowY, 118, rowStep), tint,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix);
+                    TextRenderer.DrawText(g, "↔", rf, new Rectangle(124, rowY, 18, rowStep), TextMuted,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    var pill = new Rectangle(145, rowY + 3, 108, rowStep - 6);
+                    using (var pp = DeviceBadge.RoundedRect(pill, 4))
+                    using (var pb = new SolidBrush(Color.FromArgb(30, tint)))
+                    using (var ppen = new Pen(Color.FromArgb(90, tint), 1f))
+                    {
+                        g.FillPath(pb, pp);
+                        g.DrawPath(ppen, pp);
+                    }
+                    TextRenderer.DrawText(g, padRows[i][1], rf, pill, TextMain,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    rowY += rowStep;
+                }
+            };
+            stickCard.Controls.Add(padTable);
 
-            var remapPadBtn = new RoundButton("Remap Controller Buttons...", 14, 396, 266, 36)
+            var tipBox = new Panel
+            {
+                Location = new Point(14, 378),
+                Size = new Size(264, 42),
+                BackColor = HeaderBg
+            };
+            tipBox.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var pp = DeviceBadge.RoundedRect(new Rectangle(0, 0, tipBox.Width - 1, tipBox.Height - 1), 6))
+                using (var pen = new Pen(CardBorder, 1f))
+                    e.Graphics.DrawPath(pen, pp);
+                TextRenderer.DrawText(e.Graphics, "Quick Menu:  Select + Start  or  Guide",
+                    new Font("Segoe UI", 7.8f, FontStyle.Bold), new Rectangle(8, 4, 248, 18), AccentSoft,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                TextRenderer.DrawText(e.Graphics, "Auto-detect SDL2  •  Stick 1 = P1  •  Stick 2 = P2",
+                    new Font("Segoe UI", 7.2f), new Rectangle(8, 21, 248, 17), TextMuted,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            };
+            stickCard.Controls.Add(tipBox);
+
+            var remapPadBtn = new RoundButton("Remap Controller Buttons...", 14, 430, 264, 38)
             {
                 CornerRadius = 9,
                 IsGradient = true,
@@ -1590,7 +1803,6 @@ namespace Ps2NativeLauncher
             remapPadBtn.Click += (s, e) => ShowPadRemapDialog();
             stickCard.Controls.Add(remapPadBtn);
 
-            AddHint(stickCard, "Plug in a controller: Stick LED turns GREEN.", 14, 444);
             _controlsPage.Controls.Add(stickCard);
 
             parent.Controls.Add(_controlsPage);
@@ -2118,7 +2330,7 @@ namespace Ps2NativeLauncher
 
             if (_stickLiveLbl != null)
             {
-                _stickLiveLbl.Text = stickCount > 0 ? "Stick Status: " + stickSummary : "Stick Status: Not Connected (Using Keyboard/Mouse)";
+                _stickLiveLbl.Text = stickCount > 0 ? "●  " + stickSummary : "●  Not Connected  •  Using KB / Mouse";
                 _stickLiveLbl.ForeColor = stickCount > 0 ? OkGreen : TextMuted;
             }
         }
