@@ -59,7 +59,8 @@ $Games = @(
     @{ Slug = "looney-tunes";              Base = "Looney Tunes";          Title = "Looney Tunes: Back in Action - Native PC Port $Version";  TagBase = "looney-tunes";              Launcher = "Looney Tunes Launcher.exe" },
     @{ Slug = "shaolin-monks";             Base = "Shaolin Monks";         Title = "Mortal Kombat: Shaolin Monks - Native PC Port $Version";  TagBase = "shaolin-monks";             Launcher = "Shaolin Monks Launcher.exe" },
     @{ Slug = "jimmy-neutron-boy-genius";  Base = "Jimmy Neutron";         Title = "Jimmy Neutron: Boy Genius - Native PC Port $Version";     TagBase = "jimmy-neutron-boy-genius";  Launcher = "Jimmy Neutron Launcher.exe" },
-    @{ Slug = "spongebob-the-movie";       Base = "SpongeBob SquarePants - The Movie"; Title = "SpongeBob SquarePants: The Movie - Native PC Port $Version"; TagBase = "spongebob-the-movie"; Launcher = "SpongeBob Launcher.exe" }
+    @{ Slug = "spongebob-the-movie";       Base = "SpongeBob SquarePants - The Movie"; Title = "SpongeBob SquarePants: The Movie - Native PC Port $Version"; TagBase = "spongebob-the-movie"; Launcher = "SpongeBob Launcher.exe" },
+    @{ Slug = "scooby-doo-spooky-swamp";   Base = "Scooby-Doo Spooky Swamp"; Title = "Scooby-Doo! and the Spooky Swamp - Native PC Port $Version"; TagBase = "scooby-doo-spooky-swamp"; Launcher = "Scooby-Doo Launcher.exe" }
 )
 
 if (-not $SkipHub) {

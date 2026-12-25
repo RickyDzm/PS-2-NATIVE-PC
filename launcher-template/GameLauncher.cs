@@ -1065,6 +1065,18 @@ namespace Ps2NativeLauncher
                 AccentB = Color.FromArgb(250, 204, 21);
                 AccentSoft = Color.FromArgb(153, 246, 228);
             }
+            else if (serial.Contains("SLUS-21928") || title.Contains("scooby"))
+            {
+                // Scooby-Doo! and the Spooky Swamp (SLUS-21928): Spooky Emerald Mist -> Lantern Amber on haunted indigo
+                BgDark = Color.FromArgb(11, 16, 26);
+                HeaderBg = Color.FromArgb(15, 24, 34);
+                CardBg = Color.FromArgb(19, 30, 42);
+                CardBorder = Color.FromArgb(44, 86, 82);
+                InputBg = Color.FromArgb(25, 40, 54);
+                Accent = Color.FromArgb(16, 185, 129);
+                AccentB = Color.FromArgb(245, 158, 11);
+                AccentSoft = Color.FromArgb(110, 231, 183);
+            }
             else if (iconImg != null)
             {
                 Color sampled = SampleAccentFromIcon(iconImg);

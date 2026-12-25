@@ -1125,6 +1125,18 @@ namespace Ps2NativeHub
             },
             new CatalogGame
             {
+                Title = "Scooby-Doo! and the Spooky Swamp",
+                Serial = "SLUS-21928",
+                Tag = "SDS",
+                ReleaseTag = "scooby-doo-spooky-swamp-v1.2.2",
+                SizeLabel = "25.7 MB",
+                DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/scooby-doo-spooky-swamp-v1.2.2/Scooby-Doo.Spooky.Swamp.v1.2.2.zip",
+                ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/scooby-doo-spooky-swamp-v1.2.2",
+                AccentA = Color.FromArgb(16, 185, 129),
+                AccentB = Color.FromArgb(245, 158, 11)
+            },
+            new CatalogGame
+            {
                 Title = "Crash Bandicoot: The Wrath of Cortex",
                 Serial = "SLUS-20238",
                 Tag = "CBW",
