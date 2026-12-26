@@ -646,9 +646,21 @@ namespace Ps2NativeHub
         private void DirectPlayOrLauncher()
         {
             if (_runningGame || _busy) return;
-            if (_owner != null && _owner.TryDirectLaunch(Entry, this))
+            if (_owner != null)
+            {
+                _owner.LaunchGameAsync(Entry, this);
                 return;
+            }
             OpenLauncher(Entry);
+        }
+
+        public void SetLaunchingState()
+        {
+            _runningGame = true;
+            bool id = _owner != null && _owner.IsIndonesian;
+            _primaryBtn.Enabled = false;
+            _primaryBtn.Text = id ? "Membuka..." : "Launching...";
+            Invalidate();
         }
 
         public void SetRunningState(bool running)
@@ -2536,7 +2548,55 @@ namespace Ps2NativeHub
             return text.TrimEnd() + Environment.NewLine + line + Environment.NewLine;
         }
 
-        public bool TryDirectLaunch(GameEntry entry, GameCard card)
+        public void LaunchGameAsync(GameEntry entry, GameCard card)
+        {
+            if (entry == null || string.IsNullOrEmpty(entry.FolderPath) || !Directory.Exists(entry.FolderPath))
+            {
+                if (entry != null) OpenLauncherStatic(entry);
+                return;
+            }
+            if (card != null && !card.IsDisposed) card.SetLaunchingState();
+
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+            {
+                bool launched = false;
+                try
+                {
+                    launched = TryDirectLaunchCore(entry, card);
+                }
+                catch { launched = false; }
+
+                if (!launched && !IsDisposed)
+                {
+                    try
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            if (card != null && !card.IsDisposed) card.SetRunningState(false);
+                            OpenLauncherStatic(entry);
+                        }));
+                    }
+                    catch { }
+                }
+            });
+        }
+
+        private static void OpenLauncherStatic(GameEntry e)
+        {
+            if (e == null || string.IsNullOrEmpty(e.LauncherExe) || !File.Exists(e.LauncherExe)) return;
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = e.LauncherExe,
+                    WorkingDirectory = e.FolderPath,
+                    UseShellExecute = true
+                });
+            }
+            catch { }
+        }
+
+        private bool TryDirectLaunchCore(GameEntry entry, GameCard card)
         {
             if (entry == null || string.IsNullOrEmpty(entry.FolderPath) || !Directory.Exists(entry.FolderPath))
                 return false;
@@ -2558,11 +2618,22 @@ namespace Ps2NativeHub
             if (!string.IsNullOrEmpty(detected) && !string.IsNullOrEmpty(m.serial) &&
                 !string.Equals(Ps2DiscInspector.NormalizeSerial(detected), Ps2DiscInspector.NormalizeSerial(m.serial), StringComparison.OrdinalIgnoreCase))
             {
-                bool id = IsIndonesian;
-                var ans = MessageBox.Show(this,
-                    id ? string.Format("Serial disc ({0}) tidak cocok dengan {1} ({2}).\n\nPilih 'Yes' untuk tetap menjalankan, atau 'No' untuk membuka Launcher dan mengganti ISO.", detected, entry.Title, m.serial)
-                       : string.Format("Disc serial ({0}) does not match {1} ({2}).\n\nClick 'Yes' to launch anyway, or 'No' to open Launcher and pick the right ISO.", detected, entry.Title, m.serial),
-                    entry.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                DialogResult ans = DialogResult.No;
+                if (!IsDisposed)
+                {
+                    try
+                    {
+                        ans = (DialogResult)Invoke((Func<DialogResult>)(() =>
+                        {
+                            bool id = IsIndonesian;
+                            return MessageBox.Show(this,
+                                id ? string.Format("Serial disc ({0}) tidak cocok dengan {1} ({2}).\n\nPilih 'Yes' untuk tetap menjalankan, atau 'No' untuk membuka Launcher dan mengganti ISO.", detected, entry.Title, m.serial)
+                                   : string.Format("Disc serial ({0}) does not match {1} ({2}).\n\nClick 'Yes' to launch anyway, or 'No' to open Launcher and pick the right ISO.", detected, entry.Title, m.serial),
+                                entry.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        }));
+                    }
+                    catch { ans = DialogResult.No; }
+                }
                 if (ans != DialogResult.Yes) return false;
             }
 
@@ -2693,12 +2764,23 @@ namespace Ps2NativeHub
                 DateTime startUtc = DateTime.UtcNow;
                 var proc = Process.Start(psi);
                 if (proc == null) return false;
-                if (card != null) card.SetRunningState(true);
 
                 var stNow = GetOrCreateStat(entry.Serial, entry.Title);
                 stNow.lastPlayedUtc = startUtc.ToString("yyyy-MM-ddTHH:mm:ssZ");
                 entry.LastPlayedUtc = startUtc;
                 SaveUserState();
+
+                if (!IsDisposed)
+                {
+                    try
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            if (card != null && !card.IsDisposed) card.SetRunningState(true);
+                        }));
+                    }
+                    catch { }
+                }
 
                 proc.EnableRaisingEvents = true;
                 proc.Exited += (sender, ev) =>
@@ -2707,24 +2789,38 @@ namespace Ps2NativeHub
                     long elapsed = Math.Max(1L, (long)(DateTime.UtcNow - startUtc).TotalSeconds);
                     if (!IsDisposed)
                     {
-                        BeginInvoke((Action)(() =>
+                        try
                         {
-                            if (IsDisposed) return;
-                            var st = GetOrCreateStat(entry.Serial, entry.Title);
-                            st.playSeconds += elapsed;
-                            st.lastPlayedUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-                            entry.PlaySeconds = st.playSeconds;
-                            entry.LastPlayedUtc = DateTime.UtcNow;
-                            SaveUserState();
-                            if (card != null && !card.IsDisposed) card.SetRunningState(false);
-                        }));
+                            BeginInvoke((Action)(() =>
+                            {
+                                if (IsDisposed) return;
+                                var st = GetOrCreateStat(entry.Serial, entry.Title);
+                                st.playSeconds += elapsed;
+                                st.lastPlayedUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                                entry.PlaySeconds = st.playSeconds;
+                                entry.LastPlayedUtc = DateTime.UtcNow;
+                                SaveUserState();
+                                if (card != null && !card.IsDisposed) card.SetRunningState(false);
+                            }));
+                        }
+                        catch { }
                     }
                 };
                 return true;
             }
             catch
             {
-                if (card != null && !card.IsDisposed) card.SetRunningState(false);
+                if (!IsDisposed)
+                {
+                    try
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            if (card != null && !card.IsDisposed) card.SetRunningState(false);
+                        }));
+                    }
+                    catch { }
+                }
                 return false;
             }
         }
