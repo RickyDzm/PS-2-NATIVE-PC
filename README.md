@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.2.2/Toy.Story.3.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(34.17_MB)-0ea5e9?style=for-the-badge" alt="Download Toy.Story.3.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.2.2/Toy.Story.3.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(34.18_MB)-0ea5e9?style=for-the-badge" alt="Download Toy.Story.3.v1.2.2.zip" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
@@ -84,7 +84,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Toy.Story.3.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.2.2/Toy.Story.3.v1.2.2.zip)** (`34.17 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/toy-story-3-v1.2.2).
+1. Unduh & ekstrak **[`Toy.Story.3.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.2.2/Toy.Story.3.v1.2.2.zip)** (`34.18 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/toy-story-3-v1.2.2).
 2. Jalankan **`Toy Story 3 Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Disney-Pixar Toy Story 3 (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
