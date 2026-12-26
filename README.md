@@ -5,7 +5,7 @@
 # Madagascar: Escape 2 Africa — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-2-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-f97316?style=for-the-badge" alt="Version v1.3.0" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-2-v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-f97316?style=for-the-badge" alt="Version v1.3.1" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21840-22c55e?style=for-the-badge" alt="Serial SLUS-21840" />
   <img src="https://img.shields.io/badge/CRC-6EC0C6C3-475569?style=for-the-badge" alt="CRC 6EC0C6C3" />
   <img src="https://img.shields.io/badge/Built--In-7+9_Codes-10b981?style=for-the-badge" alt="7+9 Codes" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-2-v1.3.0/Madagascar.2.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(33.81_MB)-f97316?style=for-the-badge" alt="Download Madagascar.Escape.2.Africa.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-2-v1.3.1/Madagascar.2.v1.3.1.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.1_(33.83_MB)-f97316?style=for-the-badge" alt="Download Madagascar.Escape.2.Africa.v1.3.1.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.1/PS2.Native.Hub.v1.3.1.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.1-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.3.0`)
+## ✨ Fitur Utama Launcher (`v1.3.1`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -91,7 +91,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Madagascar.Escape.2.Africa.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-2-v1.3.0/Madagascar.2.v1.3.0.zip)** (`33.81 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-2-v1.3.0).
+1. Unduh & ekstrak **[`Madagascar.Escape.2.Africa.v1.3.1.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-2-v1.3.1/Madagascar.2.v1.3.1.zip)** (`33.83 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-2-v1.3.1).
 2. Jalankan **`Madagascar 2 Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **DreamWorks Madagascar: Escape 2 Africa (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
