@@ -5,7 +5,7 @@
 # Jimmy Neutron: Boy Genius — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-38bdf8?style=for-the-badge" alt="Version v1.3.0" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-38bdf8?style=for-the-badge" alt="Version v1.3.1" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--20537-f97316?style=for-the-badge" alt="Serial SLUS-20537" />
   <img src="https://img.shields.io/badge/CRC-AE8AC8F2-475569?style=for-the-badge" alt="CRC AE8AC8F2" />
   <img src="https://img.shields.io/badge/Built--In-6_Cheats_+_1_Pass-10b981?style=for-the-badge" alt="6 Cheats + 1 Password" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.3.0/Jimmy.Neutron.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(25.16_MB)-38bdf8?style=for-the-badge" alt="Download Jimmy.Neutron.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.3.1/Jimmy.Neutron.v1.3.1.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.1_(25.17_MB)-38bdf8?style=for-the-badge" alt="Download Jimmy.Neutron.v1.3.1.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.1/PS2.Native.Hub.v1.3.1.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.1-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.3.0`)
+## ✨ Fitur Utama Launcher (`v1.3.1`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -86,7 +86,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Jimmy.Neutron.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.3.0/Jimmy.Neutron.v1.3.0.zip)** (`25.16 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.3.0).
+1. Unduh & ekstrak **[`Jimmy.Neutron.v1.3.1.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.3.1/Jimmy.Neutron.v1.3.1.zip)** (`25.17 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.3.1).
 2. Jalankan **`Jimmy Neutron Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Nickelodeon Jimmy Neutron: Boy Genius (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
