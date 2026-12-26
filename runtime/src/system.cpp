@@ -935,6 +935,10 @@ static void setup_ee_speed() {
 static void setup_pace() {
     const std::string serial = pace::serial_of(g_options.program_path);
     if (const std::string setting = os::env("PS2_PACE"); !setting.empty()) {
+        if (setting == "audio") {
+            kernel::pace_setup(1, pace::Sign::flip, "");
+            return;
+        }
         if (const pace::Setting set = pace::parse_setting(setting); set.every) {
             const std::string from = os::env("PS2_PACE_FROM");
             kernel::pace_setup(set.every, set.sign, (from.empty() ? "PS2_PACE=" + setting : from + ": pace = " + setting).c_str());

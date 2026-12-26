@@ -104,8 +104,8 @@ Isi wajib folder game:
 
 Langkah akhir packaging:
 1. Tanam `icon.ico` ke `bin\ps2run.exe` memakai `launcher-template\tools\set_exe_icon.exe` (menghilangkan ikon kepiting merah).
-2. Compile `<Nama Game> Launcher.exe` dari `launcher-template\GameLauncher.cs` via `csc.exe` dengan `/win32icon:<icon.ico>`.
-3. Zip ke `D:\PS 2 NATIVE\Releases\<Nama Game> v1.2.2.zip` (tanpa `saves/` dan tanpa `.hub_version.json`).
+2. Compile `<Nama Game> Launcher.exe` dari `launcher-template\GameLauncher.cs` via `csc.exe` dengan `/win32icon:<icon.ico>` (sertakan `/r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll`).
+3. Zip ke `D:\PS 2 NATIVE\Releases\<Nama Game> v1.2.2.zip` (tanpa `saves/`, `.hub_version.json`, `.launcher_update_cache.json`, dan `launcher_settings.json`).
 
 ### 8. Uji Akhir
 1. Ambil screenshot GUI launcher (`launcher-template\tools\capture_one.exe`) dan cek visual: ikon, banner, warna tema, `Disc ready`, jumlah `Cheats (0/N)`.

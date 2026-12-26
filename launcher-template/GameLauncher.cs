@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -155,9 +156,17 @@ namespace Ps2NativeLauncher
             BackColor = Color.Transparent;
         }
 
-        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            Cursor = Enabled ? Cursors.Hand : Cursors.Default;
+            if (!Enabled) { _hover = false; _down = false; }
+            Invalidate();
+            base.OnEnabledChanged(e);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { if (!Enabled) return; _hover = true; Invalidate(); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { _hover = false; _down = false; Invalidate(); base.OnMouseLeave(e); }
-        protected override void OnMouseDown(MouseEventArgs e) { if (e.Button == MouseButtons.Left) { _down = true; Invalidate(); } base.OnMouseDown(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { if (!Enabled) return; if (e.Button == MouseButtons.Left) { _down = true; Invalidate(); } base.OnMouseDown(e); }
         protected override void OnMouseUp(MouseEventArgs e) { _down = false; Invalidate(); base.OnMouseUp(e); }
 
         private static Color Shift(Color c, int d)
@@ -174,13 +183,20 @@ namespace Ps2NativeLauncher
             g.SmoothingMode = SmoothingMode.AntiAlias;
             int pad = 1;
             var rect = new Rectangle(pad, pad, Width - pad * 2 - 1, Height - pad * 2 - 1);
-            int delta = _down ? -18 : (_hover ? 20 : 0);
+            int delta = !Enabled ? 0 : (_down ? -18 : (_hover ? 20 : 0));
             Color a = Shift(ColorA, delta);
             Color b = Shift(ColorB, delta);
 
             using (var path = DeviceBadge.RoundedRect(rect, CornerRadius))
             {
-                if (IsGradient)
+                if (!Enabled)
+                {
+                    using (var br = new SolidBrush(Color.FromArgb(38, 45, 62)))
+                        g.FillPath(br, path);
+                    using (var pen = new Pen(Color.FromArgb(62, 74, 98), 1f))
+                        g.DrawPath(pen, path);
+                }
+                else if (IsGradient)
                 {
                     using (var br = new LinearGradientBrush(rect, a, b, 12f))
                         g.FillPath(br, path);
@@ -206,8 +222,9 @@ namespace Ps2NativeLauncher
                         g.DrawPath(pen, path);
                 }
             }
-            TextRenderer.DrawText(g, Text, Font, new Rectangle(0, _down ? 1 : 0, Width, Height),
-                TextCol, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(0, (_down && Enabled) ? 1 : 0, Width, Height),
+                Enabled ? TextCol : Color.FromArgb(142, 156, 180),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
     }
 
@@ -543,7 +560,7 @@ namespace Ps2NativeLauncher
         { Key = key; Label = label; Group = group; DefaultVal = defVal; }
     }
 
-    internal sealed class LauncherForm : Form
+    internal sealed class LauncherForm : Form, IMessageFilter
     {
         [DllImport("user32.dll")]
         private static extern bool SetProcessDPIAware();
@@ -638,11 +655,18 @@ namespace Ps2NativeLauncher
         private Label _statusLbl;
         private RoundButton _updateBtn;
         private string _updateUrl;
+        private string _updateDownloadUrl;
+        private string _updateTag;
+        private string _updateRemoteTime;
+        private long _updateRemoteSize;
+        private bool _isGameUpdate;
+        private bool _selfUpdating;
         private RoundButton[] _presetBtns;
         private int _activePresetIdx = -1;
 
         // Controls & Keymap tab controls
         private ListView _keyList;
+        private ImageList _keyRowImgList;
         private Label _remapPromptLbl;
         private ComboBox _mouseStickBox;
         private ComboBox _mouseInvertBox;
@@ -653,6 +677,7 @@ namespace Ps2NativeLauncher
         private RoundButton _clearKeyBtn;
         private bool _capturing;
         private int _captureRow = -1;
+        private int _swallowMouseUpMsg;
         private readonly Dictionary<string, string> _keyMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         // Cheats tab controls (game\cheats.pnach + game\cheats_disabled.txt)
@@ -660,13 +685,22 @@ namespace Ps2NativeLauncher
         {
             public string Name;
             public bool Enabled;
+            public List<string> MetaLines = new List<string>();
             public List<string> Lines = new List<string>();
         }
+        private Label _cheatCardHeadingLbl;
         private CheckedListBox _cheatList;
+        private TextBox _inGameCodesBox;
+        private RoundButton _enAllCheatsBtn;
+        private RoundButton _disAllCheatsBtn;
+        private RoundButton _delCheatBtn;
+        private RoundButton _viewCodesBtn;
         private TextBox _cheatNameBox;
         private TextBox _cheatCodeBox;
         private Label _cheatInfoLbl;
         private readonly List<CheatSection> _cheats = new List<CheatSection>();
+        private readonly List<string> _cheatHeaderLines = new List<string>();
+        private string _inGameCodesText = "";
         private bool _loadingCheats;
 
         private static Image LoadBestIconImage(string icoPath)
@@ -758,6 +792,7 @@ namespace Ps2NativeLauncher
             LoadCheats();
             RefreshIsoStatus();
             StartDevicePolling();
+            Application.AddMessageFilter(this);
             CheckForUpdatesAsync();
         }
 
@@ -1214,8 +1249,9 @@ namespace Ps2NativeLauncher
                     using (var bp = CreateRoundPath(badgeRect, 11))
                     using (var bbr = new LinearGradientBrush(badgeRect, Accent, AccentB, 0f))
                         g.FillPath(bbr, bp);
-                    TextRenderer.DrawText(g, _manifest.serial, new Font("Segoe UI", 7.8f, FontStyle.Bold),
-                        badgeRect, AccentText, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    using (var bf = new Font("Segoe UI", 7.8f, FontStyle.Bold))
+                        TextRenderer.DrawText(g, _manifest.serial, bf,
+                            badgeRect, AccentText, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                 }
 
                 // Creator signature pill badge (top-right of hero banner)
@@ -1249,13 +1285,18 @@ namespace Ps2NativeLauncher
                     g.DrawLine(div, 22, header.Height - 1, header.Width - 22, header.Height - 1);
             };
 
+            string heroTitle = string.IsNullOrWhiteSpace(_manifest.title) ? "PS2 Native PC Port" : _manifest.title;
+            float heroFontPt = heroTitle.Length > 33 ? 16.8f : (heroTitle.Length > 27 ? 18.5f : 21f);
             var titleLbl = new Label
             {
-                Text = string.IsNullOrWhiteSpace(_manifest.title) ? "PS2 Native PC Port" : _manifest.title,
+                Text = heroTitle,
                 UseMnemonic = false,
-                Font = new Font("Segoe UI", 21f, FontStyle.Bold),
+                Font = new Font("Segoe UI", heroFontPt, FontStyle.Bold),
                 ForeColor = Color.White,
-                AutoSize = true,
+                AutoSize = false,
+                AutoEllipsis = true,
+                Size = new Size(528, 38),
+                TextAlign = ContentAlignment.MiddleLeft,
                 Location = new Point(112, 22),
                 BackColor = Color.Transparent
             };
@@ -1358,6 +1399,20 @@ namespace Ps2NativeLauncher
             };
             _updateBtn.Click += (s, e) =>
             {
+                if (_isGameUpdate && !string.IsNullOrEmpty(_updateDownloadUrl))
+                {
+                    StartGameSelfUpdate();
+                    return;
+                }
+                if (!_isGameUpdate)
+                {
+                    string hubExe = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(_baseDir.TrimEnd('\\', '/'))) ?? "", "PS2 Native Hub.exe");
+                    if (!File.Exists(hubExe)) hubExe = Path.Combine(_baseDir, "PS2 Native Hub.exe");
+                    if (File.Exists(hubExe))
+                    {
+                        try { Process.Start(new ProcessStartInfo { FileName = hubExe, WorkingDirectory = Path.GetDirectoryName(hubExe), UseShellExecute = true }); return; } catch { }
+                    }
+                }
                 if (!string.IsNullOrEmpty(_updateUrl))
                     try { Process.Start(new ProcessStartInfo { FileName = _updateUrl, UseShellExecute = true }); } catch { }
             };
@@ -1504,8 +1559,8 @@ namespace Ps2NativeLauncher
             _keyList.Columns.Add("Key / Mouse", 228);
 
             // Taller rows via dummy ImageList (compatible with .NET 4.x csc.exe)
-            var rowH = new ImageList { ImageSize = new Size(1, 28) };
-            _keyList.SmallImageList = rowH;
+            _keyRowImgList = new ImageList { ImageSize = new Size(1, 28) };
+            _keyList.SmallImageList = _keyRowImgList;
 
             _keyList.DrawColumnHeader += (s, e) =>
             {
@@ -1513,13 +1568,13 @@ namespace Ps2NativeLauncher
                     e.Graphics.FillRectangle(bg, e.Bounds);
                 using (var line = new Pen(CardBorder, 1f))
                     e.Graphics.DrawLine(line, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
-                TextRenderer.DrawText(
-                    e.Graphics, e.Header.Text,
-                    new Font("Segoe UI", 8.2f, FontStyle.Bold),
-                    new Rectangle(e.Bounds.Left + 10, e.Bounds.Top, e.Bounds.Width - 12, e.Bounds.Height),
-                    AccentSoft,
-                    TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix
-                );
+                using (var hf = new Font("Segoe UI", 8.2f, FontStyle.Bold))
+                    TextRenderer.DrawText(
+                        e.Graphics, e.Header.Text, hf,
+                        new Rectangle(e.Bounds.Left + 10, e.Bounds.Top, e.Bounds.Width - 12, e.Bounds.Height),
+                        AccentSoft,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix
+                    );
             };
 
             _keyList.DrawItem += (s, e) => { e.DrawDefault = false; };
@@ -1563,49 +1618,52 @@ namespace Ps2NativeLauncher
                             g.FillPath(pb, path);
                             g.DrawPath(pp, path);
                         }
-                        TextRenderer.DrawText(g, glyph, new Font("Segoe UI Symbol", 8.2f, FontStyle.Bold), pill, dotCol,
-                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                        using (var gf = new Font("Segoe UI Symbol", 8.2f, FontStyle.Bold))
+                            TextRenderer.DrawText(g, glyph, gf, pill, dotCol,
+                                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                         textX = pill.Right + 7;
                     }
-                    TextRenderer.DrawText(
-                        g, e.SubItem.Text,
-                        new Font("Segoe UI", 8.6f, selected ? FontStyle.Bold : FontStyle.Regular),
-                        new Rectangle(textX, e.Bounds.Top, e.Bounds.Right - textX - 4, e.Bounds.Height),
-                        selected ? Color.White : TextMain,
-                        TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix
-                    );
+                    using (var rf = new Font("Segoe UI", 8.6f, selected ? FontStyle.Bold : FontStyle.Regular))
+                        TextRenderer.DrawText(
+                            g, e.SubItem.Text, rf,
+                            new Rectangle(textX, e.Bounds.Top, e.Bounds.Right - textX - 4, e.Bounds.Height),
+                            selected ? Color.White : TextMain,
+                            TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix
+                        );
                 }
                 else
                 {
                     string[] parts = (e.SubItem.Text ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
                     int kx = e.Bounds.Left + 6;
-                    var kf = new Font("Segoe UI", 7.8f, FontStyle.Bold);
-                    foreach (var rawP in parts)
+                    using (var kf = new Font("Segoe UI", 7.8f, FontStyle.Bold))
                     {
-                        string label = rawP.Trim()
-                            .Replace("Left Mouse", "LMB")
-                            .Replace("Right Mouse", "RMB")
-                            .Replace("Middle Mouse", "MMB")
-                            .Replace("Keypad Enter", "NumEnt")
-                            .Replace("Left Shift", "LShift")
-                            .Replace("Mouse X2", "Mouse5")
-                            .Replace("Mouse X1", "Mouse4");
-                        if (label.Length == 0) continue;
-                        var sz = TextRenderer.MeasureText(g, label, kf, new Size(200, 22), TextFormatFlags.NoPadding);
-                        int pw = Math.Max(26, sz.Width + 14);
-                        if (kx + pw > e.Bounds.Right - 4) break;
-                        var kp = new Rectangle(kx, e.Bounds.Top + 4, pw, e.Bounds.Height - 8);
-                        bool isNone = label.Equals("None", StringComparison.OrdinalIgnoreCase);
-                        using (var path = DeviceBadge.RoundedRect(kp, 5))
-                        using (var kb = new SolidBrush(isNone ? Color.FromArgb(24, 255, 255, 255) : Color.FromArgb(selected ? 64 : 38, Accent)))
-                        using (var kpen = new Pen(isNone ? CardBorder : Color.FromArgb(selected ? 180 : 105, Accent), 1f))
+                        foreach (var rawP in parts)
                         {
-                            g.FillPath(kb, path);
-                            g.DrawPath(kpen, path);
+                            string label = rawP.Trim()
+                                .Replace("Left Mouse", "LMB")
+                                .Replace("Right Mouse", "RMB")
+                                .Replace("Middle Mouse", "MMB")
+                                .Replace("Keypad Enter", "NumEnt")
+                                .Replace("Left Shift", "LShift")
+                                .Replace("Mouse X2", "Mouse5")
+                                .Replace("Mouse X1", "Mouse4");
+                            if (label.Length == 0) continue;
+                            var sz = TextRenderer.MeasureText(g, label, kf, new Size(200, 22), TextFormatFlags.NoPadding);
+                            int pw = Math.Max(26, sz.Width + 14);
+                            if (kx + pw > e.Bounds.Right - 4) break;
+                            var kp = new Rectangle(kx, e.Bounds.Top + 4, pw, e.Bounds.Height - 8);
+                            bool isNone = label.Equals("None", StringComparison.OrdinalIgnoreCase);
+                            using (var path = DeviceBadge.RoundedRect(kp, 5))
+                            using (var kb = new SolidBrush(isNone ? Color.FromArgb(24, 255, 255, 255) : Color.FromArgb(selected ? 64 : 38, Accent)))
+                            using (var kpen = new Pen(isNone ? CardBorder : Color.FromArgb(selected ? 180 : 105, Accent), 1f))
+                            {
+                                g.FillPath(kb, path);
+                                g.DrawPath(kpen, path);
+                            }
+                            TextRenderer.DrawText(g, label, kf, kp, isNone ? TextMuted : (selected ? Color.White : AccentSoft),
+                                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                            kx += pw + 5;
                         }
-                        TextRenderer.DrawText(g, label, kf, kp, isNone ? TextMuted : (selected ? Color.White : AccentSoft),
-                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                        kx += pw + 5;
                     }
                 }
             };
@@ -1665,10 +1723,14 @@ namespace Ps2NativeLauncher
                 using (var path = DeviceBadge.RoundedRect(new Rectangle(0, 0, mouseBox.Width - 1, mouseBox.Height - 1), 8))
                 using (var pen = new Pen(CardBorder, 1f))
                     e.Graphics.DrawPath(pen, path);
-                TextRenderer.DrawText(e.Graphics, "MOUSE-AS-STICK", new Font("Segoe UI", 7.2f, FontStyle.Bold),
-                    new Point(12, 7), AccentSoft, TextFormatFlags.NoPrefix);
-                TextRenderer.DrawText(e.Graphics, "Reserved keys: F1 · F2 · F5 · F8 · F9 · F11",
-                    new Font("Segoe UI", 7.2f), new Point(268, 7), TextMuted, TextFormatFlags.NoPrefix);
+                using (var mf1 = new Font("Segoe UI", 7.2f, FontStyle.Bold))
+                using (var mf2 = new Font("Segoe UI", 7.2f))
+                {
+                    TextRenderer.DrawText(e.Graphics, "MOUSE-AS-STICK", mf1,
+                        new Point(12, 7), AccentSoft, TextFormatFlags.NoPrefix);
+                    TextRenderer.DrawText(e.Graphics, "Reserved keys: F1 · F2 · F5 · F8 · F9 · F11",
+                        mf2, new Point(268, 7), TextMuted, TextFormatFlags.NoPrefix);
+                }
             };
             AddLabel(mouseBox, "Stick:", 12, 31);
             _mouseStickBox = AddCombo(mouseBox, 52, 27, 74, new[] { "off", "left", "right" });
@@ -1748,36 +1810,38 @@ namespace Ps2NativeLauncher
                 // Header
                 using (var hb = new SolidBrush(HeaderBg))
                     g.FillRectangle(hb, 1, 1, padTable.Width - 2, 24);
-                var hf = new Font("Segoe UI", 7.6f, FontStyle.Bold);
-                TextRenderer.DrawText(g, "PS2 BUTTON", hf, new Rectangle(10, 1, 118, 24), AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                TextRenderer.DrawText(g, "CONTROLLER", hf, new Rectangle(146, 1, 110, 24), AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                int rowY = 26;
-                int rowStep = 24;
-                var lf = new Font("Segoe UI Symbol", 8.2f, FontStyle.Bold);
-                var rf = new Font("Segoe UI", 8.0f, FontStyle.Bold);
-                for (int i = 0; i < padRows.Length; i++)
+                using (var hf = new Font("Segoe UI", 7.6f, FontStyle.Bold))
+                using (var lf = new Font("Segoe UI Symbol", 8.2f, FontStyle.Bold))
+                using (var rf = new Font("Segoe UI", 8.0f, FontStyle.Bold))
                 {
-                    if (i % 2 == 1)
+                    TextRenderer.DrawText(g, "PS2 BUTTON", hf, new Rectangle(10, 1, 118, 24), AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    TextRenderer.DrawText(g, "CONTROLLER", hf, new Rectangle(146, 1, 110, 24), AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    int rowY = 26;
+                    int rowStep = 24;
+                    for (int i = 0; i < padRows.Length; i++)
                     {
-                        using (var alt = new SolidBrush(Color.FromArgb(14, 255, 255, 255)))
-                            g.FillRectangle(alt, 1, rowY, padTable.Width - 2, rowStep);
+                        if (i % 2 == 1)
+                        {
+                            using (var alt = new SolidBrush(Color.FromArgb(14, 255, 255, 255)))
+                                g.FillRectangle(alt, 1, rowY, padTable.Width - 2, rowStep);
+                        }
+                        Color tint = ColorTranslator.FromHtml("#" + padRows[i][2]);
+                        TextRenderer.DrawText(g, padRows[i][0], lf, new Rectangle(10, rowY, 118, rowStep), tint,
+                            TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix);
+                        TextRenderer.DrawText(g, "↔", rf, new Rectangle(124, rowY, 18, rowStep), TextMuted,
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                        var pill = new Rectangle(145, rowY + 3, 108, rowStep - 6);
+                        using (var pp = DeviceBadge.RoundedRect(pill, 4))
+                        using (var pb = new SolidBrush(Color.FromArgb(30, tint)))
+                        using (var ppen = new Pen(Color.FromArgb(90, tint), 1f))
+                        {
+                            g.FillPath(pb, pp);
+                            g.DrawPath(ppen, pp);
+                        }
+                        TextRenderer.DrawText(g, padRows[i][1], rf, pill, TextMain,
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                        rowY += rowStep;
                     }
-                    Color tint = ColorTranslator.FromHtml("#" + padRows[i][2]);
-                    TextRenderer.DrawText(g, padRows[i][0], lf, new Rectangle(10, rowY, 118, rowStep), tint,
-                        TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix);
-                    TextRenderer.DrawText(g, "↔", rf, new Rectangle(124, rowY, 18, rowStep), TextMuted,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                    var pill = new Rectangle(145, rowY + 3, 108, rowStep - 6);
-                    using (var pp = DeviceBadge.RoundedRect(pill, 4))
-                    using (var pb = new SolidBrush(Color.FromArgb(30, tint)))
-                    using (var ppen = new Pen(Color.FromArgb(90, tint), 1f))
-                    {
-                        g.FillPath(pb, pp);
-                        g.DrawPath(ppen, pp);
-                    }
-                    TextRenderer.DrawText(g, padRows[i][1], rf, pill, TextMain,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                    rowY += rowStep;
                 }
             };
             stickCard.Controls.Add(padTable);
@@ -1794,12 +1858,16 @@ namespace Ps2NativeLauncher
                 using (var pp = DeviceBadge.RoundedRect(new Rectangle(0, 0, tipBox.Width - 1, tipBox.Height - 1), 6))
                 using (var pen = new Pen(CardBorder, 1f))
                     e.Graphics.DrawPath(pen, pp);
-                TextRenderer.DrawText(e.Graphics, "Quick Menu:  Select + Start  or  Guide",
-                    new Font("Segoe UI", 7.8f, FontStyle.Bold), new Rectangle(8, 4, 248, 18), AccentSoft,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                TextRenderer.DrawText(e.Graphics, "Auto-detect SDL2  •  Stick 1 = P1  •  Stick 2 = P2",
-                    new Font("Segoe UI", 7.2f), new Rectangle(8, 21, 248, 17), TextMuted,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                using (var tf1 = new Font("Segoe UI", 7.8f, FontStyle.Bold))
+                using (var tf2 = new Font("Segoe UI", 7.2f))
+                {
+                    TextRenderer.DrawText(e.Graphics, "Quick Menu:  Select + Start  or  Guide",
+                        tf1, new Rectangle(8, 4, 248, 18), AccentSoft,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    TextRenderer.DrawText(e.Graphics, "Auto-detect SDL2  •  Stick 1 = P1  •  Stick 2 = P2",
+                        tf2, new Rectangle(8, 21, 248, 17), TextMuted,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                }
             };
             stickCard.Controls.Add(tipBox);
 
@@ -1872,11 +1940,10 @@ namespace Ps2NativeLauncher
                 {
                     int y = 16 + i * 30;
                     dlg.Controls.Add(new Label { Text = padDefs[i][1], Location = new Point(20, y + 4), AutoSize = true, ForeColor = TextMain });
-                    var cb = new ComboBox
+                    var cb = new ThemedCombo
                     {
-                        Location = new Point(210, y), Width = 215,
-                        DropDownStyle = ComboBoxStyle.DropDownList,
-                        BackColor = InputBg, ForeColor = TextMain, FlatStyle = FlatStyle.Flat
+                        Location = new Point(210, y), Width = 215, Height = 25,
+                        BoxBg = InputBg, BoxBorder = CardBorder, BoxHover = AccentB, BoxText = TextMain, BoxAccent = Accent
                     };
                     cb.Items.AddRange(sdlButtons);
                     string val = current.ContainsKey(padDefs[i][0]) ? current[padDefs[i][0]] : padDefs[i][2];
@@ -1914,11 +1981,79 @@ namespace Ps2NativeLauncher
             }
         }
 
+        private void ApplyDarkScroll(Control c)
+        {
+            if (c == null) return;
+            c.HandleCreated += (s, e) => { try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { } };
+        }
+
+        private void ShowInGameCodesDialog()
+        {
+            if (string.IsNullOrWhiteSpace(_inGameCodesText)) return;
+            using (var dlg = new Form())
+            {
+                dlg.Text = (_manifest.title ?? "Game") + " - Built-In Cheat Codes & Notes";
+                dlg.Size = new Size(560, 460);
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.BackColor = BgDark;
+                dlg.ForeColor = TextMain;
+
+                var tb = new TextBox
+                {
+                    Location = new Point(16, 16),
+                    Size = new Size(512, 344),
+                    Multiline = true,
+                    ReadOnly = true,
+                    ScrollBars = ScrollBars.Vertical,
+                    BackColor = InputBg,
+                    ForeColor = TextMain,
+                    BorderStyle = BorderStyle.FixedSingle,
+                    Font = new Font("Consolas", 9.0f),
+                    Text = _inGameCodesText
+                };
+                tb.SelectionStart = 0;
+                tb.SelectionLength = 0;
+                ApplyDarkScroll(tb);
+                dlg.Controls.Add(tb);
+
+                var copyBtn = new RoundButton("Copy All", 16, 372, 130, 36)
+                { CornerRadius = 8, IsGradient = true, ColorA = Accent, ColorB = AccentB, TextCol = AccentText, Font = new Font("Segoe UI", 9.0f, FontStyle.Bold) };
+                copyBtn.Click += (s, e) => { try { Clipboard.SetText(_inGameCodesText); copyBtn.Text = "Copied!"; } catch { } };
+
+                var closeBtn = CreateSecondaryButton("Close", 434, 372, 94, 36);
+                closeBtn.Click += (s, e) => dlg.Close();
+
+                dlg.Controls.Add(copyBtn);
+                dlg.Controls.Add(closeBtn);
+                dlg.ShowDialog(this);
+            }
+        }
+
         private void BuildCheatsPage(Control parent)
         {
             _cheatsPage = new Panel { Dock = DockStyle.Fill, BackColor = BgDark };
 
             var listCard = CreateCard(22, 16, 404, 490, "Active Cheats (game\\cheats.pnach)");
+            foreach (Control c in listCard.Controls)
+                if (c is Label) { _cheatCardHeadingLbl = (Label)c; break; }
+
+            _viewCodesBtn = new RoundButton("In-Game Codes", 274, 8, 116, 25)
+            {
+                CornerRadius = 7,
+                IsGradient = true,
+                ColorA = Accent,
+                ColorB = AccentB,
+                TextCol = AccentText,
+                Font = new Font("Segoe UI", 7.8f, FontStyle.Bold),
+                Visible = false
+            };
+            _viewCodesBtn.Click += (s, e) => ShowInGameCodesDialog();
+            listCard.Controls.Add(_viewCodesBtn);
+            _viewCodesBtn.BringToFront();
+
             _cheatList = new CheckedListBox
             {
                 Location = new Point(14, 40),
@@ -1929,6 +2064,7 @@ namespace Ps2NativeLauncher
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = new Font("Segoe UI", 9.5f)
             };
+            ApplyDarkScroll(_cheatList);
             _cheatList.ItemCheck += (s, e) =>
             {
                 if (_loadingCheats) return;
@@ -1937,25 +2073,41 @@ namespace Ps2NativeLauncher
                     if (e.Index >= 0 && e.Index < _cheats.Count)
                     {
                         _cheats[e.Index].Enabled = _cheatList.GetItemChecked(e.Index);
-                        SaveCheats();
+                        SaveDisabledCheatsOnly();
                     }
                 }));
             };
             _cheatList.SelectedIndexChanged += (s, e) => ShowSelectedCheat();
             listCard.Controls.Add(_cheatList);
 
-            var enAllBtn = CreateSecondaryButton("Enable All", 14, 412, 92, 32);
-            enAllBtn.Click += (s, e) => SetAllCheats(true);
-            var disAllBtn = CreateSecondaryButton("Disable All", 112, 412, 92, 32);
-            disAllBtn.Click += (s, e) => SetAllCheats(false);
+            _inGameCodesBox = new TextBox
+            {
+                Location = new Point(14, 40),
+                Size = new Size(376, 360),
+                Multiline = true,
+                ReadOnly = true,
+                ScrollBars = ScrollBars.Vertical,
+                BackColor = InputBg,
+                ForeColor = TextMain,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Consolas", 8.8f),
+                Visible = false
+            };
+            ApplyDarkScroll(_inGameCodesBox);
+            listCard.Controls.Add(_inGameCodesBox);
+
+            _enAllCheatsBtn = CreateSecondaryButton("Enable All", 14, 412, 92, 32);
+            _enAllCheatsBtn.Click += (s, e) => SetAllCheats(true);
+            _disAllCheatsBtn = CreateSecondaryButton("Disable All", 112, 412, 92, 32);
+            _disAllCheatsBtn.Click += (s, e) => SetAllCheats(false);
             var impBtn = CreateSecondaryButton("Import .pnach", 210, 412, 102, 32);
             impBtn.Click += (s, e) => ImportPnachFile();
-            var delBtn = CreateSecondaryButton("Delete", 318, 412, 72, 32);
-            delBtn.Click += (s, e) => DeleteSelectedCheat();
-            listCard.Controls.Add(enAllBtn);
-            listCard.Controls.Add(disAllBtn);
+            _delCheatBtn = CreateSecondaryButton("Delete", 318, 412, 72, 32);
+            _delCheatBtn.Click += (s, e) => DeleteSelectedCheat();
+            listCard.Controls.Add(_enAllCheatsBtn);
+            listCard.Controls.Add(_disAllCheatsBtn);
             listCard.Controls.Add(impBtn);
-            listCard.Controls.Add(delBtn);
+            listCard.Controls.Add(_delCheatBtn);
 
             AddHint(listCard, "Cheats can also be toggled live in-game via F1 -> Cheats.", 14, 456);
             _cheatsPage.Controls.Add(listCard);
@@ -1981,6 +2133,7 @@ namespace Ps2NativeLauncher
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = new Font("Consolas", 9f)
             };
+            ApplyDarkScroll(_cheatCodeBox);
             addCard.Controls.Add(_cheatCodeBox);
 
             _cheatInfoLbl = new Label
@@ -1995,18 +2148,15 @@ namespace Ps2NativeLauncher
             };
             addCard.Controls.Add(_cheatInfoLbl);
 
-            var addBtn = new Button
+            var addBtn = new RoundButton("Save / Add Cheat", 14, 402, 180, 36)
             {
-                Text = "Save / Add Cheat",
-                Location = new Point(14, 402),
-                Size = new Size(180, 36),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Accent,
-                ForeColor = AccentText,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                Cursor = Cursors.Hand
+                CornerRadius = 9,
+                IsGradient = true,
+                ColorA = Accent,
+                ColorB = AccentB,
+                TextCol = AccentText,
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
             };
-            addBtn.FlatAppearance.BorderSize = 0;
             addBtn.Click += (s, e) => AddOrUpdateCheat();
             addCard.Controls.Add(addBtn);
 
@@ -2140,7 +2290,7 @@ namespace Ps2NativeLauncher
             int total = _cheats.Count;
             if (total == 0)
             {
-                _tabCheatsBtn.Text = "Cheats";
+                _tabCheatsBtn.Text = !string.IsNullOrWhiteSpace(_inGameCodesText) ? "Cheats (Codes)" : "Cheats";
             }
             else
             {
@@ -2177,6 +2327,16 @@ namespace Ps2NativeLauncher
             _pollTimer = new Timer { Interval = 450 };
             _pollTimer.Tick += (s, e) => UpdateDeviceIndicators();
             _pollTimer.Start();
+        }
+
+        private static string StripTagVer(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            string lower = s.Trim().ToLowerInvariant();
+            int vIdx = lower.LastIndexOf("-v");
+            if (vIdx > 0 && vIdx + 2 < lower.Length && char.IsDigit(lower[vIdx + 2]))
+                return lower.Substring(0, vIdx);
+            return lower;
         }
 
         private void CheckForUpdatesAsync()
@@ -2230,8 +2390,10 @@ namespace Ps2NativeLauncher
                         catch { }
                     }
 
+                    string localBase = StripTagVer(localTag);
                     string myTitle = Regex.Replace((_manifest.title ?? "").ToLowerInvariant(), "[^a-z0-9]", "");
-                    string gameUrl = null, hubUrl = null;
+                    string gameUrl = null, gameDl = null, gameTag = null, gameUpd = null, hubUrl = null;
+                    long gameSize = 0;
                     bool gameNewer = false, hubNewer = false;
 
                     foreach (var item in arr)
@@ -2240,7 +2402,7 @@ namespace Ps2NativeLauncher
                         if (d == null) continue;
                         string tag = d.ContainsKey("tag_name") ? Convert.ToString(d["tag_name"]) : "";
                         string html = d.ContainsKey("html_url") ? Convert.ToString(d["html_url"]) : "";
-                        string updated = "";
+                        string dl = "", updated = "";
                         long remSize = 0;
                         if (d.ContainsKey("assets"))
                         {
@@ -2254,6 +2416,7 @@ namespace Ps2NativeLauncher
                                     string an = ad.ContainsKey("name") ? Convert.ToString(ad["name"]) : "";
                                     if (an.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                                     {
+                                        dl = ad.ContainsKey("browser_download_url") ? Convert.ToString(ad["browser_download_url"]) : "";
                                         updated = ad.ContainsKey("updated_at") ? Convert.ToString(ad["updated_at"]) : "";
                                         if (ad.ContainsKey("size")) long.TryParse(Convert.ToString(ad["size"]), out remSize);
                                         break;
@@ -2266,19 +2429,48 @@ namespace Ps2NativeLauncher
 
                         if (tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase))
                         {
-                            string hubExe = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(_baseDir.TrimEnd('\\', '/'))) ?? "", "PS2 Native Hub.exe");
-                            if (!File.Exists(hubExe)) hubExe = Path.Combine(_baseDir, "PS2 Native Hub.exe");
+                            string hubRoot = Path.GetDirectoryName(Path.GetDirectoryName(_baseDir.TrimEnd('\\', '/'))) ?? "";
+                            string hubExe = Path.Combine(hubRoot, "PS2 Native Hub.exe");
+                            if (!File.Exists(hubExe)) { hubRoot = _baseDir; hubExe = Path.Combine(_baseDir, "PS2 Native Hub.exe"); }
                             if (File.Exists(hubExe))
                             {
-                                DateTime hubLocal = File.GetLastWriteTimeUtc(hubExe);
-                                if (remUtc > hubLocal.AddMinutes(10)) { hubNewer = true; hubUrl = html; }
+                                string svPath = Path.Combine(hubRoot, ".hub_self_version.json");
+                                if (File.Exists(svPath))
+                                {
+                                    try
+                                    {
+                                        var sv = js.DeserializeObject(File.ReadAllText(svPath, Encoding.UTF8)) as Dictionary<string, object>;
+                                        if (sv != null)
+                                        {
+                                            string svTag = sv.ContainsKey("tag") ? Convert.ToString(sv["tag"]) : "";
+                                            string svUpd = sv.ContainsKey("updatedAt") ? Convert.ToString(sv["updatedAt"]) : "";
+                                            long svSz = 0; if (sv.ContainsKey("size")) long.TryParse(Convert.ToString(sv["size"]), out svSz);
+                                            if (!string.Equals(svTag, tag, StringComparison.OrdinalIgnoreCase) ||
+                                                (svSz > 0 && remSize > 0 && svSz != remSize) ||
+                                                (!string.IsNullOrEmpty(svUpd) && !string.Equals(svUpd, updated, StringComparison.OrdinalIgnoreCase)))
+                                            {
+                                                hubNewer = true; hubUrl = html;
+                                            }
+                                        }
+                                    }
+                                    catch { }
+                                }
+                                else
+                                {
+                                    DateTime hubLocal = File.GetLastWriteTimeUtc(hubExe);
+                                    if (remUtc > hubLocal.AddMinutes(10)) { hubNewer = true; hubUrl = html; }
+                                }
                             }
                             continue;
                         }
 
-                        string normTag = Regex.Replace(tag.ToLowerInvariant(), "[^a-z0-9]", "");
-                        bool isMyGame = (!string.IsNullOrEmpty(localTag) && string.Equals(tag, localTag, StringComparison.OrdinalIgnoreCase))
-                            || (!string.IsNullOrEmpty(myTitle) && normTag.StartsWith(myTitle));
+                        string remBase = StripTagVer(tag);
+                        bool isMyGame;
+                        if (!string.IsNullOrEmpty(localBase))
+                            isMyGame = string.Equals(remBase, localBase, StringComparison.OrdinalIgnoreCase);
+                        else
+                            isMyGame = !string.IsNullOrEmpty(myTitle) &&
+                                       string.Equals(Regex.Replace(remBase, "[^a-z0-9]", ""), myTitle, StringComparison.OrdinalIgnoreCase);
                         if (!isMyGame) continue;
 
                         if (!string.IsNullOrEmpty(localTag))
@@ -2293,12 +2485,20 @@ namespace Ps2NativeLauncher
                             {
                                 gameNewer = true;
                                 gameUrl = html;
+                                gameDl = dl;
+                                gameTag = tag;
+                                gameUpd = updated;
+                                gameSize = remSize;
                             }
                         }
                         else if (localExeUtc != DateTime.MinValue && remUtc > localExeUtc.AddMinutes(10))
                         {
                             gameNewer = true;
                             gameUrl = html;
+                            gameDl = dl;
+                            gameTag = tag;
+                            gameUpd = updated;
+                            gameSize = remSize;
                         }
                     }
 
@@ -2307,14 +2507,20 @@ namespace Ps2NativeLauncher
                         BeginInvoke((Action)(() =>
                         {
                             if (IsDisposed || _updateBtn == null) return;
+                            _isGameUpdate = gameNewer;
                             if (gameNewer)
                             {
                                 _updateUrl = gameUrl;
+                                _updateDownloadUrl = gameDl;
+                                _updateTag = gameTag;
+                                _updateRemoteTime = gameUpd;
+                                _updateRemoteSize = gameSize;
                                 _updateBtn.Text = "Game Update!";
                             }
                             else
                             {
                                 _updateUrl = hubUrl;
+                                _updateDownloadUrl = null;
                                 _updateBtn.Text = "Hub Update!";
                             }
                             _updateBtn.Visible = true;
@@ -2323,6 +2529,143 @@ namespace Ps2NativeLauncher
                 }
                 catch { }
             });
+        }
+
+        private void StartGameSelfUpdate()
+        {
+            if (_selfUpdating || string.IsNullOrEmpty(_updateDownloadUrl)) return;
+            _selfUpdating = true;
+            _updateBtn.Enabled = false;
+            _updateBtn.Text = "Updating...";
+
+            string tempZip = Path.Combine(Path.GetTempPath(), "ps2game_upd_" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".zip");
+            string tempDir = Path.Combine(Path.GetTempPath(), "ps2game_upd_dir_" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            string exePath = Application.ExecutablePath;
+            try { System.Net.ServicePointManager.SecurityProtocol = (System.Net.SecurityProtocolType)3072 | System.Net.SecurityProtocolType.Tls11 | System.Net.SecurityProtocolType.Tls; } catch { }
+
+            var wc = new System.Net.WebClient();
+            wc.Headers.Add("User-Agent", "PS2NativeLauncher-RickyDzm/1.0");
+            wc.DownloadProgressChanged += (s, ev) =>
+            {
+                if (IsDisposed) return;
+                BeginInvoke((Action)(() => { if (!IsDisposed) _updateBtn.Text = "Update " + ev.ProgressPercentage + "%"; }));
+            };
+            wc.DownloadFileCompleted += (s, ev) =>
+            {
+                wc.Dispose();
+                if (ev.Error != null || ev.Cancelled)
+                {
+                    try { if (File.Exists(tempZip)) File.Delete(tempZip); } catch { }
+                    if (!IsDisposed)
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            _selfUpdating = false;
+                            _updateBtn.Enabled = true;
+                            _updateBtn.Text = "Game Update!";
+                            if (ev.Error != null)
+                                MessageBox.Show("Update gagal: " + ev.Error.Message + "\n\nMembuka halaman release di browser.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            if (!string.IsNullOrEmpty(_updateUrl))
+                                try { Process.Start(new ProcessStartInfo { FileName = _updateUrl, UseShellExecute = true }); } catch { }
+                        }));
+                    }
+                    return;
+                }
+
+                System.Threading.Tasks.Task.Run(() =>
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(tempDir);
+                        string baseFull = Path.GetFullPath(tempDir);
+                        if (!baseFull.EndsWith(Path.DirectorySeparatorChar.ToString())) baseFull += Path.DirectorySeparatorChar;
+                        using (var archive = ZipFile.OpenRead(tempZip))
+                        {
+                            foreach (var entry in archive.Entries)
+                            {
+                                if (string.IsNullOrEmpty(entry.Name)) continue;
+                                string rel = entry.FullName;
+                                int slash = rel.IndexOfAny(new[] { '/', '\\' });
+                                if (slash > 0) rel = rel.Substring(slash + 1);
+                                if (string.IsNullOrEmpty(rel)) continue;
+                                string norm = rel.Replace('\\', '/').TrimStart('/').ToLowerInvariant();
+                                if ((norm == "launcher_settings.json" || norm == "game/keys.ini" || norm == "game/cheats_disabled.txt") &&
+                                    File.Exists(Path.Combine(_baseDir, rel)))
+                                    continue;
+                                string fullDest = Path.GetFullPath(Path.Combine(baseFull, rel));
+                                if (!fullDest.StartsWith(baseFull, StringComparison.OrdinalIgnoreCase)) continue;
+                                string parent = Path.GetDirectoryName(fullDest);
+                                if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+                                entry.ExtractToFile(fullDest, true);
+                            }
+                        }
+                        try
+                        {
+                            var hv = new Dictionary<string, object>
+                            {
+                                { "tag", _updateTag ?? "" },
+                                { "updatedAt", _updateRemoteTime ?? "" },
+                                { "size", _updateRemoteSize }
+                            };
+                            File.WriteAllText(Path.Combine(_baseDir, ".hub_version.json"), _json.Serialize(hv), new UTF8Encoding(false));
+                            string cachePath = Path.Combine(_baseDir, ".launcher_update_cache.json");
+                            if (File.Exists(cachePath)) File.Delete(cachePath);
+                        }
+                        catch { }
+
+                        BeginInvoke((Action)(() =>
+                        {
+                            try
+                            {
+                                var psi = new ProcessStartInfo
+                                {
+                                    FileName = "powershell.exe",
+                                    Arguments = "-NoProfile -WindowStyle Hidden -Command \"" +
+                                        "Start-Sleep -Milliseconds 900; " +
+                                        "for ($i = 0; $i -lt 15; $i++) { " +
+                                        "  try { Copy-Item -Recurse -Force -Path (Join-Path $env:UPD_SRC '*') -Destination $env:UPD_DST -ErrorAction Stop; break } " +
+                                        "  catch { Start-Sleep -Milliseconds 600 } " +
+                                        "} " +
+                                        "Start-Process -FilePath $env:UPD_EXE; " +
+                                        "Remove-Item -Force -LiteralPath $env:UPD_ZIP -ErrorAction SilentlyContinue; " +
+                                        "Remove-Item -Recurse -Force -LiteralPath $env:UPD_SRC -ErrorAction SilentlyContinue\"",
+                                    CreateNoWindow = true,
+                                    UseShellExecute = false
+                                };
+                                psi.EnvironmentVariables["UPD_SRC"] = tempDir;
+                                psi.EnvironmentVariables["UPD_DST"] = _baseDir.TrimEnd('\\', '/');
+                                psi.EnvironmentVariables["UPD_EXE"] = exePath;
+                                psi.EnvironmentVariables["UPD_ZIP"] = tempZip;
+                                Process.Start(psi);
+                                Application.Exit();
+                            }
+                            catch (Exception ex)
+                            {
+                                _selfUpdating = false;
+                                _updateBtn.Enabled = true;
+                                _updateBtn.Text = "Game Update!";
+                                MessageBox.Show("Gagal menerapkan update: " + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            }
+                        }));
+                    }
+                    catch (Exception ex)
+                    {
+                        try { if (File.Exists(tempZip)) File.Delete(tempZip); } catch { }
+                        try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
+                        if (!IsDisposed)
+                        {
+                            BeginInvoke((Action)(() =>
+                            {
+                                _selfUpdating = false;
+                                _updateBtn.Enabled = true;
+                                _updateBtn.Text = "Game Update!";
+                                MessageBox.Show("Extract update gagal: " + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            }));
+                        }
+                    }
+                });
+            };
+            wc.DownloadFileAsync(new Uri(_updateDownloadUrl), tempZip);
         }
 
         private void UpdateDeviceIndicators()
@@ -2347,59 +2690,77 @@ namespace Ps2NativeLauncher
             }
         }
 
-        protected override void OnKeyDown(KeyEventArgs e)
+        public bool PreFilterMessage(ref Message m)
         {
-            _lastKeyTime = DateTime.UtcNow;
-            if (_capturing && _controlsPage.Visible)
+            if (IsDisposed) return false;
+            int msg = m.Msg;
+            if (msg == 0x0100 || msg == 0x0104) _lastKeyTime = DateTime.UtcNow;
+            else if (msg == 0x0201 || msg == 0x0204 || msg == 0x0207 || msg == 0x020B || msg == 0x020A) _lastMouseTime = DateTime.UtcNow;
+
+            if (_swallowMouseUpMsg != 0 && msg == _swallowMouseUpMsg)
             {
-                e.Handled = true;
-                e.SuppressKeyPress = true;
-                if (e.KeyCode == Keys.Escape && (ModifierKeys & Keys.Shift) == 0)
+                _swallowMouseUpMsg = 0;
+                return true;
+            }
+
+            if (!_capturing || _controlsPage == null || !_controlsPage.Visible || !ContainsFocus)
+                return false;
+
+            // Clicking the "Cancel Remap" button itself cancels capture cleanly
+            if (msg == 0x0201 && _captureBtn != null && _captureBtn.IsHandleCreated && m.HWnd == _captureBtn.Handle)
+            {
+                _swallowMouseUpMsg = 0x0202;
+                CancelKeyCapture();
+                return true;
+            }
+
+            if (msg == 0x0100 || msg == 0x0104) // WM_KEYDOWN / WM_SYSKEYDOWN
+            {
+                Keys vk = (Keys)((int)m.WParam.ToInt64() & 0xFFFF);
+                long lp = m.LParam.ToInt64();
+                bool ext = (lp & (1L << 24)) != 0;
+                int scan = (int)((lp >> 16) & 0xFF);
+                if (vk == Keys.Pause)
                 {
-                    // Esc can be bound if not cancelled? Wait: let Right-Click or Esc+Shift cancel, or allow Esc via dedicated button?
-                    // Better: Shift+Esc cancels capture so Esc itself can still be bound to Start!
+                    CancelKeyCapture();
+                    return true;
                 }
-                string name = ToKeymapName(e);
+                string name = ToKeymapNameFromMsg(vk, ext, scan);
                 if (!string.IsNullOrEmpty(name)) AssignCapturedInput(name);
-                return;
+                return true;
             }
-            base.OnKeyDown(e);
-        }
-
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
-            _lastMouseTime = DateTime.UtcNow;
-            if (_capturing && _controlsPage.Visible)
+            if (msg == 0x0201) { _swallowMouseUpMsg = 0x0202; AssignCapturedInput("Left Mouse"); return true; }
+            if (msg == 0x0204) { _swallowMouseUpMsg = 0x0205; AssignCapturedInput("Right Mouse"); return true; }
+            if (msg == 0x0207) { _swallowMouseUpMsg = 0x0208; AssignCapturedInput("Middle Mouse"); return true; }
+            if (msg == 0x020B)
             {
-                string name = ToMouseName(e.Button);
-                if (!string.IsNullOrEmpty(name))
-                {
-                    AssignCapturedInput(name);
-                    return;
-                }
+                int xbtn = (int)((m.WParam.ToInt64() >> 16) & 0xFFFF);
+                _swallowMouseUpMsg = 0x020C;
+                AssignCapturedInput(xbtn == 2 ? "Mouse X2" : "Mouse X1");
+                return true;
             }
-            base.OnMouseDown(e);
-        }
-
-        protected override void OnMouseWheel(MouseEventArgs e)
-        {
-            _lastMouseTime = DateTime.UtcNow;
-            if (_capturing && _controlsPage.Visible)
+            if (msg == 0x020A)
             {
-                AssignCapturedInput(e.Delta > 0 ? "Wheel Up" : "Wheel Down");
-                return;
+                short delta = unchecked((short)((m.WParam.ToInt64() >> 16) & 0xFFFF));
+                if (delta != 0) AssignCapturedInput(delta > 0 ? "Wheel Up" : "Wheel Down");
+                return true;
             }
-            base.OnMouseWheel(e);
+            return false;
         }
 
         private void BeginKeyCapture()
         {
+            if (_capturing)
+            {
+                CancelKeyCapture();
+                return;
+            }
             if (_keyList.SelectedIndices.Count == 0) return;
             _captureRow = _keyList.SelectedIndices[0];
             _capturing = true;
-            _remapPromptLbl.Text = "PRESS ANY KEY OR MOUSE BUTTON (Left/Right/Middle/Side/Wheel) for: " + KeyActions[_captureRow].Label;
+            _remapPromptLbl.Text = "PRESS ANY KEY OR MOUSE BUTTON for [" + KeyActions[_captureRow].Label + "]  •  Click 'Cancel Remap' to abort";
             _remapPromptLbl.ForeColor = WarnOrange;
-            _captureBtn.Text = "Waiting input...";
+            _captureBtn.Text = "Cancel Remap";
             Focus();
         }
 
@@ -2408,7 +2769,7 @@ namespace Ps2NativeLauncher
             if (!_capturing) return;
             _capturing = false;
             _captureRow = -1;
-            _remapPromptLbl.Text = "Select an action and click 'Remap Key/Mouse' (or double-click a row).";
+            _remapPromptLbl.Text = "Select an action and click 'Remap Key / Mouse' (or double-click any row).";
             _remapPromptLbl.ForeColor = TextMuted;
             _captureBtn.Text = "Remap Key / Mouse";
         }
@@ -2473,29 +2834,15 @@ namespace Ps2NativeLauncher
             return name == "F1" || name == "F2" || name == "F5" || name == "F8" || name == "F9" || name == "F11";
         }
 
-        private static string ToMouseName(MouseButtons btn)
+        private static string ToKeymapNameFromMsg(Keys k, bool extended, int scanCode)
         {
-            switch (btn)
-            {
-                case MouseButtons.Left: return "Left Mouse";
-                case MouseButtons.Right: return "Right Mouse";
-                case MouseButtons.Middle: return "Middle Mouse";
-                case MouseButtons.XButton1: return "Mouse X1";
-                case MouseButtons.XButton2: return "Mouse X2";
-                default: return string.Empty;
-            }
-        }
-
-        private static string ToKeymapName(KeyEventArgs e)
-        {
-            Keys k = e.KeyCode;
-            if (k == Keys.LShiftKey || k == Keys.ShiftKey) return "Left Shift";
-            if (k == Keys.RShiftKey) return "Right Shift";
-            if (k == Keys.LControlKey || k == Keys.ControlKey) return "Left Ctrl";
-            if (k == Keys.RControlKey) return "Right Ctrl";
-            if (k == Keys.LMenu || k == Keys.Menu) return "Left Alt";
-            if (k == Keys.RMenu) return "Right Alt";
-            if (k == Keys.Return) return "Enter";
+            if (k == Keys.ShiftKey || k == Keys.LShiftKey || k == Keys.RShiftKey)
+                return (k == Keys.RShiftKey || scanCode == 0x36) ? "Right Shift" : "Left Shift";
+            if (k == Keys.ControlKey || k == Keys.LControlKey || k == Keys.RControlKey)
+                return (k == Keys.RControlKey || extended) ? "Right Ctrl" : "Left Ctrl";
+            if (k == Keys.Menu || k == Keys.LMenu || k == Keys.RMenu)
+                return (k == Keys.RMenu || extended) ? "Right Alt" : "Left Alt";
+            if (k == Keys.Return) return extended ? "Keypad Enter" : "Enter";
             if (k == Keys.Escape) return "Esc";
             if (k == Keys.Back) return "Backspace";
             if (k == Keys.Space) return "Space";
@@ -2514,6 +2861,8 @@ namespace Ps2NativeLauncher
             if (k == Keys.OemPeriod) return "Period";
             if (k == Keys.OemMinus) return "Minus";
             if (k == Keys.Oemplus) return "Equals";
+            if (k == Keys.OemSemicolon) return "Semicolon";
+            if (k >= Keys.NumPad0 && k <= Keys.NumPad9) return "Keypad " + (int)(k - Keys.NumPad0);
             if (k >= Keys.D0 && k <= Keys.D9) return ((char)('0' + (k - Keys.D0))).ToString();
             if (k >= Keys.A && k <= Keys.Z) return k.ToString();
             if (k >= Keys.F1 && k <= Keys.F12) return k.ToString();
@@ -2597,6 +2946,8 @@ namespace Ps2NativeLauncher
         {
             _loadingCheats = true;
             _cheats.Clear();
+            _cheatHeaderLines.Clear();
+            _inGameCodesText = "";
             string gameDir = ResolveSafe(_manifest.gameDir ?? "game");
             string pnachPath = Path.Combine(gameDir, "cheats.pnach");
             string disPath = Path.Combine(gameDir, "cheats_disabled.txt");
@@ -2610,21 +2961,53 @@ namespace Ps2NativeLauncher
 
             if (File.Exists(pnachPath))
             {
-                try { ParsePnachLines(File.ReadAllLines(pnachPath, Encoding.UTF8), disabled); } catch { }
+                try { ParsePnachLines(File.ReadAllLines(pnachPath, Encoding.UTF8), disabled, true); } catch { }
             }
 
+            RebuildInGameCodesPreview();
             RefreshCheatList();
             _loadingCheats = false;
         }
 
-        private void ParsePnachLines(string[] rawLines, HashSet<string> disabled)
+        private void RebuildInGameCodesPreview()
+        {
+            var sb = new StringBuilder();
+            bool hasInterestingCodeDoc = false;
+            foreach (string raw in _cheatHeaderLines)
+            {
+                string t = raw.Trim();
+                if (string.IsNullOrEmpty(t) || t.StartsWith("gametitle=", StringComparison.OrdinalIgnoreCase)) continue;
+                string cleaned = null;
+                if (t.StartsWith("comment=", StringComparison.OrdinalIgnoreCase))
+                    cleaned = raw.Substring(raw.IndexOf('=') + 1);
+                else if (t.StartsWith("//"))
+                {
+                    int sl = raw.IndexOf("//", StringComparison.Ordinal);
+                    cleaned = raw.Substring(sl + 2);
+                    if (cleaned.StartsWith(" ")) cleaned = cleaned.Substring(1);
+                }
+                if (cleaned == null) continue;
+                string low = cleaned.ToLowerInvariant();
+                if (low.Contains("code") || low.Contains("password") || low.Contains("secret") || low.Contains("menu") || low.Contains("safe") || low.Contains("unlock"))
+                    hasInterestingCodeDoc = true;
+                sb.AppendLine(cleaned);
+            }
+            _inGameCodesText = hasInterestingCodeDoc ? sb.ToString().Trim() : "";
+        }
+
+        private void ParsePnachLines(string[] rawLines, HashSet<string> disabled, bool isMainFile)
         {
             CheatSection current = null;
             string pendingComment = null;
             foreach (string raw in rawLines)
             {
                 string line = raw.Trim();
-                if (string.IsNullOrEmpty(line)) continue;
+                if (string.IsNullOrEmpty(line))
+                {
+                    if (isMainFile && current == null && _cheatHeaderLines.Count > 0)
+                        _cheatHeaderLines.Add("");
+                    continue;
+                }
                 if (line.StartsWith("[") && line.EndsWith("]") && line.Length > 2)
                 {
                     string name = line.Substring(1, line.Length - 2).Trim();
@@ -2632,10 +3015,28 @@ namespace Ps2NativeLauncher
                     pendingComment = null;
                     continue;
                 }
-                if (line.StartsWith("//"))
+                if (current == null)
                 {
-                    string cmt = line.Substring(2).Trim();
-                    if (!string.IsNullOrEmpty(cmt)) pendingComment = cmt;
+                    if (isMainFile && (line.StartsWith("gametitle=", StringComparison.OrdinalIgnoreCase) ||
+                                       line.StartsWith("comment=", StringComparison.OrdinalIgnoreCase) ||
+                                       line.StartsWith("//")))
+                    {
+                        _cheatHeaderLines.Add(raw);
+                        continue;
+                    }
+                    if (line.StartsWith("//"))
+                    {
+                        string cmt = line.Substring(2).Trim();
+                        if (!string.IsNullOrEmpty(cmt)) pendingComment = cmt;
+                        continue;
+                    }
+                }
+                else if (line.StartsWith("//") ||
+                         line.StartsWith("author=", StringComparison.OrdinalIgnoreCase) ||
+                         line.StartsWith("description=", StringComparison.OrdinalIgnoreCase) ||
+                         line.StartsWith("comment=", StringComparison.OrdinalIgnoreCase))
+                {
+                    current.MetaLines.Add(raw);
                     continue;
                 }
                 string norm = NormalizeCheatLine(line);
@@ -2675,6 +3076,44 @@ namespace Ps2NativeLauncher
             foreach (var c in _cheats)
                 _cheatList.Items.Add(c.Name, c.Enabled);
             _cheatList.EndUpdate();
+
+            bool hasPnach = _cheats.Count > 0;
+            bool hasGuide = !string.IsNullOrWhiteSpace(_inGameCodesText);
+            if (_inGameCodesBox != null)
+            {
+                if (!hasPnach && hasGuide)
+                {
+                    _cheatList.Visible = false;
+                    _inGameCodesBox.Text = _inGameCodesText;
+                    _inGameCodesBox.SelectionStart = 0;
+                    _inGameCodesBox.SelectionLength = 0;
+                    _inGameCodesBox.Visible = true;
+                    if (_cheatCardHeadingLbl != null) _cheatCardHeadingLbl.Text = "Built-In In-Game Codes (game\\cheats.pnach)";
+                }
+                else
+                {
+                    _inGameCodesBox.Visible = false;
+                    _cheatList.Visible = true;
+                    if (_cheatCardHeadingLbl != null) _cheatCardHeadingLbl.Text = "Active Cheats (game\\cheats.pnach)";
+                }
+            }
+            if (_viewCodesBtn != null) _viewCodesBtn.Visible = hasPnach && hasGuide;
+            if (_enAllCheatsBtn != null) _enAllCheatsBtn.Enabled = hasPnach;
+            if (_disAllCheatsBtn != null) _disAllCheatsBtn.Enabled = hasPnach;
+            if (_delCheatBtn != null) _delCheatBtn.Enabled = hasPnach;
+
+            UpdateCheatsTabBadge();
+        }
+
+        private void SaveDisabledCheatsOnly()
+        {
+            string gameDir = ResolveSafe(_manifest.gameDir ?? "game");
+            if (string.IsNullOrEmpty(gameDir)) return;
+            Directory.CreateDirectory(gameDir);
+            var dis = new StringBuilder();
+            foreach (var c in _cheats)
+                if (c.Lines.Count > 0 && !c.Enabled) dis.AppendLine(c.Name);
+            try { File.WriteAllText(Path.Combine(gameDir, "cheats_disabled.txt"), dis.ToString(), new UTF8Encoding(false)); } catch { }
             UpdateCheatsTabBadge();
         }
 
@@ -2685,8 +3124,16 @@ namespace Ps2NativeLauncher
             Directory.CreateDirectory(gameDir);
 
             var pnach = new StringBuilder();
-            if (!string.IsNullOrWhiteSpace(_manifest.title))
+            if (_cheatHeaderLines.Count > 0)
+            {
+                int lastNonEmpty = _cheatHeaderLines.Count - 1;
+                while (lastNonEmpty >= 0 && string.IsNullOrWhiteSpace(_cheatHeaderLines[lastNonEmpty])) lastNonEmpty--;
+                for (int i = 0; i <= lastNonEmpty; i++) pnach.AppendLine(_cheatHeaderLines[i]);
+            }
+            else if (!string.IsNullOrWhiteSpace(_manifest.title))
+            {
                 pnach.AppendLine("gametitle=" + _manifest.title);
+            }
             var dis = new StringBuilder();
 
             foreach (var c in _cheats)
@@ -2694,6 +3141,7 @@ namespace Ps2NativeLauncher
                 if (c.Lines.Count == 0) continue;
                 pnach.AppendLine();
                 pnach.AppendLine("[" + c.Name + "]");
+                foreach (string ml in c.MetaLines) pnach.AppendLine(ml);
                 foreach (string l in c.Lines) pnach.AppendLine(l);
                 if (!c.Enabled) dis.AppendLine(c.Name);
             }
@@ -2766,7 +3214,7 @@ namespace Ps2NativeLauncher
                 int before = _cheats.Count;
                 try
                 {
-                    ParsePnachLines(File.ReadAllLines(dlg.FileName, Encoding.UTF8), null);
+                    ParsePnachLines(File.ReadAllLines(dlg.FileName, Encoding.UTF8), null, false);
                     _loadingCheats = true;
                     RefreshCheatList();
                     _loadingCheats = false;
@@ -2807,7 +3255,7 @@ namespace Ps2NativeLauncher
                 _cheatList.SetItemChecked(i, enabled);
             }
             _loadingCheats = false;
-            SaveCheats();
+            SaveDisabledCheatsOnly();
             _cheatInfoLbl.Text = enabled ? "All cheats enabled." : "All cheats disabled.";
             _cheatInfoLbl.ForeColor = enabled ? OkGreen : TextMuted;
         }
@@ -2862,6 +3310,7 @@ namespace Ps2NativeLauncher
                     View = View.Details, FullRowSelect = true, GridLines = true,
                     BackColor = InputBg, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle
                 };
+                ApplyDarkScroll(lv);
                 lv.Columns.Add("State File", 220);
                 lv.Columns.Add("Saved", 145);
                 lv.Columns.Add("Size", 82);
@@ -2991,8 +3440,7 @@ namespace Ps2NativeLauncher
 
             if (string.IsNullOrWhiteSpace(s.isoPath) || !File.Exists(ResolveSafe(s.isoPath)))
             {
-                string found = FindFallbackIso();
-                if (!string.IsNullOrEmpty(found)) s.isoPath = found;
+                s.isoPath = FindFallbackIso();
             }
 
             _isoBox.Text = s.isoPath ?? string.Empty;
@@ -3221,7 +3669,15 @@ namespace Ps2NativeLauncher
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && _pollTimer != null) _pollTimer.Dispose();
+            if (disposing)
+            {
+                try { Application.RemoveMessageFilter(this); } catch { }
+                if (_pollTimer != null) { _pollTimer.Dispose(); _pollTimer = null; }
+                if (_keyRowImgList != null) { _keyRowImgList.Dispose(); _keyRowImgList = null; }
+                if (_heroIcon != null) { _heroIcon.Dispose(); _heroIcon = null; }
+                if (_bannerArt != null) { _bannerArt.Dispose(); _bannerArt = null; }
+                if (_creatorLogo != null) { _creatorLogo.Dispose(); _creatorLogo = null; }
+            }
             base.Dispose(disposing);
         }
 

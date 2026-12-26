@@ -170,6 +170,22 @@ if True:
         if u not in gh_urls:
             issues.append(f"[README.md] broken/mismatched download URL: {u}")
 
+    # Check all 26 game branches (clean 3-file tree + valid download URLs)
+    branches = [
+        b for b in subprocess.check_output(
+            ["git", "-C", REPO, "for-each-ref", "--format=%(refname:short)", "refs/heads"], text=True
+        ).splitlines() if b != "main"
+    ]
+    print(f"Game branches checked: {len(branches)}")
+    for b in sorted(branches):
+        files = subprocess.check_output(["git", "-C", REPO, "ls-tree", "-r", "--name-only", b], text=True).splitlines()
+        if sorted(files) != ["README.md", "docs/banner.jpg", "docs/launcher.png"]:
+            warnings.append(f"[branch {b}] unexpected tree files: {files}")
+        b_rm = subprocess.check_output(["git", "-C", REPO, "show", f"{b}:README.md"], text=True, encoding="utf-8", errors="replace")
+        for bu in set(re.findall(r"https://github\.com/RickyDzm/PS-2-NATIVE-PC/releases/download/[^\s\)\"]+", b_rm)):
+            if bu not in gh_urls:
+                issues.append(f"[branch {b} README.md] broken/mismatched download URL: {bu}")
+
 print("\n=== SUMMARY ===")
 print(f"ISSUES:   {len(issues)}")
 for x in issues:

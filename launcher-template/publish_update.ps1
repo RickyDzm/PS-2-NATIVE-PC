@@ -67,7 +67,7 @@ if (-not $SkipHub) {
     Write-Host "[1/4] Compiling PS2 Native Hub.exe ($Version)..." -ForegroundColor Cyan
     $hubNew = "$Root\PS2 Native Hub.new.exe"
     $hubExe = "$Root\PS2 Native Hub.exe"
-    & $Csc /nologo /codepage:65001 /target:winexe /optimize+ "/win32icon:$TplDir\creator_logo.ico" `
+    & $Csc /nologo /codepage:65001 /target:winexe /optimize+ "/win32icon:$TplDir\tools\creator_logo.ico" `
         /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll `
         /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll `
         "/out:$hubNew" "$TplDir\GameHub.cs"
@@ -89,20 +89,26 @@ foreach ($g in $Games) {
     if (-not (Test-Path $gDir)) { continue }
     $built = Join-Path $Repo "build\native-$($g.Slug)\ps2run.exe"
     $dest = Join-Path $gDir "bin\ps2run.exe"
+    $ico = Join-Path $gDir "game\icon.ico"
     if ((Test-Path $built) -and ((-not (Test-Path $dest)) -or ((Get-Item $built).LastWriteTimeUtc -gt (Get-Item $dest).LastWriteTimeUtc))) {
         New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
         Copy-Item -Force $built $dest
-        Write-Host "  Synced newer ps2run.exe -> $($g.Base)\bin\" -ForegroundColor Green
+        if ((Test-Path "$TplDir\tools\set_exe_icon.exe") -and (Test-Path $ico)) {
+            & "$TplDir\tools\set_exe_icon.exe" $dest $ico | Out-Null
+        }
+        Write-Host "  Synced newer ps2run.exe (+ embedded icon) -> $($g.Base)\bin\" -ForegroundColor Green
     }
-    $ico = Join-Path $gDir "game\icon.ico"
     $out = Join-Path $gDir $g.Launcher
     & $Csc /nologo /codepage:65001 /target:winexe /optimize+ "/win32icon:$ico" `
         /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll `
+        /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll `
         "/out:$out" "$TplDir\GameLauncher.cs"
     if ($LASTEXITCODE -ne 0) { throw "Launcher compile failed for $($g.Slug)" }
-    # Keep local .hub_version.json in sync so PS2 Native Hub immediately displays the built version
-    $verJson = @{ tag = "$($g.TagBase)-$Version"; updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); size = 0 } | ConvertTo-Json -Compress
-    [System.IO.File]::WriteAllText((Join-Path $gDir ".hub_version.json"), $verJson, $Utf8NoBom)
+    $hvPath = Join-Path $gDir ".hub_version.json"
+    if (-not (Test-Path $hvPath)) {
+        $verJson = @{ tag = "$($g.TagBase)-$Version"; name = ""; updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); size = 0 } | ConvertTo-Json -Compress
+        [System.IO.File]::WriteAllText($hvPath, $verJson, $Utf8NoBom)
+    }
 }
 
 Write-Host "[3/4] Packaging $Version ZIPs in $RelDir..." -ForegroundColor Cyan
@@ -131,23 +137,21 @@ if (-not $SkipHub) {
 
 foreach ($g in $Games) {
     $srcRoot = Join-Path $GamesDir $g.Base
-    $templateZip = Get-ChildItem $RelDir -Filter "$($g.Base) v*.zip" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
-    if (-not $templateZip) { continue }
+    if (-not (Test-Path $srcRoot)) { continue }
     $outZip = Join-Path $RelDir "$($g.Base) $Version.zip"
     $tmp = "$outZip.tmp"
-    $zOld = [System.IO.Compression.ZipFile]::OpenRead($templateZip.FullName)
+    if (Test-Path $tmp) { Remove-Item -Force $tmp }
     $zNew = [System.IO.Compression.ZipFile]::Open($tmp, "Create")
     try {
-        foreach ($item in $zOld.Entries) {
-            if ($item.FullName.EndsWith("/")) { continue }
-            $rel = ($item.FullName -split "/", 2)[1]
-            $local = Join-Path $srcRoot ($rel -replace "/", "\")
-            if (Test-Path $local -PathType Leaf) {
-                [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zNew, $local, $item.FullName, "Optimal") | Out-Null
-            }
+        $skipFiles = @(".hub_version.json", ".launcher_update_cache.json", "launcher_settings.json")
+        Get-ChildItem -LiteralPath $srcRoot -Recurse -File | ForEach-Object {
+            $rel = $_.FullName.Substring($srcRoot.Length).TrimStart('\', '/')
+            if ($rel -match '^(?i)saves([\\/]|$)') { return }
+            if ($skipFiles -contains $_.Name.ToLowerInvariant()) { return }
+            $entryName = "$($g.Base)/" + ($rel -replace '\\', '/')
+            [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zNew, $_.FullName, $entryName, "Optimal") | Out-Null
         }
     } finally {
-        $zOld.Dispose()
         $zNew.Dispose()
     }
     Move-Item -Force $tmp $outZip
@@ -189,8 +193,11 @@ if ($Upload) {
             $a = $info.assets[0]
             $PublishedSizes[$tagBase] = Format-Size ([long]$a.size)
             if ($gameFolder -and (Test-Path $gameFolder)) {
-                $verJson = @{ tag = $tag; updatedAt = $a.updated_at; size = [long]$a.size } | ConvertTo-Json -Compress
+                $verJson = @{ tag = $tag; name = $a.name; size = [long]$a.size; updatedAt = $a.updated_at } | ConvertTo-Json -Compress
                 [System.IO.File]::WriteAllText((Join-Path $gameFolder ".hub_version.json"), $verJson, $Utf8NoBom)
+            } elseif ($tagBase -eq "ps2-native-hub") {
+                $selfJson = @{ tag = $tag; name = $a.name; size = [long]$a.size; updatedAt = $a.updated_at } | ConvertTo-Json -Compress
+                [System.IO.File]::WriteAllText((Join-Path $Root ".hub_self_version.json"), $selfJson, $Utf8NoBom)
             }
         }
     }
@@ -214,7 +221,7 @@ if ($Upload) {
     $dirty = (git -C $Repo status --porcelain)
     if (-not $dirty) {
         Write-Host "[5/5] Updating README.md links to $Version across branches..." -ForegroundColor Cyan
-        $readmeBranches = @("main", "black", "bully", "captain-tsubasa", "cars-race-o-rama", "crash-bandicoot-wrath-of-cortex", "crash-tag-team-racing", "digimon-rumble-arena-2", "sengoku-basara-2-heroes", "the-incredibles", "the-simpsons-game", "the-warriors", "ben-10-cosmic-destruction")
+        $readmeBranches = @("main") + ($Games | ForEach-Object { if ($_.Slug -eq "crash-wrath-of-cortex") { "crash-bandicoot-wrath-of-cortex" } else { $_.Slug } })
         $utf8 = New-Object System.Text.UTF8Encoding($false)
         foreach ($b in $readmeBranches) {
             git -C $Repo checkout $b | Out-Null

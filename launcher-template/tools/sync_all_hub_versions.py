@@ -28,4 +28,9 @@ for folder in sorted(os.listdir(games_dir)):
         json.dump({"tag": rel["tag"], "name": rel["name"], "size": rel["size"], "updatedAt": rel["updatedAt"]}, f)
     ok += 1
     print(f"SYNCED {ok:2d}: {folder:<38} -> {rel['tag']} ({rel['size']} bytes)")
+hub_rel = by_base.get("ps2-native-hub")
+if hub_rel:
+    with open(r"D:\PS 2 NATIVE\.hub_self_version.json", "w", encoding="utf-8") as f:
+        json.dump({"tag": hub_rel["tag"], "name": hub_rel["name"], "size": hub_rel["size"], "updatedAt": hub_rel["updatedAt"]}, f)
+    print(f"SYNCED HUB SELF: {hub_rel['tag']} ({hub_rel['size']} bytes)")
 print(f"TOTAL SYNCED: {ok}/{ok}")

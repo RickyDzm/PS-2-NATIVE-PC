@@ -45,6 +45,7 @@ namespace Ps2NativeHub
         public string Title;
         public string Serial;
         public string Tag;
+        public string BonusLabel;
         public string ReleaseTag;
         public string SizeLabel;
         public string DownloadUrl;
@@ -60,6 +61,7 @@ namespace Ps2NativeHub
         public string Title;
         public string Serial;
         public int CheatCount;
+        public string BonusLabel;
         public int StateCount;
         public bool HasMemcard;
         public bool IsInstalled;
@@ -305,12 +307,12 @@ namespace Ps2NativeHub
                         string targetFolder;
                         if (isUpdate && !string.IsNullOrEmpty(Entry.FolderPath) && Directory.Exists(Entry.FolderPath))
                         {
-                            ExtractZipSafe(tempZip, Entry.FolderPath, true);
+                            ExtractZipSafe(tempZip, Entry.FolderPath, true, true);
                             targetFolder = Entry.FolderPath;
                         }
                         else
                         {
-                            string topDir = ExtractZipSafe(tempZip, _gamesDir, false);
+                            string topDir = ExtractZipSafe(tempZip, _gamesDir, false, false);
                             targetFolder = !string.IsNullOrEmpty(topDir) ? Path.Combine(_gamesDir, topDir) : null;
                         }
                         if (!string.IsNullOrEmpty(targetFolder) && Directory.Exists(targetFolder))
@@ -356,7 +358,13 @@ namespace Ps2NativeHub
             wc.DownloadFileAsync(new Uri(Entry.DownloadUrl), tempZip);
         }
 
-        private static string ExtractZipSafe(string zipPath, string destDir, bool stripTopDir)
+        private static bool IsUserConfigPath(string relPath)
+        {
+            string norm = (relPath ?? "").Replace('\\', '/').TrimStart('/').ToLowerInvariant();
+            return norm == "launcher_settings.json" || norm == "game/keys.ini" || norm == "game/cheats_disabled.txt";
+        }
+
+        private static string ExtractZipSafe(string zipPath, string destDir, bool stripTopDir, bool preserveUserConfigs)
         {
             string baseFull = Path.GetFullPath(destDir);
             if (!baseFull.EndsWith(Path.DirectorySeparatorChar.ToString()))
@@ -372,8 +380,10 @@ namespace Ps2NativeHub
                     if (topDir == null && slash > 0) topDir = relName.Substring(0, slash);
                     if (stripTopDir && slash > 0) relName = relName.Substring(slash + 1);
                     if (string.IsNullOrEmpty(relName)) continue;
+                    string checkRel = (!stripTopDir && slash > 0) ? relName.Substring(slash + 1) : relName;
                     string fullDest = Path.GetFullPath(Path.Combine(baseFull, relName));
                     if (!fullDest.StartsWith(baseFull, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (preserveUserConfigs && IsUserConfigPath(checkRel) && File.Exists(fullDest)) continue;
                     string parent = Path.GetDirectoryName(fullDest);
                     if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
                     entry.ExtractToFile(fullDest, true);
@@ -483,8 +493,9 @@ namespace Ps2NativeHub
                     using (var pen = new Pen(rim, 1.1f))
                         g.DrawPath(pen, pp);
                 }
-                TextRenderer.DrawText(g, pillText, new Font("Segoe UI", 7.6f, FontStyle.Bold), pillRect,
-                    Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                using (var pf = new Font("Segoe UI", 7.6f, FontStyle.Bold))
+                    TextRenderer.DrawText(g, pillText, pf, pillRect,
+                        Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }
 
             // Floating icon badge
@@ -511,31 +522,45 @@ namespace Ps2NativeHub
                     using (var rim = new Pen(Color.FromArgb(180, 255, 255, 255), 1.4f))
                         g.DrawPath(rim, ip);
                 }
-                TextRenderer.DrawText(g, "↓", new Font("Segoe UI", 20f, FontStyle.Bold), iconBox,
-                    Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                using (var af = new Font("Segoe UI", 20f, FontStyle.Bold))
+                    TextRenderer.DrawText(g, "↓", af, iconBox,
+                        Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }
 
             // Title & meta line
             float titlePt = Width < 340 ? 10.5f : 12.2f;
-            TextRenderer.DrawText(g, Entry.Title, new Font("Segoe UI", titlePt, FontStyle.Bold),
-                new Rectangle(16, 130, Width - 32, 26), Color.White, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            using (var tf = new Font("Segoe UI", titlePt, FontStyle.Bold))
+                TextRenderer.DrawText(g, Entry.Title, tf,
+                    new Rectangle(16, 130, Width - 32, 26), Color.White, TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
             string meta;
             if (!string.IsNullOrEmpty(_statusOverride))
                 meta = _statusOverride;
             else if (Entry.IsInstalled)
-                meta = string.Format("{0}   •   {1} cheats   •   {2} states",
+            {
+                string cheatPart;
+                if (Entry.CheatCount > 0 && !string.IsNullOrEmpty(Entry.BonusLabel))
+                    cheatPart = Entry.CheatCount + " cheats + " + Entry.BonusLabel;
+                else if (Entry.CheatCount > 0)
+                    cheatPart = Entry.CheatCount + " cheats";
+                else if (!string.IsNullOrEmpty(Entry.BonusLabel))
+                    cheatPart = Entry.BonusLabel;
+                else
+                    cheatPart = "0 cheats";
+                meta = string.Format("{0}   •   {1}   •   {2} states",
                     string.IsNullOrEmpty(Entry.Serial) ? "PS2" : Entry.Serial,
-                    Entry.CheatCount, Entry.StateCount);
+                    cheatPart, Entry.StateCount);
+            }
             else
                 meta = string.Format("{0}   •   {1}   •   Not installed",
                     string.IsNullOrEmpty(Entry.Serial) ? "PS2" : Entry.Serial,
                     string.IsNullOrEmpty(Entry.SizeLabel) ? "Release ZIP" : Entry.SizeLabel);
 
-            TextRenderer.DrawText(g, meta, new Font("Segoe UI", 8.2f),
-                new Rectangle(16, 158, Width - 32, 20),
-                Entry.IsInstalled ? Color.FromArgb(164, 178, 204) : Color.FromArgb(245, 198, 92),
-                TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            using (var mf = new Font("Segoe UI", 8.2f))
+                TextRenderer.DrawText(g, meta, mf,
+                    new Rectangle(16, 158, Width - 32, 20),
+                    Entry.IsInstalled ? Color.FromArgb(164, 178, 204) : Color.FromArgb(245, 198, 92),
+                    TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
     }
 
@@ -553,6 +578,7 @@ namespace Ps2NativeHub
         private readonly string _rootDir;
         private readonly string _gamesDir;
         private readonly string _cachePath;
+        private readonly string _selfVerPath;
         private readonly List<GameEntry> _allGames = new List<GameEntry>();
         private List<RemoteRelease> _remoteReleases = new List<RemoteRelease>();
         private string _hubUpdateUrl;
@@ -569,6 +595,7 @@ namespace Ps2NativeHub
             _rootDir = rootDir;
             _gamesDir = Path.Combine(rootDir, "Games");
             _cachePath = Path.Combine(rootDir, ".hub_catalog_cache.json");
+            _selfVerPath = Path.Combine(rootDir, ".hub_self_version.json");
 
             try
             {
@@ -869,7 +896,7 @@ namespace Ps2NativeHub
                 Serial = "SLUS-21269",
                 Tag = "BLY",
                 ReleaseTag = "bully-v1.2.2",
-                SizeLabel = "36.0 MB",
+                SizeLabel = "36.1 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/bully-v1.2.2/Bully.v1.2.2.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/bully-v1.2.2",
                 AccentA = Color.FromArgb(59, 130, 246),
@@ -881,7 +908,7 @@ namespace Ps2NativeHub
                 Serial = "SLPM-66848",
                 Tag = "SB2",
                 ReleaseTag = "sengoku-basara-2-heroes-v1.2.2",
-                SizeLabel = "42.8 MB",
+                SizeLabel = "42.9 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.2.2/Sengoku.Basara.2.Heroes.v1.2.2.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.2.2",
                 AccentA = Color.FromArgb(230, 57, 70),
@@ -893,7 +920,7 @@ namespace Ps2NativeHub
                 Serial = "SLUS-21665",
                 Tag = "TSG",
                 ReleaseTag = "the-simpsons-game-v1.2.2",
-                SizeLabel = "38.9 MB",
+                SizeLabel = "39.0 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-simpsons-game-v1.2.2/The.Simpsons.Game.v1.2.2.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-simpsons-game-v1.2.2",
                 AccentA = Color.FromArgb(236, 72, 153),
@@ -928,6 +955,7 @@ namespace Ps2NativeHub
                 Title = "Digimon Rumble Arena 2",
                 Serial = "SLUS-21067",
                 Tag = "DRA",
+                BonusLabel = "3 codes",
                 ReleaseTag = "digimon-rumble-arena-2-v1.2.2",
                 SizeLabel = "30.4 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/digimon-rumble-arena-2-v1.2.2/Digimon.Rumble.Arena.2.v1.2.2.zip",
@@ -940,6 +968,7 @@ namespace Ps2NativeHub
                 Title = "Cars: Race-O-Rama",
                 Serial = "SLUS-21883",
                 Tag = "COR",
+                BonusLabel = "6 codes",
                 ReleaseTag = "cars-race-o-rama-v1.2.2",
                 SizeLabel = "29.3 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/cars-race-o-rama-v1.2.2/Cars.Race.O.Rama.v1.2.2.zip",
@@ -952,6 +981,7 @@ namespace Ps2NativeHub
                 Title = "The Incredibles",
                 Serial = "SLUS-20905",
                 Tag = "INC",
+                BonusLabel = "32 codes",
                 ReleaseTag = "the-incredibles-v1.2.2",
                 SizeLabel = "33.3 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-incredibles-v1.2.2/The.Incredibles.v1.2.2.zip",
@@ -964,6 +994,7 @@ namespace Ps2NativeHub
                 Title = "Ben 10: Ultimate Alien",
                 Serial = "SLUS-21938",
                 Tag = "B10",
+                BonusLabel = "5 codes",
                 ReleaseTag = "ben-10-cosmic-destruction-v1.2.2",
                 SizeLabel = "34.3 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ben-10-cosmic-destruction-v1.2.2/Ben.10.Ultimate.Alien.v1.2.2.zip",
@@ -976,6 +1007,7 @@ namespace Ps2NativeHub
                 Title = "Conflict: Global Storm",
                 Serial = "SLES-52573",
                 Tag = "CGS",
+                BonusLabel = "cheat menu",
                 ReleaseTag = "conflict-global-storm-v1.2.2",
                 SizeLabel = "75.4 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/conflict-global-storm-v1.2.2/Conflict.Global.Storm.v1.2.2.zip",
@@ -988,6 +1020,7 @@ namespace Ps2NativeHub
                 Title = "Ratatouille",
                 Serial = "SLUS-21541",
                 Tag = "RAT",
+                BonusLabel = "19 codes",
                 ReleaseTag = "ratatouille-v1.2.2",
                 SizeLabel = "33.3 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ratatouille-v1.2.2/Ratatouille.v1.2.2.zip",
@@ -1000,6 +1033,7 @@ namespace Ps2NativeHub
                 Title = "Toy Story 3",
                 Serial = "SLUS-21931",
                 Tag = "TS3",
+                BonusLabel = "4 codes",
                 ReleaseTag = "toy-story-3-v1.2.2",
                 SizeLabel = "34.2 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.2.2/Toy.Story.3.v1.2.2.zip",
@@ -1012,6 +1046,7 @@ namespace Ps2NativeHub
                 Title = "Up",
                 Serial = "SLUS-21864",
                 Tag = "UP",
+                BonusLabel = "4 codes",
                 ReleaseTag = "up-v1.2.2",
                 SizeLabel = "35.6 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/up-v1.2.2/Up.v1.2.2.zip",
@@ -1024,6 +1059,7 @@ namespace Ps2NativeHub
                 Title = "WALL-E",
                 Serial = "SLUS-21736",
                 Tag = "WLE",
+                BonusLabel = "12 codes",
                 ReleaseTag = "wall-e-v1.2.2",
                 SizeLabel = "32.2 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL-E.v1.2.2.zip",
@@ -1036,6 +1072,7 @@ namespace Ps2NativeHub
                 Title = "Madagascar: Escape 2 Africa",
                 Serial = "SLUS-21840",
                 Tag = "MD2",
+                BonusLabel = "9 codes",
                 ReleaseTag = "madagascar-2-v1.2.2",
                 SizeLabel = "33.8 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-2-v1.2.2/Madagascar.2.v1.2.2.zip",
@@ -1048,6 +1085,7 @@ namespace Ps2NativeHub
                 Title = "Madagascar",
                 Serial = "SLUS-21015",
                 Tag = "MD1",
+                BonusLabel = "3 codes",
                 ReleaseTag = "madagascar-v1.2.2",
                 SizeLabel = "31.2 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.2.2/Madagascar.v1.2.2.zip",
@@ -1072,6 +1110,7 @@ namespace Ps2NativeHub
                 Title = "Jackass: The Game",
                 Serial = "SLUS-21627",
                 Tag = "JKS",
+                BonusLabel = "2 codes",
                 ReleaseTag = "jackass-v1.2.2",
                 SizeLabel = "32.6 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jackass-v1.2.2/Jackass.The.Game.v1.2.2.zip",
@@ -1084,6 +1123,7 @@ namespace Ps2NativeHub
                 Title = "Looney Tunes: Back in Action",
                 Serial = "SLUS-20853",
                 Tag = "LTB",
+                BonusLabel = "8 codes",
                 ReleaseTag = "looney-tunes-v1.2.2",
                 SizeLabel = "27.0 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/looney-tunes-v1.2.2/Looney.Tunes.v1.2.2.zip",
@@ -1096,6 +1136,7 @@ namespace Ps2NativeHub
                 Title = "Mortal Kombat: Shaolin Monks",
                 Serial = "SLUS-21087",
                 Tag = "MKM",
+                BonusLabel = "3 codes",
                 ReleaseTag = "shaolin-monks-v1.2.2",
                 SizeLabel = "30.8 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/shaolin-monks-v1.2.2/Shaolin.Monks.v1.2.2.zip",
@@ -1108,8 +1149,9 @@ namespace Ps2NativeHub
                 Title = "Jimmy Neutron: Boy Genius",
                 Serial = "SLUS-20537",
                 Tag = "JNB",
+                BonusLabel = "1 pass",
                 ReleaseTag = "jimmy-neutron-boy-genius-v1.2.2",
-                SizeLabel = "25.1 MB",
+                SizeLabel = "25.2 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.2.2/Jimmy.Neutron.v1.2.2.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.2.2",
                 AccentA = Color.FromArgb(56, 189, 248),
@@ -1120,6 +1162,7 @@ namespace Ps2NativeHub
                 Title = "SpongeBob SquarePants: The Movie",
                 Serial = "SLUS-20904",
                 Tag = "SBM",
+                BonusLabel = "9 codes",
                 ReleaseTag = "spongebob-the-movie-v1.2.2",
                 SizeLabel = "32.8 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.2.2/SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip",
@@ -1132,6 +1175,7 @@ namespace Ps2NativeHub
                 Title = "Scooby-Doo! and the Spooky Swamp",
                 Serial = "SLUS-21928",
                 Tag = "SDS",
+                BonusLabel = "7 codes",
                 ReleaseTag = "scooby-doo-spooky-swamp-v1.2.2",
                 SizeLabel = "25.7 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/scooby-doo-spooky-swamp-v1.2.2/Scooby-Doo.Spooky.Swamp.v1.2.2.zip",
@@ -1157,7 +1201,7 @@ namespace Ps2NativeHub
                 Serial = "SLUS-21215",
                 Tag = "TWR",
                 ReleaseTag = "the-warriors-v1.2.2",
-                SizeLabel = "53.9 MB",
+                SizeLabel = "54.0 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.2/The.Warriors.v1.2.2.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.2",
                 AccentA = Color.FromArgb(225, 29, 72),
@@ -1313,14 +1357,47 @@ namespace Ps2NativeHub
         {
             _hubUpdateUrl = null;
             _hubUpdateRelease = null;
+            LocalVersionInfo selfVer = null;
+            try
+            {
+                if (File.Exists(_selfVerPath))
+                    selfVer = new JavaScriptSerializer().Deserialize<LocalVersionInfo>(File.ReadAllText(_selfVerPath, Encoding.UTF8));
+            }
+            catch { }
             DateTime localUtc = DateTime.MinValue;
             try { localUtc = File.GetLastWriteTimeUtc(Application.ExecutablePath); } catch { }
             foreach (var r in _remoteReleases)
             {
                 if (!r.Tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase)) continue;
-                DateTime remoteUtc;
-                if (DateTime.TryParse(r.UpdatedAt, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out remoteUtc) &&
-                    localUtc != DateTime.MinValue && remoteUtc > localUtc.AddMinutes(10))
+                bool isNewer = false;
+                if (selfVer != null && !string.IsNullOrEmpty(selfVer.tag))
+                {
+                    bool tagDiff = !string.Equals(r.Tag, selfVer.tag, StringComparison.OrdinalIgnoreCase);
+                    bool sizeDiff = (r.Size > 0 && selfVer.size > 0 && r.Size != selfVer.size);
+                    bool timeDiff = (!string.IsNullOrEmpty(selfVer.updatedAt) && !string.IsNullOrEmpty(r.UpdatedAt) &&
+                                     !string.Equals(r.UpdatedAt, selfVer.updatedAt, StringComparison.OrdinalIgnoreCase));
+                    isNewer = tagDiff || sizeDiff || timeDiff;
+                }
+                else
+                {
+                    DateTime remoteUtc;
+                    if (DateTime.TryParse(r.UpdatedAt, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out remoteUtc) &&
+                        localUtc != DateTime.MinValue)
+                    {
+                        if (remoteUtc > localUtc.AddMinutes(10))
+                            isNewer = true;
+                        else
+                        {
+                            try
+                            {
+                                var js = new JavaScriptSerializer();
+                                File.WriteAllText(_selfVerPath, js.Serialize(new LocalVersionInfo { tag = r.Tag, updatedAt = r.UpdatedAt, size = r.Size }), new UTF8Encoding(false));
+                            }
+                            catch { }
+                        }
+                    }
+                }
+                if (isNewer)
                 {
                     _hubUpdateUrl = r.HtmlUrl;
                     _hubUpdateRelease = r;
@@ -1341,6 +1418,7 @@ namespace Ps2NativeHub
             string tempDir = Path.Combine(Path.GetTempPath(), "ps2hub_self_update_dir");
             string exePath = Application.ExecutablePath;
             string exeDir = Path.GetDirectoryName(exePath) ?? _rootDir;
+            RemoteRelease targetRel = _hubUpdateRelease;
             try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls; } catch { }
 
             var wc = new WebClient();
@@ -1393,37 +1471,51 @@ namespace Ps2NativeHub
                         if (!File.Exists(newExe) || new FileInfo(newExe).Length < 50000)
                             throw new Exception("File PS2 Native Hub.exe tidak ditemukan di dalam ZIP.");
 
+                        try { File.SetLastWriteTimeUtc(newExe, DateTime.UtcNow); } catch { }
+                        try
+                        {
+                            var js = new JavaScriptSerializer();
+                            File.WriteAllText(_selfVerPath, js.Serialize(new LocalVersionInfo
+                            {
+                                tag = targetRel.Tag ?? "",
+                                updatedAt = targetRel.UpdatedAt ?? "",
+                                size = targetRel.Size
+                            }), new UTF8Encoding(false));
+                        }
+                        catch { }
+
                         string newLogo = Path.Combine(Path.GetDirectoryName(newExe) ?? tempDir, "creator_logo.png");
                         string dstLogo = Path.Combine(exeDir, "creator_logo.png");
-                        string batPath = Path.Combine(Path.GetTempPath(), "ps2hub_apply_update.bat");
-                        var sb = new StringBuilder();
-                        sb.AppendLine("@echo off");
-                        sb.AppendLine("ping -n 3 127.0.0.1 >nul");
-                        sb.AppendLine(":retry");
-                        sb.AppendLine("copy /y \"" + newExe + "\" \"" + exePath + "\" >nul 2>nul");
-                        sb.AppendLine("if errorlevel 1 (");
-                        sb.AppendLine("  ping -n 2 127.0.0.1 >nul");
-                        sb.AppendLine("  goto retry");
-                        sb.AppendLine(")");
-                        if (File.Exists(newLogo))
-                            sb.AppendLine("copy /y \"" + newLogo + "\" \"" + dstLogo + "\" >nul 2>nul");
-                        sb.AppendLine("start \"\" \"" + exePath + "\"");
-                        sb.AppendLine("del /q \"" + tempZip + "\" >nul 2>nul");
-                        sb.AppendLine("rmdir /s /q \"" + tempDir + "\" >nul 2>nul");
-                        sb.AppendLine("del /q \"%~f0\" >nul 2>nul");
-                        File.WriteAllText(batPath, sb.ToString(), Encoding.Default);
 
                         BeginInvoke((Action)(() =>
                         {
                             try
                             {
-                                Process.Start(new ProcessStartInfo
+                                var psi = new ProcessStartInfo
                                 {
-                                    FileName = "cmd.exe",
-                                    Arguments = "/c \"" + batPath + "\"",
+                                    FileName = "powershell.exe",
+                                    Arguments = "-NoProfile -WindowStyle Hidden -Command \"" +
+                                        "Start-Sleep -Milliseconds 900; " +
+                                        "for ($i = 0; $i -lt 15; $i++) { " +
+                                        "  try { Copy-Item -Force -LiteralPath $env:HUB_SRC -Destination $env:HUB_DST -ErrorAction Stop; break } " +
+                                        "  catch { Start-Sleep -Milliseconds 600 } " +
+                                        "} " +
+                                        "if ($env:HUB_LOGO_SRC -and (Test-Path -LiteralPath $env:HUB_LOGO_SRC)) { " +
+                                        "  Copy-Item -Force -LiteralPath $env:HUB_LOGO_SRC -Destination $env:HUB_LOGO_DST -ErrorAction SilentlyContinue " +
+                                        "} " +
+                                        "Start-Process -FilePath $env:HUB_DST; " +
+                                        "Remove-Item -Force -LiteralPath $env:HUB_ZIP -ErrorAction SilentlyContinue; " +
+                                        "Remove-Item -Recurse -Force -LiteralPath $env:HUB_DIR -ErrorAction SilentlyContinue\"",
                                     CreateNoWindow = true,
                                     UseShellExecute = false
-                                });
+                                };
+                                psi.EnvironmentVariables["HUB_SRC"] = newExe;
+                                psi.EnvironmentVariables["HUB_DST"] = exePath;
+                                psi.EnvironmentVariables["HUB_LOGO_SRC"] = File.Exists(newLogo) ? newLogo : "";
+                                psi.EnvironmentVariables["HUB_LOGO_DST"] = dstLogo;
+                                psi.EnvironmentVariables["HUB_ZIP"] = tempZip;
+                                psi.EnvironmentVariables["HUB_DIR"] = tempDir;
+                                Process.Start(psi);
                                 Application.Exit();
                             }
                             catch (Exception ex)
@@ -1481,9 +1573,22 @@ namespace Ps2NativeHub
             return null;
         }
 
+        private static void DisposeEntryImages(GameEntry g)
+        {
+            if (g == null) return;
+            if (g.IconImg != null) { try { g.IconImg.Dispose(); } catch { } g.IconImg = null; }
+            if (g.BannerImg != null) { try { g.BannerImg.Dispose(); } catch { } g.BannerImg = null; }
+        }
+
+        private void ClearAllGameEntries()
+        {
+            foreach (var g in _allGames) DisposeEntryImages(g);
+            _allGames.Clear();
+        }
+
         private void ScanGames()
         {
-            _allGames.Clear();
+            ClearAllGameEntries();
             var installedBySerial = new Dictionary<string, GameEntry>(StringComparer.OrdinalIgnoreCase);
             var matchedBaseKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var js = new JavaScriptSerializer();
@@ -1519,27 +1624,19 @@ namespace Ps2NativeHub
 
                     Color a = Color.FromArgb(59, 130, 246), b = Color.FromArgb(6, 182, 212);
                     string ser = (m.serial ?? "").ToUpperInvariant();
-                    if (ser.Contains("SLPM-66848")) { a = Color.FromArgb(230, 57, 70); b = Color.FromArgb(245, 158, 11); }
-                    else if (ser.Contains("SLUS-21269")) { a = Color.FromArgb(59, 130, 246); b = Color.FromArgb(245, 176, 36); }
-                    else if (ser.Contains("SLUS-21665")) { a = Color.FromArgb(236, 72, 153); b = Color.FromArgb(14, 165, 233); }
-                    else if (ser.Contains("SLUS-21215")) { a = Color.FromArgb(225, 29, 72); b = Color.FromArgb(245, 158, 11); }
-                    else if (ser.Contains("SLUS-20238")) { a = Color.FromArgb(249, 115, 22); b = Color.FromArgb(6, 182, 212); }
-                    else if (ser.Contains("SLUS-21376")) { a = Color.FromArgb(234, 88, 12); b = Color.FromArgb(100, 116, 139); }
-                    else if (ser.Contains("SLPS-25691")) { a = Color.FromArgb(14, 165, 233); b = Color.FromArgb(250, 204, 21); }
-                    else if (ser.Contains("SLUS-21191")) { a = Color.FromArgb(255, 138, 0); b = Color.FromArgb(0, 212, 255); }
-                    else if (ser.Contains("SLUS-21067")) { a = Color.FromArgb(0, 212, 255); b = Color.FromArgb(255, 115, 20); }
-                    else if (ser.Contains("SLUS-21883")) { a = Color.FromArgb(220, 38, 38); b = Color.FromArgb(245, 158, 11); }
-                    else if (ser.Contains("SLUS-20905")) { a = Color.FromArgb(185, 28, 28); b = Color.FromArgb(250, 204, 21); }
-                    else if (ser.Contains("SLUS-21938")) { a = Color.FromArgb(16, 185, 129); b = Color.FromArgb(132, 204, 22); }
-                    else if (ser.Contains("SLUS-20904")) { a = Color.FromArgb(20, 184, 166); b = Color.FromArgb(250, 204, 21); }
-                    else if (ser.Contains("SLUS-21928")) { a = Color.FromArgb(16, 185, 129); b = Color.FromArgb(245, 158, 11); }
-
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";
-                    if (string.IsNullOrEmpty(knownTag))
+                    string bonusLbl = null;
+                    foreach (var c in OfficialCatalog)
                     {
-                        foreach (var c in OfficialCatalog)
-                            if (string.Equals(c.Serial, ser, StringComparison.OrdinalIgnoreCase)) { knownTag = c.ReleaseTag; break; }
+                        if (string.Equals(c.Serial, ser, StringComparison.OrdinalIgnoreCase))
+                        {
+                            a = c.AccentA;
+                            b = c.AccentB;
+                            bonusLbl = c.BonusLabel;
+                            if (string.IsNullOrEmpty(knownTag)) knownTag = c.ReleaseTag;
+                            break;
+                        }
                     }
                     RemoteRelease rem = FindRemoteFor(ser, titleText, knownTag);
                     if (rem != null) matchedBaseKeys.Add(StripVersionKey(rem.Tag));
@@ -1562,6 +1659,7 @@ namespace Ps2NativeHub
                         Title = titleText,
                         Serial = m.serial ?? "",
                         CheatCount = cheats,
+                        BonusLabel = bonusLbl,
                         StateCount = states,
                         HasMemcard = File.Exists(Path.Combine(dir, m.memcard ?? "saves\\memcard.ps2")),
                         IsInstalled = true,
@@ -1591,7 +1689,12 @@ namespace Ps2NativeHub
                         if ((newHasVer && !oldHasVer) ||
                             (newHasVer == oldHasVer && Directory.GetLastWriteTimeUtc(dir) > Directory.GetLastWriteTimeUtc(existing.FolderPath)))
                         {
+                            DisposeEntryImages(existing);
                             installedBySerial[dedupeKey] = ge;
+                        }
+                        else
+                        {
+                            DisposeEntryImages(ge);
                         }
                     }
                 }
@@ -1661,7 +1764,12 @@ namespace Ps2NativeHub
         private void RenderGrid()
         {
             _grid.SuspendLayout();
-            _grid.Controls.Clear();
+            while (_grid.Controls.Count > 0)
+            {
+                var old = _grid.Controls[_grid.Controls.Count - 1];
+                _grid.Controls.RemoveAt(_grid.Controls.Count - 1);
+                old.Dispose();
+            }
             string q = (_searchBox.Text ?? "").Trim().ToLowerInvariant();
             int installed = 0, available = 0, updates = 0;
             foreach (var g in _allGames)
@@ -1689,6 +1797,16 @@ namespace Ps2NativeHub
             _countLbl.Text = summary;
             _grid.ResumeLayout();
             LayoutCards();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                ClearAllGameEntries();
+                if (_creatorLogo != null) { try { _creatorLogo.Dispose(); } catch { } _creatorLogo = null; }
+            }
+            base.Dispose(disposing);
         }
 
         [STAThread]
