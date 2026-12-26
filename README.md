@@ -5,7 +5,7 @@
 # Scooby-Doo! and the Spooky Swamp — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/scooby-doo-spooky-swamp-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-10b981?style=for-the-badge" alt="Version v1.3.0" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/scooby-doo-spooky-swamp-v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-10b981?style=for-the-badge" alt="Version v1.3.1" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21928-f59e0b?style=for-the-badge" alt="Serial SLUS-21928" />
   <img src="https://img.shields.io/badge/CRC-38E42973-475569?style=for-the-badge" alt="CRC 38E42973" />
   <img src="https://img.shields.io/badge/Built--In-7_Safe_Codes-10b981?style=for-the-badge" alt="7 Safe Codes" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/scooby-doo-spooky-swamp-v1.3.0/Scooby-Doo.Spooky.Swamp.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(25.71_MB)-10b981?style=for-the-badge" alt="Download Scooby-Doo.Spooky.Swamp.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/scooby-doo-spooky-swamp-v1.3.1/Scooby-Doo.Spooky.Swamp.v1.3.1.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.1_(25.72_MB)-10b981?style=for-the-badge" alt="Download Scooby-Doo.Spooky.Swamp.v1.3.1.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.1/PS2.Native.Hub.v1.3.1.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.1-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.3.0`)
+## ✨ Fitur Utama Launcher (`v1.3.1`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -65,6 +65,6 @@ Masukkan di dalam game melalui menu **`Clubhouse → Extras → Codes`**:
 
 ## 🚀 Cara Main
 
-1. Unduh & ekstrak **`Scooby-Doo.Spooky.Swamp.v1.2.2.zip`** (`25.70 MB`).
+1. Unduh & ekstrak **`Scooby-Doo.Spooky.Swamp.v1.3.1.zip`** (`25.70 MB`).
 2. Siapkan file `.iso` / `.bin` / `.chd` game PS2 milik sendiri.
 3. Jalankan **`Scooby-Doo Launcher.exe`** → klik **Browse ISO...** → klik **PLAY GAME**.
