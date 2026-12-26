@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.2.2/SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(32.35_MB)-14b8a6?style=for-the-badge" alt="Download SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.2.2/SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(32.75_MB)-14b8a6?style=for-the-badge" alt="Download SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
@@ -88,7 +88,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.2.2/SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip)** (`32.35 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/spongebob-the-movie-v1.2.2).
+1. Unduh & ekstrak **[`SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.2.2/SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip)** (`32.75 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/spongebob-the-movie-v1.2.2).
 2. Jalankan **`SpongeBob Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Nickelodeon SpongeBob SquarePants: The Movie (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
