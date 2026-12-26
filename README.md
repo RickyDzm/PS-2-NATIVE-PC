@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.2.2/Madagascar.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(30.96_MB)-f59e0b?style=for-the-badge" alt="Download Madagascar.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.2.2/Madagascar.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(31.20_MB)-f59e0b?style=for-the-badge" alt="Download Madagascar.v1.2.2.zip" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
@@ -83,7 +83,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Madagascar.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.2.2/Madagascar.v1.2.2.zip)** (`30.96 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-v1.2.2).
+1. Unduh & ekstrak **[`Madagascar.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.2.2/Madagascar.v1.2.2.zip)** (`31.20 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-v1.2.2).
 2. Jalankan **`Madagascar Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **DreamWorks Madagascar (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
