@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.2/The.Warriors.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(53.76_MB)-b91c1c?style=for-the-badge" alt="Download The.Warriors.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.2/The.Warriors.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(53.88_MB)-b91c1c?style=for-the-badge" alt="Download The.Warriors.v1.2.2.zip" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
@@ -71,7 +71,7 @@ Semua cheat bisa diatur langsung lewat tab **Cheats** di Launcher (lengkap denga
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`The.Warriors.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.2/The.Warriors.v1.2.2.zip)** (`53.76 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.2).
+1. Unduh & ekstrak **[`The.Warriors.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.2/The.Warriors.v1.2.2.zip)** (`53.88 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.2).
 2. Jalankan **`The Warriors Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **The Warriors (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
