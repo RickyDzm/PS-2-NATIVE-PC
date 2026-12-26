@@ -143,7 +143,7 @@ foreach ($g in $Games) {
     if (Test-Path $tmp) { Remove-Item -Force $tmp }
     $zNew = [System.IO.Compression.ZipFile]::Open($tmp, "Create")
     try {
-        $skipFiles = @(".hub_version.json", ".launcher_update_cache.json", "launcher_settings.json")
+        $skipFiles = @(".hub_version.json", ".hub_self_version.json", ".hub_user_state.json", ".launcher_update_cache.json", "launcher_settings.json")
         Get-ChildItem -LiteralPath $srcRoot -Recurse -File | ForEach-Object {
             $rel = $_.FullName.Substring($srcRoot.Length).TrimStart('\', '/')
             if ($rel -match '^(?i)saves([\\/]|$)') { return }
@@ -229,8 +229,12 @@ if ($Upload) {
             if (-not (Test-Path $rp)) { continue }
             $txt = [System.IO.File]::ReadAllText($rp, [System.Text.Encoding]::UTF8)
             $newTxt = $txt
-            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(ps2-native-hub|black|bully|captain-tsubasa|cars-race-o-rama|crash-wrath-of-cortex|crash-tag-team-racing|digimon-rumble-arena-2|sengoku-basara-2-heroes|the-incredibles|the-simpsons-game|the-warriors|ben-10-cosmic-destruction)-v\d+\.\d+(\.\d+)?', "`$1-$Version")
-            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(PS2\.Native\.Hub|Black|Bully|Captain\.Tsubasa|Cars\.Race\.O\.Rama|Crash\.Bandicoot\.The\.Wrath\.of\.Cortex|Crash\.Tag\.Team\.Racing|Digimon\.Rumble\.Arena\.2|Sengoku\.Basara\.2\.Heroes|The\.Incredibles|The\.Simpsons\.Game|The\.Warriors|Ben\.10\.Ultimate\.Alien)\.v\d+\.\d+(\.\d+)?\.zip', "`$1.$Version.zip")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(/releases/(?:tag|download)/[a-z0-9-]+)-v\d+\.\d+(?:\.\d+)?', "`$1-$Version")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(/releases/download/[a-z0-9-]+-v\d+\.\d+(?:\.\d+)?/[A-Za-z0-9.\-_]+?)\.v\d+\.\d+(?:\.\d+)?\.zip', "`$1.$Version.zip")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(\[PS2\.Native\.Hub)\.v\d+\.\d+(?:\.\d+)?\.zip', "`$1.$Version.zip")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(\[[A-Za-z0-9.\-_]+?)\.v\d+\.\d+(?:\.\d+)?\.zip(\]\(https://github\.com/)', "`$1.$Version.zip`$2")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(All-in-One Hub )v\d+\.\d+(?:\.\d+)?', "`$1$Version")
+            $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, '(#-daftar-unduhan-portabel-)v\d+', "`${1}$($Version.Replace('.', ''))")
             $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Rilis v\d+\.\d+(\.\d+)?', "Rilis $Version")
             $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Launcher \(v\d+\.\d+(\.\d+)?\)', "Launcher ($Version)")
             $newTxt = [System.Text.RegularExpressions.Regex]::Replace($newTxt, 'Download v\d+\.\d+(\.\d+)?', "Download $Version")

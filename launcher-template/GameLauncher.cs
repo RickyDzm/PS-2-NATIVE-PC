@@ -49,6 +49,151 @@ namespace Ps2NativeLauncher
         public string pace { get; set; }
         public bool usePatches { get; set; }
         public bool multitap { get; set; }
+        public string language { get; set; }
+    }
+
+    internal static class Ps2DiscInspector
+    {
+        public static string NormalizeSerial(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            var sb = new StringBuilder();
+            foreach (char ch in s.ToUpperInvariant())
+                if (char.IsLetterOrDigit(ch)) sb.Append(ch);
+            return sb.ToString();
+        }
+
+        private static string ResolveCueBin(string cuePath)
+        {
+            try
+            {
+                string dir = Path.GetDirectoryName(cuePath) ?? "";
+                foreach (string line in File.ReadAllLines(cuePath))
+                {
+                    var m = Regex.Match(line, "FILE\\s+\"([^\"]+)\"", RegexOptions.IgnoreCase);
+                    if (m.Success)
+                    {
+                        string p = Path.Combine(dir, m.Groups[1].Value);
+                        if (File.Exists(p)) return p;
+                    }
+                }
+                string sib = Path.ChangeExtension(cuePath, ".bin");
+                if (File.Exists(sib)) return sib;
+            }
+            catch { }
+            return cuePath;
+        }
+
+        private static byte[] ReadLogicalBytes(FileStream fs, int sectorSize, int dataOffset, int startLba, int byteCount)
+        {
+            if (startLba < 0 || byteCount <= 0) return new byte[0];
+            int clamped = Math.Min(65536, byteCount);
+            byte[] result = new byte[clamped];
+            int written = 0;
+            int lba = startLba;
+            byte[] secBuf = new byte[2048];
+            while (written < clamped)
+            {
+                long pos = (long)lba * sectorSize + dataOffset;
+                if (pos + 2048 > fs.Length) break;
+                fs.Position = pos;
+                int got = fs.Read(secBuf, 0, 2048);
+                if (got <= 0) break;
+                int copy = Math.Min(got, clamped - written);
+                Buffer.BlockCopy(secBuf, 0, result, written, copy);
+                written += copy;
+                if (got < 2048) break;
+                lba++;
+            }
+            if (written < clamped)
+            {
+                byte[] trimmed = new byte[written];
+                Buffer.BlockCopy(result, 0, trimmed, 0, written);
+                return trimmed;
+            }
+            return result;
+        }
+
+        public static string TryReadSerial(string discPath)
+        {
+            if (string.IsNullOrEmpty(discPath) || !File.Exists(discPath)) return null;
+            string ext = (Path.GetExtension(discPath) ?? "").ToLowerInvariant();
+            if (ext == ".chd" || ext == ".cso" || ext == ".zso") return null;
+            if (ext == ".cue") discPath = ResolveCueBin(discPath);
+            if (!File.Exists(discPath)) return null;
+
+            try
+            {
+                using (var fs = new FileStream(discPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    if (fs.Length < 17 * 2048) return null;
+                    int[] layouts = new[] { 2048, 0, 2352, 16, 2352, 24 };
+                    int sectorSize = 0, dataOffset = 0;
+                    byte[] pvd = null;
+                    for (int i = 0; i < layouts.Length; i += 2)
+                    {
+                        byte[] cand = ReadLogicalBytes(fs, layouts[i], layouts[i + 1], 16, 2048);
+                        if (cand.Length >= 2048 && cand[0] == 1 &&
+                            cand[1] == (byte)'C' && cand[2] == (byte)'D' && cand[3] == (byte)'0' && cand[4] == (byte)'0' && cand[5] == (byte)'1')
+                        {
+                            sectorSize = layouts[i];
+                            dataOffset = layouts[i + 1];
+                            pvd = cand;
+                            break;
+                        }
+                    }
+                    if (pvd == null) return null;
+
+                    int rootLba = BitConverter.ToInt32(pvd, 158);
+                    int rootLen = BitConverter.ToInt32(pvd, 166);
+                    if (rootLba <= 0 || rootLen <= 0) return null;
+                    byte[] rootDir = ReadLogicalBytes(fs, sectorSize, dataOffset, rootLba, Math.Min(65536, Math.Max(2048, rootLen)));
+
+                    string fallbackEntrySerial = null;
+                    int pos = 0;
+                    while (pos + 33 <= rootDir.Length)
+                    {
+                        int recLen = rootDir[pos];
+                        if (recLen == 0)
+                        {
+                            int nextSec = ((pos / 2048) + 1) * 2048;
+                            if (nextSec <= pos) break;
+                            pos = nextSec;
+                            continue;
+                        }
+                        if (pos + recLen > rootDir.Length) break;
+                        int nameLen = rootDir[pos + 32];
+                        if (nameLen > 0 && pos + 33 + nameLen <= rootDir.Length)
+                        {
+                            string name = Encoding.ASCII.GetString(rootDir, pos + 33, nameLen);
+                            if (name.Equals("SYSTEM.CNF;1", StringComparison.OrdinalIgnoreCase) ||
+                                name.Equals("SYSTEM.CNF", StringComparison.OrdinalIgnoreCase))
+                            {
+                                int cnfLba = BitConverter.ToInt32(rootDir, pos + 2);
+                                int cnfLen = Math.Min(4096, Math.Max(0, BitConverter.ToInt32(rootDir, pos + 10)));
+                                if (cnfLba > 0 && cnfLen > 0)
+                                {
+                                    byte[] cnfBytes = ReadLogicalBytes(fs, sectorSize, dataOffset, cnfLba, cnfLen);
+                                    string cnfText = Encoding.ASCII.GetString(cnfBytes);
+                                    var m = Regex.Match(cnfText, @"([A-Za-z]{4})[_-](\d{3})\.?(\d{2})");
+                                    if (m.Success)
+                                        return (m.Groups[1].Value + "-" + m.Groups[2].Value + m.Groups[3].Value).ToUpperInvariant();
+                                }
+                            }
+                            else if (fallbackEntrySerial == null)
+                            {
+                                var em = Regex.Match(name, @"^([A-Za-z]{4})[_-](\d{3})\.(\d{2})(;1)?$");
+                                if (em.Success)
+                                    fallbackEntrySerial = (em.Groups[1].Value + "-" + em.Groups[2].Value + em.Groups[3].Value).ToUpperInvariant();
+                            }
+                        }
+                        pos += recLen;
+                    }
+                    return fallbackEntrySerial;
+                }
+            }
+            catch { return null; }
+        }
     }
 
     internal enum DeviceKind { Keyboard, Mouse, Stick }
@@ -256,6 +401,13 @@ namespace Ps2NativeLauncher
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
             Size = new Size(156, 56);
+        }
+
+        public void SetTitle(string title)
+        {
+            if (_title == title) return;
+            _title = title;
+            Invalidate();
         }
 
         public void SetState(bool active, string statusText)
@@ -500,10 +652,29 @@ namespace Ps2NativeLauncher
             }
         }
 
-        public static void Probe(out int connectedCount, out string summary, out bool inputPressed)
+        public static int MapXInputToPadRows(XInputGamepad gp)
+        {
+            int mask = 0;
+            ushort b = gp.wButtons;
+            if ((b & 0x1000) != 0) mask |= (1 << 0); // Cross (A)
+            if ((b & 0x2000) != 0) mask |= (1 << 1); // Circle (B)
+            if ((b & 0x4000) != 0) mask |= (1 << 2); // Square (X)
+            if ((b & 0x8000) != 0) mask |= (1 << 3); // Triangle (Y)
+            if ((b & 0x0300) != 0) mask |= (1 << 4); // L1 / R1
+            if (gp.bLeftTrigger > 30 || gp.bRightTrigger > 30) mask |= (1 << 5); // L2 / R2
+            if ((b & 0x00C0) != 0) mask |= (1 << 6); // L3 / R3
+            if (Math.Abs((int)gp.sThumbLX) > 7500 || Math.Abs((int)gp.sThumbLY) > 7500) mask |= (1 << 7); // Left Stick
+            if (Math.Abs((int)gp.sThumbRX) > 7500 || Math.Abs((int)gp.sThumbRY) > 7500) mask |= (1 << 8); // Right Stick
+            if ((b & 0x000F) != 0) mask |= (1 << 9); // D-Pad
+            if ((b & 0x0030) != 0) mask |= (1 << 10); // Select / Start
+            return mask;
+        }
+
+        public static void Probe(bool isId, out int connectedCount, out string summary, out bool inputPressed, out int activeRowMask)
         {
             connectedCount = 0;
             inputPressed = false;
+            activeRowMask = 0;
             var ports = new List<string>();
 
             for (int i = 0; i < 4; i++)
@@ -514,10 +685,10 @@ namespace Ps2NativeLauncher
                     connectedCount++;
                     ports.Add("P" + (i + 1));
                     var gp = st.Gamepad;
-                    if (gp.wButtons != 0 || gp.bLeftTrigger > 30 || gp.bRightTrigger > 30 ||
-                        Math.Abs((int)gp.sThumbLX) > 7000 || Math.Abs((int)gp.sThumbLY) > 7000 ||
-                        Math.Abs((int)gp.sThumbRX) > 7000 || Math.Abs((int)gp.sThumbRY) > 7000)
+                    int m = MapXInputToPadRows(gp);
+                    if (m != 0)
                     {
+                        activeRowMask |= m;
                         inputPressed = true;
                     }
                 }
@@ -535,8 +706,19 @@ namespace Ps2NativeLauncher
                         {
                             connectedCount++;
                             ports.Add("USB" + (id + 1));
-                            if (info.dwButtons != 0 || (info.dwPOV != 65535 && info.dwPOV >= 0))
-                                inputPressed = true;
+                            int jb = info.dwButtons;
+                            if ((jb & 0x01) != 0) activeRowMask |= (1 << 0);
+                            if ((jb & 0x02) != 0) activeRowMask |= (1 << 1);
+                            if ((jb & 0x04) != 0) activeRowMask |= (1 << 2);
+                            if ((jb & 0x08) != 0) activeRowMask |= (1 << 3);
+                            if ((jb & 0x30) != 0) activeRowMask |= (1 << 4);
+                            if ((jb & 0xC0) != 0) activeRowMask |= (1 << 5);
+                            if ((jb & 0xC00) != 0) activeRowMask |= (1 << 6);
+                            if (Math.Abs(info.dwXpos - 32767) > 9500 || Math.Abs(info.dwYpos - 32767) > 9500) activeRowMask |= (1 << 7);
+                            if (Math.Abs(info.dwZpos - 32767) > 9500 || Math.Abs(info.dwRpos - 32767) > 9500) activeRowMask |= (1 << 8);
+                            if (info.dwPOV != 65535 && info.dwPOV >= 0 && info.dwPOV <= 36000) activeRowMask |= (1 << 9);
+                            if ((jb & 0x300) != 0) activeRowMask |= (1 << 10);
+                            if (activeRowMask != 0 || jb != 0) inputPressed = true;
                         }
                     }
                 }
@@ -544,9 +726,11 @@ namespace Ps2NativeLauncher
             }
 
             if (connectedCount > 0)
-                summary = inputPressed ? "Input Active (" + string.Join(",", ports) + ")" : "Connected (" + string.Join(",", ports) + ")";
+                summary = inputPressed
+                    ? (isId ? "Aktif (" : "Input Active (") + string.Join(",", ports) + ")"
+                    : (isId ? "Terhubung (" : "Connected (") + string.Join(",", ports) + ")";
             else
-                summary = "Not Connected";
+                summary = isId ? "Belum Colok" : "Not Connected";
         }
     }
 
@@ -619,6 +803,22 @@ namespace Ps2NativeLauncher
         private readonly string _settingsPath;
         private readonly GameManifest _manifest;
         private readonly JavaScriptSerializer _json = new JavaScriptSerializer();
+        private string _lang = "id";
+        private string _detectedIsoSerial;
+        private bool _isoSerialMismatch;
+        private int _activePadMask;
+
+        private bool IsId
+        {
+            get { return !string.Equals(_lang, "en", StringComparison.OrdinalIgnoreCase); }
+        }
+
+        private Label _subLbl;
+        private RoundButton _langBtn;
+        private Label _hotkeyLbl;
+        private RoundButton _openSavesBtn;
+        private RoundButton _saveStatesBtn;
+        private RoundButton _gameFolderBtn;
 
         private DeviceBadge _kbBadge;
         private DeviceBadge _mouseBadge;
@@ -635,8 +835,17 @@ namespace Ps2NativeLauncher
         private Panel _cheatsPage;
 
         // Play & Graphics tab controls
+        private Label _discCardLbl;
+        private RoundButton _browseIsoBtn;
         private TextBox _isoBox;
         private Label _isoStatus;
+        private Label _gfxCardLbl;
+        private Label _lblGpu;
+        private Label _lblScale;
+        private Label _lblSharp;
+        private Label _lblLook;
+        private Label _lblVideo;
+        private Label _gfxHintLbl;
         private CheckBox _wideChk;
         private CheckBox _fullChk;
         private ComboBox _videoBox;
@@ -647,6 +856,11 @@ namespace Ps2NativeLauncher
         private CheckBox _mipChk;
         private CheckBox _deintChk;
         private CheckBox _hwChk;
+        private Label _perfCardLbl;
+        private Label _lblSpeed;
+        private Label _lblPace;
+        private Label _lblPreset;
+        private Label _perfHintLbl;
         private ComboBox _speedBox;
         private ComboBox _paceBox;
         private CheckBox _patchChk;
@@ -665,14 +879,26 @@ namespace Ps2NativeLauncher
         private int _activePresetIdx = -1;
 
         // Controls & Keymap tab controls
+        private Label _kmCardLbl;
         private ListView _keyList;
         private ImageList _keyRowImgList;
         private Label _remapPromptLbl;
+        private RoundButton _resetKmBtn;
+        private RoundButton _saveKmBtn;
+        private Panel _mouseBox;
+        private Label _lblMouseStick;
+        private Label _lblMouseSpeed;
+        private Label _lblMouseInvert;
+        private Label _lblMouseDz;
         private ComboBox _mouseStickBox;
         private ComboBox _mouseInvertBox;
         private NumericUpDown _mouseSpeedNum;
         private NumericUpDown _mouseDeadNum;
+        private Label _stickCardLbl;
         private Label _stickLiveLbl;
+        private Panel _padTable;
+        private Panel _tipBox;
+        private RoundButton _remapPadBtn;
         private RoundButton _captureBtn;
         private RoundButton _clearKeyBtn;
         private bool _capturing;
@@ -693,11 +919,19 @@ namespace Ps2NativeLauncher
         private TextBox _inGameCodesBox;
         private RoundButton _enAllCheatsBtn;
         private RoundButton _disAllCheatsBtn;
+        private RoundButton _impCheatBtn;
         private RoundButton _delCheatBtn;
+        private Label _cheatHintLeftLbl;
         private RoundButton _viewCodesBtn;
+        private Label _addCheatCardLbl;
+        private Label _lblCheatName;
+        private Label _lblCheatCode;
         private TextBox _cheatNameBox;
         private TextBox _cheatCodeBox;
         private Label _cheatInfoLbl;
+        private RoundButton _addCheatBtn;
+        private RoundButton _clearCheatBtn;
+        private Label _cheatHintRightLbl;
         private readonly List<CheatSection> _cheats = new List<CheatSection>();
         private readonly List<string> _cheatHeaderLines = new List<string>();
         private string _inGameCodesText = "";
@@ -1300,7 +1534,7 @@ namespace Ps2NativeLauncher
                 Location = new Point(112, 22),
                 BackColor = Color.Transparent
             };
-            var subLbl = new Label
+            _subLbl = new Label
             {
                 Text = "Native PS2 PC port  -  Bring your own disc",
                 UseMnemonic = false,
@@ -1310,8 +1544,19 @@ namespace Ps2NativeLauncher
                 Location = new Point(218, 69),
                 BackColor = Color.Transparent
             };
+            _langBtn = new RoundButton("BHS: ID", 566, 65, 76, 24)
+            {
+                CornerRadius = 11,
+                ColorA = Color.FromArgb(215, CardBg.R, CardBg.G, CardBg.B),
+                ColorB = Color.FromArgb(215, CardBg.R, CardBg.G, CardBg.B),
+                BorderCol = AccentB,
+                TextCol = AccentSoft,
+                Font = new Font("Segoe UI", 7.8f, FontStyle.Bold)
+            };
+            _langBtn.Click += (s, e) => ToggleLanguage();
             header.Controls.Add(titleLbl);
-            header.Controls.Add(subLbl);
+            header.Controls.Add(_subLbl);
+            header.Controls.Add(_langBtn);
 
             // Big, Colorful Visual Device Indicator Cards (easy to spot at a glance!)
             _kbBadge = new DeviceBadge(DeviceKind.Keyboard, "Keyboard") { Location = new Point(378, 102), Size = new Size(148, 56), AccentA = Accent, AccentB = AccentB };
@@ -1327,7 +1572,7 @@ namespace Ps2NativeLauncher
             // Rounded Pill Navigation Tabs
             _tabPlayBtn = CreateTabButton("Play & Graphics", 22, 112, 126);
             _tabControlsBtn = CreateTabButton("Controls", 154, 112, 88);
-            _tabCheatsBtn = CreateTabButton("Cheats", 248, 112, 114);
+            _tabCheatsBtn = CreateTabButton("Cheats", 248, 112, 118);
             _tabPlayBtn.Click += (s, e) => SwitchTab(0);
             _tabControlsBtn.Click += (s, e) => SwitchTab(1);
             _tabCheatsBtn.Click += (s, e) => SwitchTab(2);
@@ -1341,7 +1586,7 @@ namespace Ps2NativeLauncher
             var fSep = new Panel { Dock = DockStyle.Top, Height = 1, BackColor = CardBorder };
             footer.Controls.Add(fSep);
 
-            var hotkeyLbl = new Label
+            _hotkeyLbl = new Label
             {
                 Text = "In-game:   F1 Quick menu   |   F2 Picture style   |   F5 Quick save   |   F8 Quick load   |   F11 Fullscreen",
                 UseMnemonic = false,
@@ -1350,7 +1595,7 @@ namespace Ps2NativeLauncher
                 AutoSize = true,
                 Location = new Point(22, 10)
             };
-            footer.Controls.Add(hotkeyLbl);
+            footer.Controls.Add(_hotkeyLbl);
 
             var wmLbl = new Label
             {
@@ -1363,17 +1608,17 @@ namespace Ps2NativeLauncher
             };
             footer.Controls.Add(wmLbl);
 
-            var openBtn = CreateSecondaryButton("Open saves", 22, 34, 106, 36);
-            openBtn.Click += (s, e) => OpenSavesFolder();
-            footer.Controls.Add(openBtn);
+            _openSavesBtn = CreateSecondaryButton("Open saves", 22, 34, 106, 36);
+            _openSavesBtn.Click += (s, e) => OpenSavesFolder();
+            footer.Controls.Add(_openSavesBtn);
 
-            var statesBtn = CreateSecondaryButton("Save states", 134, 34, 106, 36);
-            statesBtn.Click += (s, e) => ShowSaveStatesDialog();
-            footer.Controls.Add(statesBtn);
+            _saveStatesBtn = CreateSecondaryButton("Save states", 134, 34, 106, 36);
+            _saveStatesBtn.Click += (s, e) => ShowSaveStatesDialog();
+            footer.Controls.Add(_saveStatesBtn);
 
-            var folderBtn = CreateSecondaryButton("Game folder", 246, 34, 106, 36);
-            folderBtn.Click += (s, e) => OpenFolder(_baseDir);
-            footer.Controls.Add(folderBtn);
+            _gameFolderBtn = CreateSecondaryButton("Game folder", 246, 34, 106, 36);
+            _gameFolderBtn.Click += (s, e) => OpenFolder(_baseDir);
+            footer.Controls.Add(_gameFolderBtn);
 
             _statusLbl = new Label
             {
@@ -1448,34 +1693,34 @@ namespace Ps2NativeLauncher
             _playPage = new Panel { Dock = DockStyle.Fill, BackColor = BgDark };
 
             // Card 1: Disc Image
-            var discCard = CreateCard(22, 16, 816, 104, "PS2 Game Disc Image (.iso / .bin / .chd)");
+            var discCard = CreateCard(22, 16, 816, 104, "PS2 Game Disc Image (.iso / .bin / .chd)", out _discCardLbl);
             _isoBox = new TextBox
             {
                 Location = new Point(16, 36), Width = 674, Height = 28,
                 BackColor = InputBg, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle, ReadOnly = true,
                 Font = new Font("Segoe UI", 9.5f)
             };
-            var browseBtn = CreateSecondaryButton("Browse ISO...", 700, 34, 100, 29);
-            browseBtn.Click += (s, e) => BrowseIso();
+            _browseIsoBtn = CreateSecondaryButton("Browse ISO...", 700, 34, 100, 29);
+            _browseIsoBtn.Click += (s, e) => BrowseIso();
             _isoStatus = new Label { Location = new Point(16, 72), AutoSize = true, BackColor = CardBg, Font = new Font("Segoe UI", 8.8f), UseMnemonic = false };
             discCard.Controls.Add(_isoBox);
-            discCard.Controls.Add(browseBtn);
+            discCard.Controls.Add(_browseIsoBtn);
             discCard.Controls.Add(_isoStatus);
             _playPage.Controls.Add(discCard);
 
             // Card 2: Display & Graphics
-            var gfxCard = CreateCard(22, 134, 816, 234, "Display & Graphics Quality");
-            AddLabel(gfxCard, "GPU Renderer:", 16, 42);
+            var gfxCard = CreateCard(22, 134, 816, 234, "Display & Graphics Quality", out _gfxCardLbl);
+            _lblGpu = AddLabel(gfxCard, "GPU Renderer:", 16, 42);
             _backendBox = AddCombo(gfxCard, 165, 38, 215, new[] { "Auto (DX12 -> Vulkan)", "Direct3D 12", "Vulkan" });
-            AddLabel(gfxCard, "Internal Resolution:", 420, 42);
+            _lblScale = AddLabel(gfxCard, "Internal Resolution:", 420, 42);
             _scaleBox = AddCombo(gfxCard, 578, 38, 222, new[] { "1x (Native PS2)", "2x (HD - Fastest)", "3x (Full HD+ - Smooth)", "4x (4K - Heavy GPU)" });
 
-            AddLabel(gfxCard, "2D / UI Sharpness:", 16, 84);
+            _lblSharp = AddLabel(gfxCard, "2D / UI Sharpness:", 16, 84);
             _sharpBox = AddCombo(gfxCard, 165, 80, 215, new[] { "Soft", "Sharp (Default)", "Sharpest" });
-            AddLabel(gfxCard, "Picture Style (F2):", 420, 84);
+            _lblLook = AddLabel(gfxCard, "Picture Style (F2):", 420, 84);
             _lookBox = AddCombo(gfxCard, 578, 80, 222, new[] { "(Keep keys.ini)", "sharp_edges", "sharp", "crisp", "crisp_edges", "soft", "soft_edges" });
 
-            AddLabel(gfxCard, "Video Region:", 16, 126);
+            _lblVideo = AddLabel(gfxCard, "Video Region:", 16, 126);
             _videoBox = AddCombo(gfxCard, 165, 122, 215, new[] { "Auto", "NTSC (60 Hz)", "PAL (50 Hz)" });
 
             _wideChk = AddCheck(gfxCard, "Widescreen (16:9)", 420, 124, true);
@@ -1486,32 +1731,32 @@ namespace Ps2NativeLauncher
             _hwChk = AddCheck(gfxCard, "Experimental HW Draw", 330, 172, false);
             _patchChk = AddCheck(gfxCard, "Apply Patches (patches.txt)", 578, 172, true);
 
-            AddHint(gfxCard, "Tip: 2x-3x stays locked 60 FPS with clean audio; 4x (4K) needs heavy GPU and may slow down during intense FX.", 16, 204);
+            _gfxHintLbl = AddHint(gfxCard, "Tip: 2x-3x stays locked 60 FPS with clean audio; 4x (4K) needs heavy GPU and may slow down during intense FX.", 16, 204);
             _playPage.Controls.Add(gfxCard);
 
             // Card 3: Performance & Players (with 1-Click Presets)
-            var perfCard = CreateCard(22, 382, 816, 134, "Performance, FPS & Presets");
-            AddLabel(perfCard, "EE CPU Speed:", 16, 40);
+            var perfCard = CreateCard(22, 382, 816, 134, "Performance, FPS & Presets", out _perfCardLbl);
+            _lblSpeed = AddLabel(perfCard, "EE CPU Speed:", 16, 40);
             _speedBox = AddCombo(perfCard, 165, 36, 215, new[] { "100% (Console)", "150%", "200% (60fps Boost)", "300%", "400%" });
-            AddLabel(perfCard, "Frame Pace:", 420, 40);
+            _lblPace = AddLabel(perfCard, "Frame Pace:", 420, 40);
             _paceBox = AddCombo(perfCard, 578, 36, 222, new[] { "Default (60 Hz Synced)", "30 FPS (Console)", "60 FPS / Off", "120 FPS (Turbo 2x)", "240 FPS (Turbo 4x)", "Unlimited (Turbo)", "Audio Paced" });
 
-            AddLabel(perfCard, "Quick Preset:", 16, 76);
+            _lblPreset = AddLabel(perfCard, "Preset:", 16, 76);
             var p1 = CreateSecondaryButton("Fast 1x", 112, 70, 78, 28);
             var p2 = CreateSecondaryButton("Balanced 2x", 196, 70, 96, 28);
             var p3 = CreateSecondaryButton("HD 3x", 298, 70, 76, 28);
             var p4 = CreateSecondaryButton("4K 4x", 380, 70, 76, 28);
             var p5 = CreateSecondaryButton("60 FPS Boost", 462, 70, 112, 28);
             _presetBtns = new[] { p1, p2, p3, p4, p5 };
-            p1.Click += (s, e) => { ApplyPreset(1, 1, 100, 0, "Fast 1x preset applied"); SetActivePreset(0); };
-            p2.Click += (s, e) => { ApplyPreset(2, 1, 100, 0, "Balanced 2x preset applied"); SetActivePreset(1); };
-            p3.Click += (s, e) => { ApplyPreset(3, 1, 100, 0, "HD 3x preset applied"); SetActivePreset(2); };
-            p4.Click += (s, e) => { ApplyPreset(4, 2, 100, 0, "4K 4x preset applied (heavy GPU)"); SetActivePreset(3); };
-            p5.Click += (s, e) => { ApplyPreset(2, 1, 200, 2, "60 FPS Boost preset applied (2x + EE 200%)"); SetActivePreset(4); };
+            p1.Click += (s, e) => { ApplyPreset(1, 1, 100, 0, IsId ? "Preset Cepat 1x diterapkan" : "Fast 1x preset applied"); SetActivePreset(0); };
+            p2.Click += (s, e) => { ApplyPreset(2, 1, 100, 0, IsId ? "Preset Seimbang 2x diterapkan" : "Balanced 2x preset applied"); SetActivePreset(1); };
+            p3.Click += (s, e) => { ApplyPreset(3, 1, 100, 0, IsId ? "Preset HD 3x diterapkan" : "HD 3x preset applied"); SetActivePreset(2); };
+            p4.Click += (s, e) => { ApplyPreset(4, 2, 100, 0, IsId ? "Preset 4K 4x diterapkan (GPU berat)" : "4K 4x preset applied (heavy GPU)"); SetActivePreset(3); };
+            p5.Click += (s, e) => { ApplyPreset(2, 1, 200, 2, IsId ? "Preset 60 FPS Boost diterapkan (2x + EE 200%)" : "60 FPS Boost preset applied (2x + EE 200%)"); SetActivePreset(4); };
             perfCard.Controls.AddRange(new Control[] { p1, p2, p3, p4, p5 });
 
             _multitapChk = AddCheck(perfCard, "Enable Multitap (up to 4 Sticks on Port 1)", 16, 104, false);
-            AddHint(perfCard, "Default/60Hz + NVIDIA Smooth Motion = 120Hz+ synced.", 420, 106);
+            _perfHintLbl = AddHint(perfCard, "Default/60Hz + NVIDIA Smooth Motion = 120Hz+ synced.", 420, 106);
             _playPage.Controls.Add(perfCard);
 
             parent.Controls.Add(_playPage);
@@ -1525,7 +1770,7 @@ namespace Ps2NativeLauncher
             _controlsPage = new Panel { Dock = DockStyle.Fill, BackColor = BgDark };
 
             // Left: Keyboard & Mouse Keymap (modern dark owner-drawn list + keycap pills)
-            var kmCard = CreateCard(22, 14, 512, 492, "Keyboard & Mouse  •  Double-click to remap");
+            var kmCard = CreateCard(22, 14, 512, 492, "Keyboard & Mouse  •  Double-click to remap", out _kmCardLbl);
 
             var listFrame = new Panel
             {
@@ -1702,71 +1947,71 @@ namespace Ps2NativeLauncher
             _clearKeyBtn.Click += (s, e) => ClearSelectedKey();
             kmCard.Controls.Add(_clearKeyBtn);
 
-            var resetBtn = CreateSecondaryButton("Reset Defaults", 278, 371, 114, 34);
-            resetBtn.Click += (s, e) => ResetDefaultKeys();
-            kmCard.Controls.Add(resetBtn);
+            _resetKmBtn = CreateSecondaryButton("Reset Defaults", 278, 371, 114, 34);
+            _resetKmBtn.Click += (s, e) => ResetDefaultKeys();
+            kmCard.Controls.Add(_resetKmBtn);
 
-            var saveKmBtn = CreateSecondaryButton("Save", 400, 371, 98, 34);
-            saveKmBtn.Click += (s, e) => { SaveKeysIni(); _statusLbl.Text = "Saved game\\keys.ini"; };
-            kmCard.Controls.Add(saveKmBtn);
+            _saveKmBtn = CreateSecondaryButton("Save", 400, 371, 98, 34);
+            _saveKmBtn.Click += (s, e) => { SaveKeysIni(); _statusLbl.Text = IsId ? "Tersimpan ke game\\keys.ini" : "Saved game\\keys.ini"; };
+            kmCard.Controls.Add(_saveKmBtn);
 
             // Clean Mouse-as-Stick sub-card
-            var mouseBox = new Panel
+            _mouseBox = new Panel
             {
                 Location = new Point(14, 415),
                 Size = new Size(484, 62),
                 BackColor = InputBg
             };
-            mouseBox.Paint += (s, e) =>
+            _mouseBox.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (var path = DeviceBadge.RoundedRect(new Rectangle(0, 0, mouseBox.Width - 1, mouseBox.Height - 1), 8))
+                using (var path = DeviceBadge.RoundedRect(new Rectangle(0, 0, _mouseBox.Width - 1, _mouseBox.Height - 1), 8))
                 using (var pen = new Pen(CardBorder, 1f))
                     e.Graphics.DrawPath(pen, path);
                 using (var mf1 = new Font("Segoe UI", 7.2f, FontStyle.Bold))
                 using (var mf2 = new Font("Segoe UI", 7.2f))
                 {
-                    TextRenderer.DrawText(e.Graphics, "MOUSE-AS-STICK", mf1,
+                    TextRenderer.DrawText(e.Graphics, IsId ? "MOUSE SEBAGAI STICK" : "MOUSE-AS-STICK", mf1,
                         new Point(12, 7), AccentSoft, TextFormatFlags.NoPrefix);
-                    TextRenderer.DrawText(e.Graphics, "Reserved keys: F1 · F2 · F5 · F8 · F9 · F11",
-                        mf2, new Point(268, 7), TextMuted, TextFormatFlags.NoPrefix);
+                    TextRenderer.DrawText(e.Graphics, IsId ? "Tombol sistem: F1 · F2 · F5 · F8 · F9 · F11" : "Reserved keys: F1 · F2 · F5 · F8 · F9 · F11",
+                        mf2, new Point(256, 7), TextMuted, TextFormatFlags.NoPrefix);
                 }
             };
-            AddLabel(mouseBox, "Stick:", 12, 31);
-            _mouseStickBox = AddCombo(mouseBox, 52, 27, 74, new[] { "off", "left", "right" });
-            AddLabel(mouseBox, "Speed:", 136, 31);
+            _lblMouseStick = AddLabel(_mouseBox, "Stick:", 12, 31);
+            _mouseStickBox = AddCombo(_mouseBox, 52, 27, 74, new[] { "off", "left", "right" });
+            _lblMouseSpeed = AddLabel(_mouseBox, "Speed:", 136, 31);
             _mouseSpeedNum = new NumericUpDown
             {
                 Location = new Point(182, 28), Width = 58, DecimalPlaces = 1, Increment = 0.2m, Minimum = 0.1m, Maximum = 10.0m, Value = 1.0m,
                 BackColor = HeaderBg, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle
             };
-            mouseBox.Controls.Add(_mouseSpeedNum);
-            AddLabel(mouseBox, "Invert:", 252, 31);
-            _mouseInvertBox = AddCombo(mouseBox, 298, 27, 68, new[] { "off", "x", "y", "both" });
-            AddLabel(mouseBox, "DZ%:", 378, 31);
+            _mouseBox.Controls.Add(_mouseSpeedNum);
+            _lblMouseInvert = AddLabel(_mouseBox, "Invert:", 252, 31);
+            _mouseInvertBox = AddCombo(_mouseBox, 298, 27, 68, new[] { "off", "x", "y", "both" });
+            _lblMouseDz = AddLabel(_mouseBox, "DZ%:", 378, 31);
             _mouseDeadNum = new NumericUpDown
             {
                 Location = new Point(416, 28), Width = 56, Minimum = 0, Maximum = 90, Value = 0,
                 BackColor = HeaderBg, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle
             };
-            mouseBox.Controls.Add(_mouseDeadNum);
+            _mouseBox.Controls.Add(_mouseDeadNum);
             _mouseStickBox.SelectedIndexChanged += (s, e) => SaveKeysIni();
             _mouseInvertBox.SelectedIndexChanged += (s, e) => SaveKeysIni();
             _mouseSpeedNum.ValueChanged += (s, e) => SaveKeysIni();
             _mouseDeadNum.ValueChanged += (s, e) => SaveKeysIni();
-            kmCard.Controls.Add(mouseBox);
+            kmCard.Controls.Add(_mouseBox);
 
             _controlsPage.Controls.Add(kmCard);
 
-            // Right: Visual Stick / Gamepad Mapping Card (replaces raw Notepad TextBox!)
-            var stickCard = CreateCard(546, 14, 292, 492, "Controller / Gamepad");
+            // Right: Visual Stick / Gamepad Mapping Card (with Live Button Tester!)
+            var stickCard = CreateCard(546, 14, 292, 492, "Controller / Gamepad", out _stickCardLbl);
             _stickLiveLbl = new Label
             {
                 Text = "●  Checking controller...",
                 UseMnemonic = false,
                 ForeColor = TextMuted,
                 BackColor = InputBg,
-                Font = new Font("Segoe UI", 8.2f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 8.0f, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Padding = new Padding(10, 0, 6, 0),
                 AutoSize = false,
@@ -1781,7 +2026,7 @@ namespace Ps2NativeLauncher
             };
             stickCard.Controls.Add(_stickLiveLbl);
 
-            // Structured modern visual mapping table (no scrollbars, no raw monospace)
+            // Structured modern visual mapping table + live controller button highlighting
             var padRows = new[] {
                 new[] { "✕  Cross",     "A / Cross",     "60A5FA" },
                 new[] { "○  Circle",    "B / Circle",    "F87171" },
@@ -1795,83 +2040,92 @@ namespace Ps2NativeLauncher
                 new[] { "D-Pad",        "D-Pad",         "94A3B8" },
                 new[] { "Select / Start","Back / Start", "FBBF24" }
             };
-            var padTable = new Panel
+            _padTable = new Panel
             {
                 Location = new Point(14, 76),
                 Size = new Size(264, 294),
                 BackColor = InputBg
             };
-            padTable.Paint += (s, e) =>
+            _padTable.Paint += (s, e) =>
             {
                 var g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 using (var bpen = new Pen(CardBorder, 1f))
-                    g.DrawRectangle(bpen, 0, 0, padTable.Width - 1, padTable.Height - 1);
+                    g.DrawRectangle(bpen, 0, 0, _padTable.Width - 1, _padTable.Height - 1);
                 // Header
                 using (var hb = new SolidBrush(HeaderBg))
-                    g.FillRectangle(hb, 1, 1, padTable.Width - 2, 24);
+                    g.FillRectangle(hb, 1, 1, _padTable.Width - 2, 24);
                 using (var hf = new Font("Segoe UI", 7.6f, FontStyle.Bold))
                 using (var lf = new Font("Segoe UI Symbol", 8.2f, FontStyle.Bold))
                 using (var rf = new Font("Segoe UI", 8.0f, FontStyle.Bold))
                 {
-                    TextRenderer.DrawText(g, "PS2 BUTTON", hf, new Rectangle(10, 1, 118, 24), AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                    TextRenderer.DrawText(g, "CONTROLLER", hf, new Rectangle(146, 1, 110, 24), AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    TextRenderer.DrawText(g, IsId ? "TOMBOL PS2" : "PS2 BUTTON", hf, new Rectangle(10, 1, 118, 24), AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    TextRenderer.DrawText(g, _activePadMask != 0 ? (IsId ? "STICK (LIVE ●)" : "PAD (LIVE ●)") : (IsId ? "TOMBOL STICK" : "CONTROLLER"),
+                        hf, new Rectangle(144, 1, 114, 24), _activePadMask != 0 ? OkGreen : AccentSoft, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                     int rowY = 26;
                     int rowStep = 24;
                     for (int i = 0; i < padRows.Length; i++)
                     {
-                        if (i % 2 == 1)
+                        bool pressed = (_activePadMask & (1 << i)) != 0;
+                        if (pressed)
+                        {
+                            using (var hi = new SolidBrush(Color.FromArgb(48, 52, 211, 153)))
+                                g.FillRectangle(hi, 1, rowY, _padTable.Width - 2, rowStep);
+                            using (var bar = new SolidBrush(OkGreen))
+                                g.FillRectangle(bar, 1, rowY + 2, 3, rowStep - 4);
+                        }
+                        else if (i % 2 == 1)
                         {
                             using (var alt = new SolidBrush(Color.FromArgb(14, 255, 255, 255)))
-                                g.FillRectangle(alt, 1, rowY, padTable.Width - 2, rowStep);
+                                g.FillRectangle(alt, 1, rowY, _padTable.Width - 2, rowStep);
                         }
-                        Color tint = ColorTranslator.FromHtml("#" + padRows[i][2]);
-                        TextRenderer.DrawText(g, padRows[i][0], lf, new Rectangle(10, rowY, 118, rowStep), tint,
+                        Color tint = pressed ? OkGreen : ColorTranslator.FromHtml("#" + padRows[i][2]);
+                        TextRenderer.DrawText(g, padRows[i][0], lf, new Rectangle(10, rowY, 118, rowStep), pressed ? Color.White : tint,
                             TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPrefix);
-                        TextRenderer.DrawText(g, "↔", rf, new Rectangle(124, rowY, 18, rowStep), TextMuted,
+                        TextRenderer.DrawText(g, "↔", rf, new Rectangle(124, rowY, 18, rowStep), pressed ? OkGreen : TextMuted,
                             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                         var pill = new Rectangle(145, rowY + 3, 108, rowStep - 6);
                         using (var pp = DeviceBadge.RoundedRect(pill, 4))
-                        using (var pb = new SolidBrush(Color.FromArgb(30, tint)))
-                        using (var ppen = new Pen(Color.FromArgb(90, tint), 1f))
+                        using (var pb = new SolidBrush(pressed ? Color.FromArgb(195, 16, 185, 129) : Color.FromArgb(30, tint)))
+                        using (var ppen = new Pen(pressed ? OkGreen : Color.FromArgb(90, tint), pressed ? 1.4f : 1f))
                         {
                             g.FillPath(pb, pp);
                             g.DrawPath(ppen, pp);
                         }
-                        TextRenderer.DrawText(g, padRows[i][1], rf, pill, TextMain,
+                        TextRenderer.DrawText(g, padRows[i][1], rf, pill, pressed ? Color.White : TextMain,
                             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                         rowY += rowStep;
                     }
                 }
             };
-            stickCard.Controls.Add(padTable);
+            stickCard.Controls.Add(_padTable);
 
-            var tipBox = new Panel
+            _tipBox = new Panel
             {
                 Location = new Point(14, 378),
                 Size = new Size(264, 42),
                 BackColor = HeaderBg
             };
-            tipBox.Paint += (s, e) =>
+            _tipBox.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (var pp = DeviceBadge.RoundedRect(new Rectangle(0, 0, tipBox.Width - 1, tipBox.Height - 1), 6))
+                using (var pp = DeviceBadge.RoundedRect(new Rectangle(0, 0, _tipBox.Width - 1, _tipBox.Height - 1), 6))
                 using (var pen = new Pen(CardBorder, 1f))
                     e.Graphics.DrawPath(pen, pp);
                 using (var tf1 = new Font("Segoe UI", 7.8f, FontStyle.Bold))
                 using (var tf2 = new Font("Segoe UI", 7.2f))
                 {
-                    TextRenderer.DrawText(e.Graphics, "Quick Menu:  Select + Start  or  Guide",
-                        tf1, new Rectangle(8, 4, 248, 18), AccentSoft,
+                    TextRenderer.DrawText(e.Graphics, IsId ? "Menu Cepat:  Select + Start  /  Guide" : "Quick Menu:  Select + Start  or  Guide",
+                        tf1, new Rectangle(6, 4, 252, 18), AccentSoft,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                    TextRenderer.DrawText(e.Graphics, "Auto-detect SDL2  •  Stick 1 = P1  •  Stick 2 = P2",
-                        tf2, new Rectangle(8, 21, 248, 17), TextMuted,
+                    TextRenderer.DrawText(e.Graphics, IsId ? "Tekan tombol stick untuk tes indikator live" : "Press controller buttons to test live above",
+                        tf2, new Rectangle(6, 21, 252, 17), TextMuted,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
                 }
             };
-            stickCard.Controls.Add(tipBox);
+            stickCard.Controls.Add(_tipBox);
 
-            var remapPadBtn = new RoundButton("Remap Controller Buttons...", 14, 430, 264, 38)
+            _remapPadBtn = new RoundButton("Remap Controller Buttons...", 14, 430, 264, 38)
             {
                 CornerRadius = 9,
                 IsGradient = true,
@@ -1880,8 +2134,8 @@ namespace Ps2NativeLauncher
                 TextCol = AccentText,
                 Font = new Font("Segoe UI", 9.0f, FontStyle.Bold)
             };
-            remapPadBtn.Click += (s, e) => ShowPadRemapDialog();
-            stickCard.Controls.Add(remapPadBtn);
+            _remapPadBtn.Click += (s, e) => ShowPadRemapDialog();
+            stickCard.Controls.Add(_remapPadBtn);
 
             _controlsPage.Controls.Add(stickCard);
 
@@ -2100,20 +2354,20 @@ namespace Ps2NativeLauncher
             _enAllCheatsBtn.Click += (s, e) => SetAllCheats(true);
             _disAllCheatsBtn = CreateSecondaryButton("Disable All", 112, 412, 92, 32);
             _disAllCheatsBtn.Click += (s, e) => SetAllCheats(false);
-            var impBtn = CreateSecondaryButton("Import .pnach", 210, 412, 102, 32);
-            impBtn.Click += (s, e) => ImportPnachFile();
+            _impCheatBtn = CreateSecondaryButton("Import .pnach", 210, 412, 102, 32);
+            _impCheatBtn.Click += (s, e) => ImportPnachFile();
             _delCheatBtn = CreateSecondaryButton("Delete", 318, 412, 72, 32);
             _delCheatBtn.Click += (s, e) => DeleteSelectedCheat();
             listCard.Controls.Add(_enAllCheatsBtn);
             listCard.Controls.Add(_disAllCheatsBtn);
-            listCard.Controls.Add(impBtn);
+            listCard.Controls.Add(_impCheatBtn);
             listCard.Controls.Add(_delCheatBtn);
 
-            AddHint(listCard, "Cheats can also be toggled live in-game via F1 -> Cheats.", 14, 456);
+            _cheatHintLeftLbl = AddHint(listCard, "Cheats can also be toggled live in-game via F1 -> Cheats.", 14, 456);
             _cheatsPage.Controls.Add(listCard);
 
-            var addCard = CreateCard(438, 16, 400, 490, "Add / Edit Cheat (PNACH or Raw PS2 Hex)");
-            AddLabel(addCard, "Cheat Name:", 14, 42);
+            var addCard = CreateCard(438, 16, 400, 490, "Add / Edit Cheat (PNACH or Raw PS2 Hex)", out _addCheatCardLbl);
+            _lblCheatName = AddLabel(addCard, "Cheat Name:", 14, 42);
             _cheatNameBox = new TextBox
             {
                 Location = new Point(14, 66), Width = 372, Height = 26,
@@ -2121,7 +2375,7 @@ namespace Ps2NativeLauncher
             };
             addCard.Controls.Add(_cheatNameBox);
 
-            AddLabel(addCard, "Cheat Code Lines (patch=1,EE,... OR XXXXXXXX YYYYYYYY):", 14, 102);
+            _lblCheatCode = AddLabel(addCard, "Cheat Code Lines (patch=1,EE,... OR XXXXXXXX YYYYYYYY):", 14, 102);
             _cheatCodeBox = new TextBox
             {
                 Location = new Point(14, 126),
@@ -2148,7 +2402,7 @@ namespace Ps2NativeLauncher
             };
             addCard.Controls.Add(_cheatInfoLbl);
 
-            var addBtn = new RoundButton("Save / Add Cheat", 14, 402, 180, 36)
+            _addCheatBtn = new RoundButton("Save / Add Cheat", 14, 402, 180, 36)
             {
                 CornerRadius = 9,
                 IsGradient = true,
@@ -2157,14 +2411,14 @@ namespace Ps2NativeLauncher
                 TextCol = AccentText,
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold)
             };
-            addBtn.Click += (s, e) => AddOrUpdateCheat();
-            addCard.Controls.Add(addBtn);
+            _addCheatBtn.Click += (s, e) => AddOrUpdateCheat();
+            addCard.Controls.Add(_addCheatBtn);
 
-            var clearBtn = CreateSecondaryButton("Clear Form", 204, 402, 110, 36);
-            clearBtn.Click += (s, e) => { _cheatNameBox.Text = ""; _cheatCodeBox.Text = ""; };
-            addCard.Controls.Add(clearBtn);
+            _clearCheatBtn = CreateSecondaryButton("Clear Form", 204, 402, 110, 36);
+            _clearCheatBtn.Click += (s, e) => { _cheatNameBox.Text = ""; _cheatCodeBox.Text = ""; };
+            addCard.Controls.Add(_clearCheatBtn);
 
-            AddHint(addCard, "Note: RAM cheats apply live; code hooks need static build.", 14, 456);
+            _cheatHintRightLbl = AddHint(addCard, "Note: RAM cheats apply live; code hooks need static build.", 14, 456);
             _cheatsPage.Controls.Add(addCard);
 
             parent.Controls.Add(_cheatsPage);
@@ -2217,6 +2471,12 @@ namespace Ps2NativeLauncher
 
         private Panel CreateCard(int x, int y, int w, int h, string heading)
         {
+            Label dummy;
+            return CreateCard(x, y, w, h, heading, out dummy);
+        }
+
+        private Panel CreateCard(int x, int y, int w, int h, string heading, out Label headingLbl)
+        {
             var p = new Panel { Location = new Point(x, y), Size = new Size(w, h), BackColor = BgDark };
             p.Paint += (s, e) =>
             {
@@ -2234,19 +2494,23 @@ namespace Ps2NativeLauncher
                 using (var bar = new LinearGradientBrush(new Rectangle(16, 0, 74, 3), Accent, AccentB, 0f))
                     g.FillRectangle(bar, 16, 1, 74, 3);
             };
-            var lbl = new Label { Text = heading, UseMnemonic = false, ForeColor = AccentSoft, BackColor = CardBg, Font = new Font("Segoe UI", 9.8f, FontStyle.Bold), AutoSize = true, Location = new Point(16, 11) };
-            p.Controls.Add(lbl);
+            headingLbl = new Label { Text = heading, UseMnemonic = false, ForeColor = AccentSoft, BackColor = CardBg, Font = new Font("Segoe UI", 9.8f, FontStyle.Bold), AutoSize = true, Location = new Point(16, 11) };
+            p.Controls.Add(headingLbl);
             return p;
         }
 
-        private static void AddLabel(Control parent, string text, int x, int y)
+        private static Label AddLabel(Control parent, string text, int x, int y)
         {
-            parent.Controls.Add(new Label { Text = text, UseMnemonic = false, ForeColor = TextMain, BackColor = CardBg, AutoSize = true, Location = new Point(x, y) });
+            var lbl = new Label { Text = text, UseMnemonic = false, ForeColor = TextMain, BackColor = CardBg, AutoSize = true, Location = new Point(x, y) };
+            parent.Controls.Add(lbl);
+            return lbl;
         }
 
-        private static void AddHint(Control parent, string text, int x, int y)
+        private static Label AddHint(Control parent, string text, int x, int y)
         {
-            parent.Controls.Add(new Label { Text = text, UseMnemonic = false, ForeColor = TextMuted, BackColor = CardBg, Font = new Font("Segoe UI", 8.2f), AutoSize = true, Location = new Point(x, y) });
+            var lbl = new Label { Text = text, UseMnemonic = false, ForeColor = TextMuted, BackColor = CardBg, Font = new Font("Segoe UI", 8.2f), AutoSize = true, Location = new Point(x, y) };
+            parent.Controls.Add(lbl);
+            return lbl;
         }
 
         private ComboBox AddCombo(Control parent, int x, int y, int w, string[] items)
@@ -2288,15 +2552,18 @@ namespace Ps2NativeLauncher
         {
             if (_tabCheatsBtn == null) return;
             int total = _cheats.Count;
+            bool id = IsId;
             if (total == 0)
             {
-                _tabCheatsBtn.Text = !string.IsNullOrWhiteSpace(_inGameCodesText) ? "Cheats (Codes)" : "Cheats";
+                _tabCheatsBtn.Text = !string.IsNullOrWhiteSpace(_inGameCodesText)
+                    ? (id ? "Cheat (Kode)" : "Cheats (Codes)")
+                    : (id ? "Cheat" : "Cheats");
             }
             else
             {
                 int on = 0;
                 foreach (var c in _cheats) if (c.Enabled) on++;
-                _tabCheatsBtn.Text = "Cheats (" + on + "/" + total + ")";
+                _tabCheatsBtn.Text = (id ? "Cheat (" : "Cheats (") + on + "/" + total + ")";
             }
             _tabCheatsBtn.Invalidate();
         }
@@ -2670,22 +2937,42 @@ namespace Ps2NativeLauncher
 
         private void UpdateDeviceIndicators()
         {
+            bool id = IsId;
+            if (_pollTimer != null)
+            {
+                int wantInterval = (_controlsPage != null && _controlsPage.Visible) ? 90 : 450;
+                if (_pollTimer.Interval != wantInterval) _pollTimer.Interval = wantInterval;
+            }
+
             int stickCount;
             string stickSummary;
             bool stickActive;
-            NativeGamepad.Probe(out stickCount, out stickSummary, out stickActive);
+            int padMask;
+            NativeGamepad.Probe(id, out stickCount, out stickSummary, out stickActive, out padMask);
+
+            if (padMask != _activePadMask)
+            {
+                _activePadMask = padMask;
+                if (_padTable != null) _padTable.Invalidate();
+            }
 
             bool kbFresh = (DateTime.UtcNow - _lastKeyTime).TotalSeconds < 3.0;
             bool mouseFresh = (DateTime.UtcNow - _lastMouseTime).TotalSeconds < 3.0;
             bool mousePresent = SystemInformation.MousePresent;
 
-            _kbBadge.SetState(true, kbFresh ? "Active" : "Ready");
-            _mouseBadge.SetState(mousePresent, mousePresent ? (mouseFresh ? "Active" : "Ready") : "Missing");
+            _kbBadge.SetTitle("Keyboard");
+            _mouseBadge.SetTitle("Mouse");
+            _stickBadge.SetTitle(id ? "Stick / Pad" : "Controller");
+
+            _kbBadge.SetState(true, kbFresh ? (id ? "Aktif" : "Active") : (id ? "Siap" : "Ready"));
+            _mouseBadge.SetState(mousePresent, mousePresent ? (mouseFresh ? (id ? "Aktif" : "Active") : (id ? "Siap" : "Ready")) : (id ? "Tidak Ada" : "Missing"));
             _stickBadge.SetState(stickCount > 0, stickSummary);
 
             if (_stickLiveLbl != null)
             {
-                _stickLiveLbl.Text = stickCount > 0 ? "●  " + stickSummary : "●  Not Connected  •  Using KB / Mouse";
+                _stickLiveLbl.Text = stickCount > 0
+                    ? "●  " + stickSummary + (stickActive ? "  •  LIVE" : "")
+                    : (id ? "●  Belum Terhubung  •  Pakai KB / Mouse" : "●  Not Connected  •  Using KB / Mouse");
                 _stickLiveLbl.ForeColor = stickCount > 0 ? OkGreen : TextMuted;
             }
         }
@@ -2758,9 +3045,11 @@ namespace Ps2NativeLauncher
             if (_keyList.SelectedIndices.Count == 0) return;
             _captureRow = _keyList.SelectedIndices[0];
             _capturing = true;
-            _remapPromptLbl.Text = "PRESS ANY KEY OR MOUSE BUTTON for [" + KeyActions[_captureRow].Label + "]  •  Click 'Cancel Remap' to abort";
+            _remapPromptLbl.Text = IsId
+                ? "TEKAN TOMBOL KEYBOARD / MOUSE untuk [" + KeyActions[_captureRow].Label + "]  •  Klik 'Batal Ubah' untuk batal"
+                : "PRESS ANY KEY OR MOUSE BUTTON for [" + KeyActions[_captureRow].Label + "]  •  Click 'Cancel Remap' to abort";
             _remapPromptLbl.ForeColor = WarnOrange;
-            _captureBtn.Text = "Cancel Remap";
+            _captureBtn.Text = IsId ? "Batal Ubah" : "Cancel Remap";
             Focus();
         }
 
@@ -2769,16 +3058,20 @@ namespace Ps2NativeLauncher
             if (!_capturing) return;
             _capturing = false;
             _captureRow = -1;
-            _remapPromptLbl.Text = "Select an action and click 'Remap Key / Mouse' (or double-click any row).";
+            _remapPromptLbl.Text = IsId
+                ? "Pilih aksi lalu klik 'Ubah Tombol' (atau klik 2x pada baris)."
+                : "Select an action and click 'Remap Key / Mouse' (or double-click any row).";
             _remapPromptLbl.ForeColor = TextMuted;
-            _captureBtn.Text = "Remap Key / Mouse";
+            _captureBtn.Text = IsId ? "Ubah Tombol" : "Remap Key / Mouse";
         }
 
         private void AssignCapturedInput(string inputName)
         {
             if (IsReservedHotkey(inputName))
             {
-                _remapPromptLbl.Text = inputName + " is reserved for the runtime (F1/F2/F5/F8/F9/F11). Pick another key.";
+                _remapPromptLbl.Text = IsId
+                    ? inputName + " dipakai sistem runtime (F1/F2/F5/F8/F9/F11). Pilih tombol lain."
+                    : inputName + " is reserved for the runtime (F1/F2/F5/F8/F9/F11). Pick another key.";
                 _remapPromptLbl.ForeColor = WarnOrange;
                 return;
             }
@@ -2788,12 +3081,14 @@ namespace Ps2NativeLauncher
                 _keyMap[act.Key] = inputName;
                 RefreshKeyList(_captureRow);
                 SaveKeysIni();
-                _remapPromptLbl.Text = "Bound [" + act.Label + "] -> " + inputName + " (saved to keys.ini)";
+                _remapPromptLbl.Text = IsId
+                    ? "Tersimpan: [" + act.Label + "] -> " + inputName + " (keys.ini)"
+                    : "Bound [" + act.Label + "] -> " + inputName + " (saved to keys.ini)";
                 _remapPromptLbl.ForeColor = OkGreen;
             }
             _capturing = false;
             _captureRow = -1;
-            _captureBtn.Text = "Remap Key / Mouse";
+            _captureBtn.Text = IsId ? "Ubah Tombol" : "Remap Key / Mouse";
         }
 
         private void ClearSelectedKey()
@@ -3088,13 +3383,15 @@ namespace Ps2NativeLauncher
                     _inGameCodesBox.SelectionStart = 0;
                     _inGameCodesBox.SelectionLength = 0;
                     _inGameCodesBox.Visible = true;
-                    if (_cheatCardHeadingLbl != null) _cheatCardHeadingLbl.Text = "Built-In In-Game Codes (game\\cheats.pnach)";
+                    if (_cheatCardHeadingLbl != null)
+                        _cheatCardHeadingLbl.Text = IsId ? "Kode Rahasia Bawaan Game (cheats.pnach)" : "Built-In In-Game Codes (game\\cheats.pnach)";
                 }
                 else
                 {
                     _inGameCodesBox.Visible = false;
                     _cheatList.Visible = true;
-                    if (_cheatCardHeadingLbl != null) _cheatCardHeadingLbl.Text = "Active Cheats (game\\cheats.pnach)";
+                    if (_cheatCardHeadingLbl != null)
+                        _cheatCardHeadingLbl.Text = IsId ? "Cheat Aktif (game\\cheats.pnach)" : "Active Cheats (game\\cheats.pnach)";
                 }
             }
             if (_viewCodesBtn != null) _viewCodesBtn.Visible = hasPnach && hasGuide;
@@ -3264,7 +3561,7 @@ namespace Ps2NativeLauncher
         {
             using (var dlg = new OpenFileDialog())
             {
-                dlg.Title = "Select your PS2 Game Disc Image";
+                dlg.Title = IsId ? "Pilih File Disc Game PS2 (.iso / .bin / .chd)" : "Select your PS2 Game Disc Image";
                 dlg.Filter = "PS2 Disc Images (*.iso;*.bin;*.cue;*.chd;*.cso)|*.iso;*.bin;*.cue;*.chd;*.cso|All Files (*.*)|*.*";
                 if (!string.IsNullOrWhiteSpace(_isoBox.Text) && Directory.Exists(Path.GetDirectoryName(_isoBox.Text)))
                     dlg.InitialDirectory = Path.GetDirectoryName(_isoBox.Text);
@@ -3273,6 +3570,14 @@ namespace Ps2NativeLauncher
                     _isoBox.Text = dlg.FileName;
                     RefreshIsoStatus();
                     SaveSettings();
+                    if (_isoSerialMismatch && !string.IsNullOrEmpty(_detectedIsoSerial))
+                    {
+                        MessageBox.Show(this,
+                            IsId
+                                ? string.Format("Perhatian: Disc yang dipilih memiliki serial {0}, sedangkan launcher {1} ini membutuhkan serial {2}.\n\nGame mungkin gagal dijalankan jika disc berasal dari judul atau region berbeda.", _detectedIsoSerial, _manifest.title ?? "PS2", _manifest.serial ?? "")
+                                : string.Format("Warning: Selected disc has serial {0}, while this launcher ({1}) expects {2}.\n\nThe game may fail to boot if this is a different game or region.", _detectedIsoSerial, _manifest.title ?? "PS2", _manifest.serial ?? ""),
+                            Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
                 }
             }
         }
@@ -3378,28 +3683,241 @@ namespace Ps2NativeLauncher
 
         private void RefreshIsoStatus()
         {
+            bool id = IsId;
+            _detectedIsoSerial = null;
+            _isoSerialMismatch = false;
             string iso = ResolveSafe(_isoBox.Text);
             bool hasRunner = File.Exists(ResolveSafe(_manifest.runner ?? "bin\\ps2run.exe"));
             bool hasIso = !string.IsNullOrEmpty(iso) && File.Exists(iso);
             if (!hasRunner)
             {
-                _isoStatus.Text = "Missing runtime: " + (_manifest.runner ?? "bin\\ps2run.exe");
+                _isoStatus.Text = (id ? "Runtime tidak ditemukan: " : "Missing runtime: ") + (_manifest.runner ?? "bin\\ps2run.exe");
                 _isoStatus.ForeColor = WarnOrange;
                 _playBtn.Enabled = false;
                 return;
             }
             if (hasIso)
             {
-                _isoStatus.Text = "Disc ready: " + Path.GetFileName(iso);
-                _isoStatus.ForeColor = OkGreen;
+                _detectedIsoSerial = Ps2DiscInspector.TryReadSerial(iso);
+                if (!string.IsNullOrEmpty(_detectedIsoSerial) && !string.IsNullOrEmpty(_manifest.serial) &&
+                    !string.Equals(Ps2DiscInspector.NormalizeSerial(_detectedIsoSerial), Ps2DiscInspector.NormalizeSerial(_manifest.serial), StringComparison.OrdinalIgnoreCase))
+                {
+                    _isoSerialMismatch = true;
+                    _isoStatus.Text = id
+                        ? string.Format("⚠ Serial disc berbeda! Terdeteksi {0} (seharusnya {1}) — {2}", _detectedIsoSerial, _manifest.serial, Path.GetFileName(iso))
+                        : string.Format("⚠ Disc serial mismatch! Detected {0} (expected {1}) — {2}", _detectedIsoSerial, _manifest.serial, Path.GetFileName(iso));
+                    _isoStatus.ForeColor = WarnOrange;
+                }
+                else
+                {
+                    string serBadge = !string.IsNullOrEmpty(_detectedIsoSerial) ? ("  (" + _detectedIsoSerial + " ✓)") : "";
+                    _isoStatus.Text = (id ? "Disc siap: " : "Disc ready: ") + Path.GetFileName(iso) + serBadge;
+                    _isoStatus.ForeColor = OkGreen;
+                }
                 _playBtn.Enabled = true;
             }
             else
             {
-                _isoStatus.Text = "No disc selected. Click Browse ISO... to pick your PS2 .iso";
+                _isoStatus.Text = id
+                    ? "Belum ada disc dipilih. Klik 'Pilih ISO...' untuk memilih file .iso PS2."
+                    : "No disc selected. Click Browse ISO... to pick your PS2 .iso";
                 _isoStatus.ForeColor = WarnOrange;
                 _playBtn.Enabled = false;
             }
+        }
+
+        private string GetHubRootDir()
+        {
+            try
+            {
+                string p1 = Path.GetDirectoryName(_baseDir.TrimEnd('\\', '/'));
+                string p2 = string.IsNullOrEmpty(p1) ? null : Path.GetDirectoryName(p1);
+                if (!string.IsNullOrEmpty(p2) &&
+                    (File.Exists(Path.Combine(p2, "PS2 Native Hub.exe")) || File.Exists(Path.Combine(p2, ".hub_user_state.json"))))
+                    return p2;
+            }
+            catch { }
+            return null;
+        }
+
+        private string ReadSharedHubLanguage()
+        {
+            try
+            {
+                string root = GetHubRootDir();
+                if (string.IsNullOrEmpty(root)) return null;
+                string usp = Path.Combine(root, ".hub_user_state.json");
+                if (!File.Exists(usp)) return null;
+                var d = _json.DeserializeObject(File.ReadAllText(usp, Encoding.UTF8)) as Dictionary<string, object>;
+                if (d != null && d.ContainsKey("language"))
+                {
+                    string lg = Convert.ToString(d["language"]);
+                    if (string.Equals(lg, "en", StringComparison.OrdinalIgnoreCase) || string.Equals(lg, "id", StringComparison.OrdinalIgnoreCase))
+                        return lg.ToLowerInvariant();
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        private void WriteSharedHubLanguage(string lang)
+        {
+            try
+            {
+                string root = GetHubRootDir();
+                if (string.IsNullOrEmpty(root)) return;
+                string usp = Path.Combine(root, ".hub_user_state.json");
+                Dictionary<string, object> d = null;
+                if (File.Exists(usp))
+                    d = _json.DeserializeObject(File.ReadAllText(usp, Encoding.UTF8)) as Dictionary<string, object>;
+                if (d == null) d = new Dictionary<string, object>();
+                d["language"] = lang;
+                File.WriteAllText(usp, _json.Serialize(d), new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        private void RecordHubPlaytime(long elapsedSec)
+        {
+            try
+            {
+                string root = GetHubRootDir();
+                if (string.IsNullOrEmpty(root)) return;
+                string usp = Path.Combine(root, ".hub_user_state.json");
+                Dictionary<string, object> d = null;
+                if (File.Exists(usp))
+                    d = _json.DeserializeObject(File.ReadAllText(usp, Encoding.UTF8)) as Dictionary<string, object>;
+                if (d == null) d = new Dictionary<string, object>();
+
+                var stats = d.ContainsKey("stats") ? (d["stats"] as Dictionary<string, object>) : null;
+                if (stats == null)
+                {
+                    stats = new Dictionary<string, object>();
+                    d["stats"] = stats;
+                }
+                string key = !string.IsNullOrWhiteSpace(_manifest.serial)
+                    ? _manifest.serial.Trim().ToUpperInvariant()
+                    : Regex.Replace((_manifest.title ?? "GAME").ToUpperInvariant(), "[^A-Z0-9]", "");
+                Dictionary<string, object> entry = null;
+                foreach (var kv in stats)
+                    if (string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase))
+                    { entry = kv.Value as Dictionary<string, object>; key = kv.Key; break; }
+                if (entry == null)
+                {
+                    entry = new Dictionary<string, object> { { "favorite", false }, { "playSeconds", 0L } };
+                    stats[key] = entry;
+                }
+                long prev = 0;
+                if (entry.ContainsKey("playSeconds")) long.TryParse(Convert.ToString(entry["playSeconds"]), out prev);
+                entry["playSeconds"] = prev + Math.Max(1L, elapsedSec);
+                entry["lastPlayedUtc"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+                File.WriteAllText(usp, _json.Serialize(d), new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        private void ToggleLanguage()
+        {
+            _lang = IsId ? "en" : "id";
+            SaveSettings();
+            WriteSharedHubLanguage(_lang);
+            ApplyLanguage();
+        }
+
+        private void ApplyLanguage()
+        {
+            bool id = IsId;
+            if (_langBtn != null) _langBtn.Text = id ? "BHS: ID" : "LANG: EN";
+            if (_subLbl != null) _subLbl.Text = id ? "Port PC PS2 Native  -  Gunakan disc sendiri" : "Native PS2 PC port  -  Bring your own disc";
+            if (_tabPlayBtn != null) _tabPlayBtn.Text = id ? "Main & Grafis" : "Play & Graphics";
+            if (_tabControlsBtn != null) _tabControlsBtn.Text = id ? "Kontrol" : "Controls";
+            UpdateCheatsTabBadge();
+
+            if (_hotkeyLbl != null)
+                _hotkeyLbl.Text = id
+                    ? "Di game:   F1 Menu cepat   |   F2 Gaya gambar   |   F5 Simpan cepat   |   F8 Muat cepat   |   F11 Layar penuh"
+                    : "In-game:   F1 Quick menu   |   F2 Picture style   |   F5 Quick save   |   F8 Quick load   |   F11 Fullscreen";
+            if (_openSavesBtn != null) _openSavesBtn.Text = id ? "Folder Save" : "Open saves";
+            if (_saveStatesBtn != null) _saveStatesBtn.Text = id ? "Save State" : "Save states";
+            if (_gameFolderBtn != null) _gameFolderBtn.Text = id ? "Folder Game" : "Game folder";
+            if (_playBtn != null) _playBtn.Text = id ? "MAIN GAME" : "PLAY GAME";
+            if (_statusLbl != null && (_statusLbl.Text == "Ready" || _statusLbl.Text == "Siap"))
+                _statusLbl.Text = id ? "Siap" : "Ready";
+
+            // Play & Graphics page
+            if (_discCardLbl != null) _discCardLbl.Text = id ? "File Disc Game PS2 (.iso / .bin / .chd)" : "PS2 Game Disc Image (.iso / .bin / .chd)";
+            if (_browseIsoBtn != null) _browseIsoBtn.Text = id ? "Pilih ISO..." : "Browse ISO...";
+            if (_gfxCardLbl != null) _gfxCardLbl.Text = id ? "Tampilan & Kualitas Grafis" : "Display & Graphics Quality";
+            if (_lblGpu != null) _lblGpu.Text = id ? "Perender GPU:" : "GPU Renderer:";
+            if (_lblScale != null) _lblScale.Text = id ? "Resolusi Internal:" : "Internal Resolution:";
+            if (_lblSharp != null) _lblSharp.Text = id ? "Ketajaman 2D / UI:" : "2D / UI Sharpness:";
+            if (_lblLook != null) _lblLook.Text = id ? "Gaya Gambar (F2):" : "Picture Style (F2):";
+            if (_lblVideo != null) _lblVideo.Text = id ? "Region Video:" : "Video Region:";
+            if (_wideChk != null) _wideChk.Text = id ? "Layar Lebar (16:9)" : "Widescreen (16:9)";
+            if (_fullChk != null) _fullChk.Text = id ? "Layar Penuh (F11)" : "Fullscreen (F11)";
+            if (_hwChk != null) _hwChk.Text = id ? "Mode Gambar HW (Uji)" : "Experimental HW Draw";
+            if (_patchChk != null)
+            {
+                bool hasPatches = File.Exists(Path.Combine(ResolveSafe(_manifest.gameDir ?? "game"), "patches.txt"));
+                _patchChk.Text = hasPatches
+                    ? (id ? "Pakai Patch (patches.txt)" : "Apply Patches (patches.txt)")
+                    : (id ? "Pakai Patch (kosong)" : "Apply Patches (none)");
+            }
+            if (_gfxHintLbl != null)
+                _gfxHintLbl.Text = id
+                    ? "Tips: 2x-3x stabil 60 FPS & suara jernih; 4x (4K) butuh GPU kuat dan bisa melambat saat efek berat."
+                    : "Tip: 2x-3x stays locked 60 FPS with clean audio; 4x (4K) needs heavy GPU and may slow down during intense FX.";
+
+            if (_perfCardLbl != null) _perfCardLbl.Text = id ? "Performa, FPS & Preset Cepat" : "Performance, FPS & Presets";
+            if (_lblSpeed != null) _lblSpeed.Text = id ? "Kecepatan EE:" : "EE CPU Speed:";
+            if (_lblPace != null) _lblPace.Text = id ? "Batas FPS:" : "Frame Pace:";
+            if (_lblPreset != null) _lblPreset.Text = "Preset:";
+            if (_multitapChk != null) _multitapChk.Text = id ? "Aktifkan Multitap (hingga 4 Stick di Port 1)" : "Enable Multitap (up to 4 Sticks on Port 1)";
+            if (_perfHintLbl != null) _perfHintLbl.Text = id ? "Default/60Hz + Smooth Motion = sinkron 120Hz+." : "Default/60Hz + NVIDIA Smooth Motion = 120Hz+ synced.";
+
+            // Controls page
+            if (_kmCardLbl != null) _kmCardLbl.Text = id ? "Keyboard & Mouse  •  Klik 2x untuk ubah tombol" : "Keyboard & Mouse  •  Double-click to remap";
+            if (_keyList != null && _keyList.Columns.Count >= 2)
+            {
+                _keyList.Columns[0].Text = id ? "Aksi PS2" : "PS2 Action";
+                _keyList.Columns[1].Text = id ? "Tombol / Mouse" : "Key / Mouse";
+                _keyList.Invalidate();
+            }
+            if (!_capturing)
+            {
+                if (_remapPromptLbl != null)
+                    _remapPromptLbl.Text = id
+                        ? "Pilih aksi lalu klik 'Ubah Tombol' (atau klik 2x pada baris)."
+                        : "Select an action and click 'Remap Key / Mouse' (or double-click any row).";
+                if (_captureBtn != null) _captureBtn.Text = id ? "Ubah Tombol" : "Remap Key / Mouse";
+            }
+            if (_clearKeyBtn != null) _clearKeyBtn.Text = id ? "Kosong" : "Clear";
+            if (_resetKmBtn != null) _resetKmBtn.Text = id ? "Reset Awal" : "Reset Defaults";
+            if (_saveKmBtn != null) _saveKmBtn.Text = id ? "Simpan" : "Save";
+            if (_mouseBox != null) _mouseBox.Invalidate();
+            if (_stickCardLbl != null) _stickCardLbl.Text = id ? "Stick / Controller" : "Controller / Gamepad";
+            if (_padTable != null) _padTable.Invalidate();
+            if (_tipBox != null) _tipBox.Invalidate();
+            if (_remapPadBtn != null) _remapPadBtn.Text = id ? "Atur Tombol Stick / Controller..." : "Remap Controller Buttons...";
+
+            // Cheats page
+            if (_viewCodesBtn != null) _viewCodesBtn.Text = id ? "Kode Bawaan" : "In-Game Codes";
+            if (_enAllCheatsBtn != null) _enAllCheatsBtn.Text = id ? "Aktif Semua" : "Enable All";
+            if (_disAllCheatsBtn != null) _disAllCheatsBtn.Text = id ? "Matikan" : "Disable All";
+            if (_impCheatBtn != null) _impCheatBtn.Text = id ? "Impor .pnach" : "Import .pnach";
+            if (_delCheatBtn != null) _delCheatBtn.Text = id ? "Hapus" : "Delete";
+            if (_cheatHintLeftLbl != null) _cheatHintLeftLbl.Text = id ? "Cheat juga bisa diubah langsung di dalam game lewat F1 -> Cheats." : "Cheats can also be toggled live in-game via F1 -> Cheats.";
+            if (_addCheatCardLbl != null) _addCheatCardLbl.Text = id ? "Tambah / Ubah Cheat (PNACH atau Hex PS2)" : "Add / Edit Cheat (PNACH or Raw PS2 Hex)";
+            if (_lblCheatName != null) _lblCheatName.Text = id ? "Nama Cheat:" : "Cheat Name:";
+            if (_lblCheatCode != null) _lblCheatCode.Text = id ? "Baris Kode Cheat (patch=1,EE,... ATAU XXXXXXXX YYYYYYYY):" : "Cheat Code Lines (patch=1,EE,... OR XXXXXXXX YYYYYYYY):";
+            if (_cheatInfoLbl != null) _cheatInfoLbl.Text = id ? "Mendukung RAM write 0/1/2, serial 4-tipe, & kondisi D/E." : "Supports 0/1/2 RAM writes, 4-type serial unlocks, and D/E conditionals.";
+            if (_addCheatBtn != null) _addCheatBtn.Text = id ? "Simpan / Tambah" : "Save / Add Cheat";
+            if (_clearCheatBtn != null) _clearCheatBtn.Text = id ? "Bersihkan" : "Clear Form";
+            if (_cheatHintRightLbl != null) _cheatHintRightLbl.Text = id ? "Catatan: Cheat RAM aktif langsung di dalam game." : "Note: RAM cheats apply live; code hooks need static build.";
+
+            RefreshCheatList();
+            RefreshIsoStatus();
+            UpdateDeviceIndicators();
         }
 
         private string ResolveSafe(string path)
@@ -3438,6 +3956,14 @@ namespace Ps2NativeLauncher
                 };
             }
 
+            string sharedLang = ReadSharedHubLanguage();
+            if (!string.IsNullOrEmpty(sharedLang))
+                _lang = sharedLang;
+            else if (!string.IsNullOrEmpty(s.language) && (string.Equals(s.language, "en", StringComparison.OrdinalIgnoreCase) || string.Equals(s.language, "id", StringComparison.OrdinalIgnoreCase)))
+                _lang = s.language.ToLowerInvariant();
+            else
+                _lang = "id";
+
             if (string.IsNullOrWhiteSpace(s.isoPath) || !File.Exists(ResolveSafe(s.isoPath)))
             {
                 s.isoPath = FindFallbackIso();
@@ -3472,8 +3998,9 @@ namespace Ps2NativeLauncher
                 _patchChk.Checked = false;
                 _patchChk.AutoCheck = false;
                 _patchChk.ForeColor = TextMuted;
-                _patchChk.Text = "Apply Patches (none)";
+                _patchChk.Text = IsId ? "Pakai Patch (kosong)" : "Apply Patches (none)";
             }
+            ApplyLanguage();
         }
 
         private void SaveSettings()
@@ -3494,7 +4021,8 @@ namespace Ps2NativeLauncher
                 eeSpeed = ParseSpeed(_speedBox.Text),
                 pace = _paceBox.Text,
                 usePatches = _patchChk.Checked,
-                multitap = _multitapChk.Checked
+                multitap = _multitapChk.Checked,
+                language = _lang
             };
             try { File.WriteAllText(_settingsPath, _json.Serialize(s), new UTF8Encoding(false)); } catch { }
         }
@@ -3543,6 +4071,15 @@ namespace Ps2NativeLauncher
             string quickDir = ResolveSafe(_manifest.quickDir ?? "saves\\states");
 
             if (!File.Exists(runner) || !File.Exists(iso)) { RefreshIsoStatus(); return; }
+            if (_isoSerialMismatch && !string.IsNullOrEmpty(_detectedIsoSerial))
+            {
+                var confirm = MessageBox.Show(this,
+                    IsId
+                        ? string.Format("Serial disc yang dipilih ({0}) tidak cocok dengan game ini ({1}).\n\nTetap jalankan game?", _detectedIsoSerial, _manifest.serial ?? "")
+                        : string.Format("Selected disc serial ({0}) does not match this game ({1}).\n\nLaunch anyway?", _detectedIsoSerial, _manifest.serial ?? ""),
+                    Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (confirm != DialogResult.Yes) return;
+            }
 
             Directory.CreateDirectory(gameDir);
             Directory.CreateDirectory(Path.GetDirectoryName(memcard));
@@ -3627,8 +4164,9 @@ namespace Ps2NativeLauncher
 
             try
             {
-                _statusLbl.Text = "Running game...";
+                _statusLbl.Text = IsId ? "Sedang menjalankan game..." : "Running game...";
                 _playBtn.Enabled = false;
+                DateTime launchUtc = DateTime.UtcNow;
                 var proc = Process.Start(psi);
                 if (proc == null) throw new InvalidOperationException("Failed to start ps2run.exe");
                 proc.EnableRaisingEvents = true;
@@ -3636,8 +4174,12 @@ namespace Ps2NativeLauncher
                 {
                     int code = proc.ExitCode;
                     proc.Dispose();
+                    long elapsed = Math.Max(1L, (long)(DateTime.UtcNow - launchUtc).TotalSeconds);
+                    RecordHubPlaytime(elapsed);
                     _playBtn.Enabled = true;
-                    _statusLbl.Text = code == 0 ? "Game closed cleanly." : "Game exited with code " + code + " (check log).";
+                    _statusLbl.Text = code == 0
+                        ? (IsId ? "Game ditutup dengan normal." : "Game closed cleanly.")
+                        : (IsId ? "Game keluar dengan kode " + code + " (cek log)." : "Game exited with code " + code + " (check log).");
                 }));
             }
             catch (Exception ex)

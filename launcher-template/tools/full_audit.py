@@ -90,7 +90,7 @@ for zp in zips:
             if bad:
                 issues.append(f"[ZIP {bn}] corrupt entry: {bad}")
             names = zf.namelist()
-            leaked = [n for n in names if "/saves/" in n or n.endswith(".hub_version.json")]
+            leaked = [n for n in names if "/saves/" in n or n.endswith(".hub_version.json") or n.endswith(".hub_user_state.json") or n.endswith("launcher_settings.json")]
             if leaked:
                 issues.append(f"[ZIP {bn}] leaked files: {leaked[:3]}")
     except Exception as e:
