@@ -5,7 +5,7 @@
 # SpongeBob SquarePants: The Movie — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/spongebob-the-movie-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-14b8a6?style=for-the-badge" alt="Version v1.3.0" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/spongebob-the-movie-v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-14b8a6?style=for-the-badge" alt="Version v1.3.1" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--20904-facc15?style=for-the-badge" alt="Serial SLUS-20904" />
   <img src="https://img.shields.io/badge/CRC-536FEB77-475569?style=for-the-badge" alt="CRC 536FEB77" />
   <img src="https://img.shields.io/badge/Built--In-3_Cheats_+_9_Codes-10b981?style=for-the-badge" alt="3 Cheats + 9 Codes" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.3.0/SpongeBob.SquarePants.-.The.Movie.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(32.76_MB)-14b8a6?style=for-the-badge" alt="Download SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.3.1/SpongeBob.SquarePants.-.The.Movie.v1.3.1.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.1_(32.78_MB)-14b8a6?style=for-the-badge" alt="Download SpongeBob.SquarePants.-.The.Movie.v1.3.1.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.1/PS2.Native.Hub.v1.3.1.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.1-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.3.0`)
+## ✨ Fitur Utama Launcher (`v1.3.1`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -88,7 +88,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`SpongeBob.SquarePants.-.The.Movie.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.3.0/SpongeBob.SquarePants.-.The.Movie.v1.3.0.zip)** (`32.76 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/spongebob-the-movie-v1.3.0).
+1. Unduh & ekstrak **[`SpongeBob.SquarePants.-.The.Movie.v1.3.1.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/spongebob-the-movie-v1.3.1/SpongeBob.SquarePants.-.The.Movie.v1.3.1.zip)** (`32.78 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/spongebob-the-movie-v1.3.1).
 2. Jalankan **`SpongeBob Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Nickelodeon SpongeBob SquarePants: The Movie (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
