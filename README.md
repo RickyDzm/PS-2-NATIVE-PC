@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL.E.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(32.17_MB)-eab308?style=for-the-badge" alt="Download WALL.E.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL-E.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(32.17_MB)-eab308?style=for-the-badge" alt="Download WALL-E.v1.2.2.zip" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
@@ -48,7 +48,11 @@
 
 ---
 
-## 🛡️ Semua 12 Cheat Bawaan Game (`Options → Cheats`)
+## 🛡️ 3 Cheat `.pnach` Terverifikasi & 12 Kode Bawaan Game
+
+> **3 cheat raw `.pnach` terverifikasi byte-for-byte di `SLUS_217.36`** (default nonaktif): `Infinite Health`, `Infinite Beam / Energy`, dan `Have 65536 Points`.
+
+### Kode Bawaan Game (`Options → Cheats`)
 
 ### 1. Password Teks
 | Password | Efek |
@@ -87,7 +91,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`WALL.E.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL.E.v1.2.2.zip)** (`32.17 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/wall-e-v1.2.2).
+1. Unduh & ekstrak **[`WALL-E.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL-E.v1.2.2.zip)** (`32.17 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/wall-e-v1.2.2).
 2. Jalankan **`WALL-E Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Disney-Pixar WALL-E (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
