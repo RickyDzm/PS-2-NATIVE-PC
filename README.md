@@ -8,12 +8,12 @@
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/wall-e-v1.2.2"><img src="https://img.shields.io/badge/Version-v1.2.2-eab308?style=for-the-badge" alt="Version v1.2.2" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21736-dc2626?style=for-the-badge" alt="Serial SLUS-21736" />
   <img src="https://img.shields.io/badge/CRC-C4F479F5-475569?style=for-the-badge" alt="CRC C4F479F5" />
-  <img src="https://img.shields.io/badge/Built--In-12_In--Game_Codes-10b981?style=for-the-badge" alt="12 Codes" />
+  <img src="https://img.shields.io/badge/Built--In-3_Cheats_+_12_Codes-10b981?style=for-the-badge" alt="12 Codes" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-334155?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL.E.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(31.64_MB)-eab308?style=for-the-badge" alt="Download WALL.E.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL.E.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(32.17_MB)-eab308?style=for-the-badge" alt="Download WALL.E.v1.2.2.zip" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
@@ -87,7 +87,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`WALL.E.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL.E.v1.2.2.zip)** (`31.64 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/wall-e-v1.2.2).
+1. Unduh & ekstrak **[`WALL.E.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/wall-e-v1.2.2/WALL.E.v1.2.2.zip)** (`32.17 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/wall-e-v1.2.2).
 2. Jalankan **`WALL-E Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Disney-Pixar WALL-E (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
