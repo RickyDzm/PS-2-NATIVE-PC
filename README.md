@@ -5,7 +5,7 @@
 # Toy Story 3 — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/toy-story-3-v1.2.2"><img src="https://img.shields.io/badge/Version-v1.2.2-0ea5e9?style=for-the-badge" alt="Version v1.2.2" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/toy-story-3-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-0ea5e9?style=for-the-badge" alt="Version v1.3.0" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21931-f59e0b?style=for-the-badge" alt="Serial SLUS-21931" />
   <img src="https://img.shields.io/badge/CRC-EA6A9009-475569?style=for-the-badge" alt="CRC EA6A9009" />
   <img src="https://img.shields.io/badge/Built--In-5+4_Codes-10b981?style=for-the-badge" alt="5+4 Codes" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.2.2/Toy.Story.3.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(34.18_MB)-0ea5e9?style=for-the-badge" alt="Download Toy.Story.3.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.3.0/Toy.Story.3.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(34.19_MB)-0ea5e9?style=for-the-badge" alt="Download Toy.Story.3.v1.2.2.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.2.2`)
+## ✨ Fitur Utama Launcher (`v1.3.0`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -84,7 +84,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Toy.Story.3.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.2.2/Toy.Story.3.v1.2.2.zip)** (`34.18 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/toy-story-3-v1.2.2).
+1. Unduh & ekstrak **[`Toy.Story.3.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/toy-story-3-v1.3.0/Toy.Story.3.v1.3.0.zip)** (`34.19 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/toy-story-3-v1.3.0).
 2. Jalankan **`Toy Story 3 Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Disney-Pixar Toy Story 3 (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
