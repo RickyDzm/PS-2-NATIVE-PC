@@ -798,7 +798,7 @@ namespace Ps2NativeLauncher
             new KeyActionDef("rage", "Rage (L3 + R3)", "Special Combos", "V")
         };
 
-        private const string AppVersion = "v1.2.2";
+        private const string AppVersion = "v1.3.0";
         private readonly string _baseDir;
         private readonly string _settingsPath;
         private readonly GameManifest _manifest;

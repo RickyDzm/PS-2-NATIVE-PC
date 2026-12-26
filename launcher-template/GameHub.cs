@@ -890,7 +890,7 @@ namespace Ps2NativeHub
         private string _activeFilter = "all";
         private HubButton _fltAll, _fltFav, _fltInstalled, _fltUpdates, _sortBtn;
 
-        private const string AppVersion = "v1.2.2";
+        private const string AppVersion = "v1.3.0";
         private const string ReleasesApiUrl = "https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50";
         private readonly string _rootDir;
         private readonly string _gamesDir;
