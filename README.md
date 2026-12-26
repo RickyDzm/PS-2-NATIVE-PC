@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/family-guy-v1.2.2/Family.Guy.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(24.34_MB)-dc2626?style=for-the-badge" alt="Download Family.Guy.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/family-guy-v1.2.2/Family.Guy.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(24.87_MB)-dc2626?style=for-the-badge" alt="Download Family.Guy.v1.2.2.zip" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
@@ -83,7 +83,7 @@ Aktifkan **`Master Hook`** bersamaan dengan cheat Health / Moon Jump. Semua chea
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Family.Guy.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/family-guy-v1.2.2/Family.Guy.v1.2.2.zip)** (`24.34 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/family-guy-v1.2.2).
+1. Unduh & ekstrak **[`Family.Guy.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/family-guy-v1.2.2/Family.Guy.v1.2.2.zip)** (`24.87 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/family-guy-v1.2.2).
 2. Jalankan **`Family Guy Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Family Guy - Video Game! (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
