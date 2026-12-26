@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.2.2/Jimmy.Neutron.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(24.77_MB)-38bdf8?style=for-the-badge" alt="Download Jimmy.Neutron.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.2.2/Jimmy.Neutron.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(25.15_MB)-38bdf8?style=for-the-badge" alt="Download Jimmy.Neutron.v1.2.2.zip" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
@@ -86,7 +86,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Jimmy.Neutron.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.2.2/Jimmy.Neutron.v1.2.2.zip)** (`24.77 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.2.2).
+1. Unduh & ekstrak **[`Jimmy.Neutron.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/jimmy-neutron-boy-genius-v1.2.2/Jimmy.Neutron.v1.2.2.zip)** (`25.15 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/jimmy-neutron-boy-genius-v1.2.2).
 2. Jalankan **`Jimmy Neutron Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Nickelodeon Jimmy Neutron: Boy Genius (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
