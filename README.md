@@ -5,7 +5,7 @@
 # Mortal Kombat: Shaolin Monks — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/shaolin-monks-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-dc2626?style=for-the-badge" alt="Version v1.3.0" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/shaolin-monks-v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-dc2626?style=for-the-badge" alt="Version v1.3.1" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21087-f59e0b?style=for-the-badge" alt="Serial SLUS-21087" />
   <img src="https://img.shields.io/badge/CRC-455DD546-475569?style=for-the-badge" alt="CRC 455DD546" />
   <img src="https://img.shields.io/badge/Built--In-13_Cheats_+_3_Codes-10b981?style=for-the-badge" alt="13 Cheats + 3 Codes" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/shaolin-monks-v1.3.0/Shaolin.Monks.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(30.80_MB)-dc2626?style=for-the-badge" alt="Download Shaolin.Monks.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/shaolin-monks-v1.3.1/Shaolin.Monks.v1.3.1.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.1_(30.81_MB)-dc2626?style=for-the-badge" alt="Download Shaolin.Monks.v1.3.1.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.1/PS2.Native.Hub.v1.3.1.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.1-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.3.0`)
+## ✨ Fitur Utama Launcher (`v1.3.1`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -95,7 +95,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Shaolin.Monks.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/shaolin-monks-v1.3.0/Shaolin.Monks.v1.3.0.zip)** (`30.80 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/shaolin-monks-v1.3.0).
+1. Unduh & ekstrak **[`Shaolin.Monks.v1.3.1.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/shaolin-monks-v1.3.1/Shaolin.Monks.v1.3.1.zip)** (`30.81 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/shaolin-monks-v1.3.1).
 2. Jalankan **`Shaolin Monks Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Mortal Kombat: Shaolin Monks (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
