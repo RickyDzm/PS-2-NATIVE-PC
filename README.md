@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.2/Crash.Tag.Team.Racing.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(35.12_MB)-f97316?style=for-the-badge" alt="Download Crash.Tag.Team.Racing.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.2/Crash.Tag.Team.Racing.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(34.02_MB)-f97316?style=for-the-badge" alt="Download Crash.Tag.Team.Racing.v1.2.2.zip" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
@@ -71,7 +71,7 @@ Semua cheat bisa diatur langsung lewat tab **Cheats** di Launcher (lengkap denga
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Crash.Tag.Team.Racing.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.2/Crash.Tag.Team.Racing.v1.2.2.zip)** (`35.12 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-tag-team-racing-v1.2.2).
+1. Unduh & ekstrak **[`Crash.Tag.Team.Racing.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/crash-tag-team-racing-v1.2.2/Crash.Tag.Team.Racing.v1.2.2.zip)** (`34.02 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/crash-tag-team-racing-v1.2.2).
 2. Jalankan **`Crash Tag Team Racing Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Crash Tag Team Racing (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
