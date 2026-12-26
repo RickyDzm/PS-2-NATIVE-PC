@@ -5,16 +5,16 @@
 # Sengoku Basara 2 Heroes — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-dc2626?style=for-the-badge" alt="Version v1.3.0" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-dc2626?style=for-the-badge" alt="Version v1.3.1" /></a>
   <img src="https://img.shields.io/badge/Serial-SLPM--66848-0ea5e9?style=for-the-badge" alt="Serial SLPM-66848" />
   <img src="https://img.shields.io/badge/Built--In-18_Cheats-10b981?style=for-the-badge" alt="18_Cheats" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-334155?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.3.0/Sengoku.Basara.2.Heroes.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(42.92_MB)-dc2626?style=for-the-badge" alt="Download Sengoku.Basara.2.Heroes.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.3.1/Sengoku.Basara.2.Heroes.v1.3.1.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.1_(42.94_MB)-dc2626?style=for-the-badge" alt="Download Sengoku.Basara.2.Heroes.v1.3.1.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.1/PS2.Native.Hub.v1.3.1.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.1-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -33,7 +33,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.3.0`)
+## ✨ Fitur Utama Launcher (`v1.3.1`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -70,7 +70,7 @@ Semua cheat bisa diatur langsung lewat tab **Cheats** di Launcher (lengkap denga
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Sengoku.Basara.2.Heroes.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.3.0/Sengoku.Basara.2.Heroes.v1.3.0.zip)** (`42.92 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.3.0).
+1. Unduh & ekstrak **[`Sengoku.Basara.2.Heroes.v1.3.1.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/sengoku-basara-2-heroes-v1.3.1/Sengoku.Basara.2.Heroes.v1.3.1.zip)** (`42.94 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/sengoku-basara-2-heroes-v1.3.1).
 2. Jalankan **`Sengoku Basara 2 Heroes Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Sengoku Basara 2 Heroes (Japan)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
