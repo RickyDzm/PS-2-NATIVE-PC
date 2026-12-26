@@ -50,6 +50,7 @@ namespace Ps2NativeLauncher
         public bool usePatches { get; set; }
         public bool multitap { get; set; }
         public string language { get; set; }
+        public int padStyle { get; set; }
     }
 
     internal static class Ps2DiscInspector
@@ -798,7 +799,7 @@ namespace Ps2NativeLauncher
             new KeyActionDef("rage", "Rage (L3 + R3)", "Special Combos", "V")
         };
 
-        private const string AppVersion = "v1.3.0";
+        private const string AppVersion = "v1.3.1";
         private readonly string _baseDir;
         private readonly string _settingsPath;
         private readonly GameManifest _manifest;
@@ -832,6 +833,10 @@ namespace Ps2NativeLauncher
         private RoundButton _tabCheatsBtn;
         private Panel _playPage;
         private Panel _controlsPage;
+        private Panel _ctrlTablePanel;
+        private Panel _ctrlVisualPanel;
+        private Panel _visualCanvas;
+        private int _padStyle;
         private Panel _cheatsPage;
 
         // Play & Graphics tab controls
@@ -876,6 +881,7 @@ namespace Ps2NativeLauncher
         private bool _isGameUpdate;
         private bool _selfUpdating;
         private RoundButton[] _presetBtns;
+        private RoundButton _resetGfxBtn;
         private int _activePresetIdx = -1;
 
         // Controls & Keymap tab controls
@@ -897,8 +903,8 @@ namespace Ps2NativeLauncher
         private Label _stickCardLbl;
         private Label _stickLiveLbl;
         private Panel _padTable;
-        private Panel _tipBox;
         private RoundButton _remapPadBtn;
+        private RoundButton _visualMapBtn;
         private RoundButton _captureBtn;
         private RoundButton _clearKeyBtn;
         private bool _capturing;
@@ -1690,16 +1696,52 @@ namespace Ps2NativeLauncher
 
         private void BuildPlayPage(Control parent)
         {
-            _playPage = new Panel { Dock = DockStyle.Fill, BackColor = BgDark };
+            _playPage = new Panel { Dock = DockStyle.Fill, BackColor = BgDark, AutoScroll = true, AllowDrop = true };
+            DragEventHandler isoDragEnter = (s, e) =>
+            {
+                if (e.Data != null && e.Data.GetDataPresent(DataFormats.FileDrop))
+                {
+                    var files = e.Data.GetData(DataFormats.FileDrop) as string[];
+                    if (files != null && files.Length > 0)
+                    {
+                        string ext = (Path.GetExtension(files[0]) ?? "").ToLowerInvariant();
+                        if (ext == ".iso" || ext == ".bin" || ext == ".cue" || ext == ".chd" || ext == ".cso" || ext == ".zso")
+                        {
+                            e.Effect = DragDropEffects.Copy;
+                            return;
+                        }
+                    }
+                }
+                e.Effect = DragDropEffects.None;
+            };
+            DragEventHandler isoDragDrop = (s, e) =>
+            {
+                var files = e.Data != null ? e.Data.GetData(DataFormats.FileDrop) as string[] : null;
+                if (files == null || files.Length == 0) return;
+                string f = files[0];
+                string ext = (Path.GetExtension(f) ?? "").ToLowerInvariant();
+                if (ext != ".iso" && ext != ".bin" && ext != ".cue" && ext != ".chd" && ext != ".cso" && ext != ".zso") return;
+                _isoBox.Text = f;
+                SaveSettings();
+                RefreshIsoStatus();
+            };
+            _playPage.DragEnter += isoDragEnter;
+            _playPage.DragDrop += isoDragDrop;
 
             // Card 1: Disc Image
             var discCard = CreateCard(22, 16, 816, 104, "PS2 Game Disc Image (.iso / .bin / .chd)", out _discCardLbl);
+            discCard.AllowDrop = true;
+            discCard.DragEnter += isoDragEnter;
+            discCard.DragDrop += isoDragDrop;
             _isoBox = new TextBox
             {
                 Location = new Point(16, 36), Width = 674, Height = 28,
                 BackColor = InputBg, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle, ReadOnly = true,
-                Font = new Font("Segoe UI", 9.5f)
+                Font = new Font("Segoe UI", 9.5f),
+                AllowDrop = true
             };
+            _isoBox.DragEnter += isoDragEnter;
+            _isoBox.DragDrop += isoDragDrop;
             _browseIsoBtn = CreateSecondaryButton("Browse ISO...", 700, 34, 100, 29);
             _browseIsoBtn.Click += (s, e) => BrowseIso();
             _isoStatus = new Label { Location = new Point(16, 72), AutoSize = true, BackColor = CardBg, Font = new Font("Segoe UI", 8.8f), UseMnemonic = false };
@@ -1753,7 +1795,37 @@ namespace Ps2NativeLauncher
             p3.Click += (s, e) => { ApplyPreset(3, 1, 100, 0, IsId ? "Preset HD 3x diterapkan" : "HD 3x preset applied"); SetActivePreset(2); };
             p4.Click += (s, e) => { ApplyPreset(4, 2, 100, 0, IsId ? "Preset 4K 4x diterapkan (GPU berat)" : "4K 4x preset applied (heavy GPU)"); SetActivePreset(3); };
             p5.Click += (s, e) => { ApplyPreset(2, 1, 200, 2, IsId ? "Preset 60 FPS Boost diterapkan (2x + EE 200%)" : "60 FPS Boost preset applied (2x + EE 200%)"); SetActivePreset(4); };
-            perfCard.Controls.AddRange(new Control[] { p1, p2, p3, p4, p5 });
+            _resetGfxBtn = CreateSecondaryButton(IsId ? "Reset Grafis" : "Reset Defaults", 676, 70, 124, 28);
+            _resetGfxBtn.Click += (s, e) =>
+            {
+                _backendBox.SelectedIndex = 0;
+                int defScale = (_manifest.defaultScale >= 1 && _manifest.defaultScale <= 4) ? _manifest.defaultScale : 2;
+                _scaleBox.SelectedIndex = defScale - 1;
+                int defSharp = (_manifest.defaultSharp2d >= 0 && _manifest.defaultSharp2d <= 2) ? _manifest.defaultSharp2d : 1;
+                _sharpBox.SelectedIndex = defSharp;
+                string defLook = _manifest.defaultLook ?? "(Keep keys.ini)";
+                int lookIdx = _lookBox.FindStringExact(defLook);
+                _lookBox.SelectedIndex = lookIdx >= 0 ? lookIdx : 0;
+                _videoBox.SelectedIndex = 0;
+                _wideChk.Checked = _manifest.defaultWidescreen;
+                _fullChk.Checked = _manifest.defaultFullscreen;
+                _mipChk.Checked = true;
+                _deintChk.Checked = true;
+                _hwChk.Checked = false;
+                _patchChk.Checked = true;
+                _multitapChk.Checked = false;
+                int defEe = _manifest.defaultEeSpeed >= 100 ? _manifest.defaultEeSpeed : 100;
+                _speedBox.SelectedIndex = 0;
+                for (int i = 0; i < _speedBox.Items.Count; i++)
+                    if (ParseSpeed(_speedBox.Items[i].ToString()) == defEe) { _speedBox.SelectedIndex = i; break; }
+                string defPace = _manifest.defaultPace ?? "Default (60 Hz Synced)";
+                int paceIdx = _paceBox.FindStringExact(defPace);
+                _paceBox.SelectedIndex = paceIdx >= 0 ? paceIdx : 0;
+                SetActivePreset(Math.Max(0, Math.Min(3, defScale - 1)));
+                SaveSettings();
+                _statusLbl.Text = IsId ? "Pengaturan grafis dikembalikan ke bawaan." : "Graphics settings reset to defaults.";
+            };
+            perfCard.Controls.AddRange(new Control[] { p1, p2, p3, p4, p5, _resetGfxBtn });
 
             _multitapChk = AddCheck(perfCard, "Enable Multitap (up to 4 Sticks on Port 1)", 16, 104, false);
             _perfHintLbl = AddHint(perfCard, "Default/60Hz + NVIDIA Smooth Motion = 120Hz+ synced.", 420, 106);
@@ -1768,6 +1840,8 @@ namespace Ps2NativeLauncher
         private void BuildControlsPage(Control parent)
         {
             _controlsPage = new Panel { Dock = DockStyle.Fill, BackColor = BgDark };
+            _ctrlTablePanel = new Panel { Dock = DockStyle.Fill, BackColor = BgDark, Visible = false };
+            _controlsPage.Controls.Add(_ctrlTablePanel);
 
             // Left: Keyboard & Mouse Keymap (modern dark owner-drawn list + keycap pills)
             var kmCard = CreateCard(22, 14, 512, 492, "Keyboard & Mouse  •  Double-click to remap", out _kmCardLbl);
@@ -2001,7 +2075,7 @@ namespace Ps2NativeLauncher
             _mouseDeadNum.ValueChanged += (s, e) => SaveKeysIni();
             kmCard.Controls.Add(_mouseBox);
 
-            _controlsPage.Controls.Add(kmCard);
+            _ctrlTablePanel.Controls.Add(kmCard);
 
             // Right: Visual Stick / Gamepad Mapping Card (with Live Button Tester!)
             var stickCard = CreateCard(546, 14, 292, 492, "Controller / Gamepad", out _stickCardLbl);
@@ -2100,30 +2174,27 @@ namespace Ps2NativeLauncher
             };
             stickCard.Controls.Add(_padTable);
 
-            _tipBox = new Panel
+            _visualMapBtn = new RoundButton("Visual Map (KB / Mouse / Pad)...", 14, 378, 264, 42)
             {
-                Location = new Point(14, 378),
-                Size = new Size(264, 42),
-                BackColor = HeaderBg
+                CornerRadius = 9,
+                IsGradient = false,
+                ColorA = Color.FromArgb(30, 41, 59),
+                ColorB = Color.FromArgb(30, 41, 59),
+                TextCol = AccentSoft,
+                BorderCol = Accent,
+                Font = new Font("Segoe UI", 8.8f, FontStyle.Bold)
             };
-            _tipBox.Paint += (s, e) =>
+            _visualMapBtn.Click += (s, e) =>
             {
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (var pp = DeviceBadge.RoundedRect(new Rectangle(0, 0, _tipBox.Width - 1, _tipBox.Height - 1), 6))
-                using (var pen = new Pen(CardBorder, 1f))
-                    e.Graphics.DrawPath(pen, pp);
-                using (var tf1 = new Font("Segoe UI", 7.8f, FontStyle.Bold))
-                using (var tf2 = new Font("Segoe UI", 7.2f))
+                if (_ctrlVisualPanel != null)
                 {
-                    TextRenderer.DrawText(e.Graphics, IsId ? "Menu Cepat:  Select + Start  /  Guide" : "Quick Menu:  Select + Start  or  Guide",
-                        tf1, new Rectangle(6, 4, 252, 18), AccentSoft,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
-                    TextRenderer.DrawText(e.Graphics, IsId ? "Tekan tombol stick untuk tes indikator live" : "Press controller buttons to test live above",
-                        tf2, new Rectangle(6, 21, 252, 17), TextMuted,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                    _ctrlTablePanel.Visible = false;
+                    _ctrlVisualPanel.Visible = true;
+                    _ctrlVisualPanel.BringToFront();
+                    _ctrlVisualPanel.Invalidate(true);
                 }
             };
-            stickCard.Controls.Add(_tipBox);
+            stickCard.Controls.Add(_visualMapBtn);
 
             _remapPadBtn = new RoundButton("Remap Controller Buttons...", 14, 430, 264, 38)
             {
@@ -2137,9 +2208,719 @@ namespace Ps2NativeLauncher
             _remapPadBtn.Click += (s, e) => ShowPadRemapDialog();
             stickCard.Controls.Add(_remapPadBtn);
 
-            _controlsPage.Controls.Add(stickCard);
+            _ctrlTablePanel.Controls.Add(stickCard);
+
+            // Default inline Visual Mapper panel (no popup needed!)
+            _ctrlVisualPanel = BuildInlineVisualMapperPanel();
+            _controlsPage.Controls.Add(_ctrlVisualPanel);
+            _ctrlVisualPanel.BringToFront();
 
             parent.Controls.Add(_controlsPage);
+        }
+
+        private sealed class VisualZone
+        {
+            public Rectangle Rect;
+            public string KeyToken;     // token stored in _keyMap (KB/Mouse) or pad action key (Gamepad)
+            public string Display;      // label drawn on key
+            public bool IsReserved;
+            public string ReservedHint;
+            public bool IsPad;
+            public string DefaultPadBtn;
+            public VisualZone(int x, int y, int w, int h, string token, string display, bool reserved = false, string resHint = "", bool isPad = false, string defPad = "")
+            {
+                Rect = new Rectangle(x, y, w, h);
+                KeyToken = token;
+                Display = display;
+                IsReserved = reserved;
+                ReservedHint = resHint;
+                IsPad = isPad;
+                DefaultPadBtn = defPad;
+            }
+        }
+
+        private static string ShortActionLabel(string key)
+        {
+            switch ((key ?? "").ToLowerInvariant())
+            {
+                case "cross": return "X Jump";
+                case "circle": return "O Heavy";
+                case "square": return "□ Atk";
+                case "triangle": return "△ Spec";
+                case "left_up": return "LS ↑";
+                case "left_down": return "LS ↓";
+                case "left_left": return "LS ←";
+                case "left_right": return "LS →";
+                case "right_up": return "RS ↑";
+                case "right_down": return "RS ↓";
+                case "right_left": return "RS ←";
+                case "right_right": return "RS →";
+                case "dpad_up": return "DP ↑";
+                case "dpad_down": return "DP ↓";
+                case "dpad_left": return "DP ←";
+                case "dpad_right": return "DP →";
+                case "l1": return "L1";
+                case "r1": return "R1";
+                case "l2": return "L2";
+                case "r2": return "R2";
+                case "l3": return "L3";
+                case "r3": return "R3";
+                case "start": return "Start";
+                case "select": return "Select";
+                case "roll": return "Roll";
+                case "rage": return "Rage";
+                default: return key;
+            }
+        }
+
+        private static string PrettyPadButton(string b)
+        {
+            switch ((b ?? "").ToLowerInvariant())
+            {
+                case "a": return "A / Cross";
+                case "b": return "B / Circle";
+                case "x": return "X / Square";
+                case "y": return "Y / Triangle";
+                case "leftshoulder": return "LB / L1";
+                case "rightshoulder": return "RB / R1";
+                case "lefttrigger": return "LT / L2 / ZL";
+                case "righttrigger": return "RT / R2 / ZR";
+                case "leftstick": return "LS Click";
+                case "rightstick": return "RS Click";
+                case "back": return "Back / Select";
+                case "start": return "Start";
+                case "dpup": return "D-Pad Up";
+                case "dpdown": return "D-Pad Down";
+                case "dpleft": return "D-Pad Left";
+                case "dpright": return "D-Pad Right";
+                default: return b;
+            }
+        }
+
+        private List<KeyActionDef> FindActionsForToken(string token)
+        {
+            var list = new List<KeyActionDef>();
+            if (string.IsNullOrEmpty(token)) return list;
+            foreach (var act in KeyActions)
+            {
+                string val;
+                if (!_keyMap.TryGetValue(act.Key, out val) || string.IsNullOrWhiteSpace(val)) continue;
+                foreach (var part in val.Split(','))
+                {
+                    if (string.Equals(part.Trim(), token, StringComparison.OrdinalIgnoreCase))
+                    {
+                        list.Add(act);
+                        break;
+                    }
+                }
+            }
+            return list;
+        }
+
+        private Panel BuildInlineVisualMapperPanel()
+        {
+            var host = new Panel { Dock = DockStyle.Fill, BackColor = BgDark, Visible = true };
+            const float DesignW = 916f, DesignH = 334f;
+            bool id = IsId;
+            string keysPath = Path.Combine(ResolveSafe(_manifest.gameDir ?? "game"), "keys.ini");
+
+            var padMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "cross", "a" }, { "circle", "b" }, { "square", "x" }, { "triangle", "y" },
+                { "l1", "leftshoulder" }, { "r1", "rightshoulder" },
+                { "l2", "lefttrigger" }, { "r2", "righttrigger" },
+                { "l3", "leftstick" }, { "r3", "rightstick" },
+                { "select", "back" }, { "start", "start" },
+                { "dpad_up", "dpup" }, { "dpad_down", "dpdown" },
+                { "dpad_left", "dpleft" }, { "dpad_right", "dpright" }
+            };
+            Action loadPadMap = () =>
+            {
+                if (!File.Exists(keysPath)) return;
+                try
+                {
+                    foreach (var raw in File.ReadAllLines(keysPath, Encoding.UTF8))
+                    {
+                        string t = raw.Trim();
+                        if (string.IsNullOrEmpty(t) || t.StartsWith("#") || t.StartsWith(";")) continue;
+                        int eq = t.IndexOf('=');
+                        if (eq <= 0) continue;
+                        string k = t.Substring(0, eq).Trim();
+                        string v = t.Substring(eq + 1).Trim().ToLowerInvariant();
+                        if (k.StartsWith("pad_", StringComparison.OrdinalIgnoreCase))
+                            padMap[k.Substring(4)] = v;
+                    }
+                }
+                catch { }
+            };
+            Action savePadMap = () =>
+            {
+                try
+                {
+                    var lines = File.Exists(keysPath) ? new List<string>(File.ReadAllLines(keysPath, Encoding.UTF8)) : new List<string>();
+                    lines.RemoveAll(l => l.Trim().StartsWith("pad_", StringComparison.OrdinalIgnoreCase));
+                    foreach (var kv in padMap)
+                        lines.Add(("pad_" + kv.Key).PadRight(18) + "= " + kv.Value);
+                    string dir = Path.GetDirectoryName(keysPath);
+                    if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                    File.WriteAllText(keysPath, string.Join(Environment.NewLine, lines) + Environment.NewLine, new UTF8Encoding(false));
+                }
+                catch { }
+            };
+            loadPadMap();
+
+            // Build Keyboard zones (design space 916 x 334)
+            var kbZones = new List<VisualZone>();
+            int kH = 44;
+            kbZones.Add(new VisualZone(10, 12, 46, kH, "Esc", "Esc"));
+            string[] fKeys = { "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12" };
+            var fRes = new Dictionary<string, string> { { "F1", "Menu" }, { "F2", "Look" }, { "F5", "Save" }, { "F8", "Shot" }, { "F9", "Load" }, { "F11", "Full" } };
+            for (int i = 0; i < 12; i++)
+            {
+                string fk = fKeys[i];
+                bool res = fRes.ContainsKey(fk);
+                kbZones.Add(new VisualZone(74 + i * 48, 12, 43, kH, fk, fk, res, res ? fRes[fk] : ""));
+            }
+            string[] numRow = { "`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=" };
+            for (int i = 0; i < numRow.Length; i++) kbZones.Add(new VisualZone(10 + i * 44, 66, 40, kH, numRow[i], numRow[i]));
+            kbZones.Add(new VisualZone(582, 66, 86, kH, "Backspace", "Bksp"));
+            kbZones.Add(new VisualZone(10, 118, 62, kH, "Tab", "Tab"));
+            string[] qRow = { "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]" };
+            for (int i = 0; i < qRow.Length; i++) kbZones.Add(new VisualZone(77 + i * 44, 118, 40, kH, qRow[i], qRow[i]));
+            kbZones.Add(new VisualZone(605, 118, 63, kH, "\\", "\\"));
+            kbZones.Add(new VisualZone(10, 170, 74, kH, "Caps Lock", "Caps"));
+            string[] aRow = { "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'" };
+            for (int i = 0; i < aRow.Length; i++) kbZones.Add(new VisualZone(89 + i * 44, 170, 40, kH, aRow[i], aRow[i]));
+            kbZones.Add(new VisualZone(573, 170, 95, kH, "Enter", "Enter"));
+            kbZones.Add(new VisualZone(10, 222, 92, kH, "Left Shift", "L-Shift"));
+            string[] zRow = { "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/" };
+            for (int i = 0; i < zRow.Length; i++) kbZones.Add(new VisualZone(107 + i * 44, 222, 40, kH, zRow[i], zRow[i]));
+            kbZones.Add(new VisualZone(547, 222, 74, kH, "Right Shift", "R-Shift"));
+            kbZones.Add(new VisualZone(626, 222, 42, kH, "Up", "↑"));
+            kbZones.Add(new VisualZone(10, 274, 70, kH, "Left Ctrl", "Ctrl"));
+            kbZones.Add(new VisualZone(85, 274, 58, kH, "Left Alt", "Alt"));
+            kbZones.Add(new VisualZone(148, 274, 232, kH, "Space", "Space"));
+            kbZones.Add(new VisualZone(385, 274, 80, kH, "Keypad Enter", "NumEnt"));
+            kbZones.Add(new VisualZone(470, 274, 62, kH, "Right Ctrl", "RCtrl"));
+            kbZones.Add(new VisualZone(537, 274, 42, kH, "Left", "←"));
+            kbZones.Add(new VisualZone(582, 274, 42, kH, "Down", "↓"));
+            kbZones.Add(new VisualZone(627, 274, 42, kH, "Right", "→"));
+
+            var mouseZones = new List<VisualZone>
+            {
+                new VisualZone(48, 22, 58, 96, "Left Mouse", "LMB"),
+                new VisualZone(146, 22, 58, 96, "Right Mouse", "RMB"),
+                new VisualZone(112, 34, 28, 56, "Middle Mouse", "MMB"),
+                new VisualZone(54, 148, 66, 34, "Wheel Up", "Wheel ↑"),
+                new VisualZone(132, 148, 66, 34, "Wheel Down", "Wheel ↓"),
+                new VisualZone(14, 102, 28, 52, "Mouse X2", "X2"),
+                new VisualZone(14, 162, 28, 52, "Mouse X1", "X1")
+            };
+
+            var padZones = new List<VisualZone>();
+            int mode = 0; // 0 = KB & Mouse, 1 = Gamepad
+            VisualZone hovered = null;
+
+            Action rebuildPadZones = () =>
+            {
+                padZones.Clear();
+                if (_padStyle == 0)
+                {
+                    padZones.Add(new VisualZone(218, 8, 98, 22, "l2", "L2", false, "", true, "lefttrigger"));
+                    padZones.Add(new VisualZone(600, 8, 98, 22, "r2", "R2", false, "", true, "righttrigger"));
+                    padZones.Add(new VisualZone(204, 34, 126, 26, "l1", "L1", false, "", true, "leftshoulder"));
+                    padZones.Add(new VisualZone(586, 34, 126, 26, "r1", "R1", false, "", true, "rightshoulder"));
+                    padZones.Add(new VisualZone(262, 102, 38, 38, "dpad_up", "↑", false, "", true, "dpup"));
+                    padZones.Add(new VisualZone(262, 174, 38, 38, "dpad_down", "↓", false, "", true, "dpdown"));
+                    padZones.Add(new VisualZone(226, 138, 38, 38, "dpad_left", "←", false, "", true, "dpleft"));
+                    padZones.Add(new VisualZone(298, 138, 38, 38, "dpad_right", "→", false, "", true, "dpright"));
+                    padZones.Add(new VisualZone(348, 82, 32, 24, "select", "•••", false, "", true, "back"));
+                    padZones.Add(new VisualZone(536, 82, 32, 24, "start", "≡", false, "", true, "start"));
+                    padZones.Add(new VisualZone(344, 198, 68, 68, "l3", "L3", false, "", true, "leftstick"));
+                    padZones.Add(new VisualZone(504, 198, 68, 68, "r3", "R3", false, "", true, "rightstick"));
+                    padZones.Add(new VisualZone(616, 98, 44, 44, "triangle", "△", false, "", true, "y"));
+                    padZones.Add(new VisualZone(616, 178, 44, 44, "cross", "X", false, "", true, "a"));
+                    padZones.Add(new VisualZone(576, 138, 44, 44, "square", "□", false, "", true, "x"));
+                    padZones.Add(new VisualZone(656, 138, 44, 44, "circle", "O", false, "", true, "b"));
+                }
+                else if (_padStyle == 1)
+                {
+                    padZones.Add(new VisualZone(228, 8, 98, 22, "l2", "LT", false, "", true, "lefttrigger"));
+                    padZones.Add(new VisualZone(590, 8, 98, 22, "r2", "RT", false, "", true, "righttrigger"));
+                    padZones.Add(new VisualZone(212, 34, 126, 26, "l1", "LB", false, "", true, "leftshoulder"));
+                    padZones.Add(new VisualZone(578, 34, 126, 26, "r1", "RB", false, "", true, "rightshoulder"));
+                    padZones.Add(new VisualZone(254, 108, 68, 68, "l3", "LS", false, "", true, "leftstick"));
+                    padZones.Add(new VisualZone(352, 184, 34, 34, "dpad_up", "↑", false, "", true, "dpup"));
+                    padZones.Add(new VisualZone(352, 244, 34, 34, "dpad_down", "↓", false, "", true, "dpdown"));
+                    padZones.Add(new VisualZone(322, 214, 34, 34, "dpad_left", "←", false, "", true, "dpleft"));
+                    padZones.Add(new VisualZone(382, 214, 34, 34, "dpad_right", "→", false, "", true, "dpright"));
+                    padZones.Add(new VisualZone(398, 128, 36, 24, "select", "View", false, "", true, "back"));
+                    padZones.Add(new VisualZone(482, 128, 36, 24, "start", "Menu", false, "", true, "start"));
+                    padZones.Add(new VisualZone(506, 198, 68, 68, "r3", "RS", false, "", true, "rightstick"));
+                    padZones.Add(new VisualZone(616, 98, 44, 44, "triangle", "Y", false, "", true, "y"));
+                    padZones.Add(new VisualZone(616, 178, 44, 44, "cross", "A", false, "", true, "a"));
+                    padZones.Add(new VisualZone(576, 138, 44, 44, "square", "X", false, "", true, "x"));
+                    padZones.Add(new VisualZone(656, 138, 44, 44, "circle", "B", false, "", true, "b"));
+                }
+                else
+                {
+                    padZones.Add(new VisualZone(228, 8, 98, 22, "l2", "ZL", false, "", true, "lefttrigger"));
+                    padZones.Add(new VisualZone(590, 8, 98, 22, "r2", "ZR", false, "", true, "righttrigger"));
+                    padZones.Add(new VisualZone(212, 34, 126, 26, "l1", "L", false, "", true, "leftshoulder"));
+                    padZones.Add(new VisualZone(578, 34, 126, 26, "r1", "R", false, "", true, "rightshoulder"));
+                    padZones.Add(new VisualZone(254, 108, 68, 68, "l3", "LS", false, "", true, "leftstick"));
+                    padZones.Add(new VisualZone(352, 184, 34, 34, "dpad_up", "↑", false, "", true, "dpup"));
+                    padZones.Add(new VisualZone(352, 244, 34, 34, "dpad_down", "↓", false, "", true, "dpdown"));
+                    padZones.Add(new VisualZone(322, 214, 34, 34, "dpad_left", "←", false, "", true, "dpleft"));
+                    padZones.Add(new VisualZone(382, 214, 34, 34, "dpad_right", "→", false, "", true, "dpright"));
+                    padZones.Add(new VisualZone(398, 120, 34, 24, "select", "-", false, "", true, "back"));
+                    padZones.Add(new VisualZone(484, 120, 34, 24, "start", "+", false, "", true, "start"));
+                    padZones.Add(new VisualZone(506, 198, 68, 68, "r3", "RS", false, "", true, "rightstick"));
+                    padZones.Add(new VisualZone(616, 98, 44, 44, "triangle", "X", false, "", true, "y"));
+                    padZones.Add(new VisualZone(616, 178, 44, 44, "cross", "B", false, "", true, "a"));
+                    padZones.Add(new VisualZone(576, 138, 44, 44, "square", "Y", false, "", true, "x"));
+                    padZones.Add(new VisualZone(656, 138, 44, 44, "circle", "A", false, "", true, "b"));
+                }
+            };
+            rebuildPadZones();
+
+            // Top bar inside Controls tab (y=12, total width 816)
+            var tabKb = new RoundButton("Keyboard & Mouse", 22, 12, 158, 34)
+            { CornerRadius = 9, IsGradient = true, ColorA = Accent, ColorB = AccentB, TextCol = AccentText, Font = new Font("Segoe UI", 8.6f, FontStyle.Bold) };
+            var tabPad = new RoundButton("Stick / Gamepad", 188, 12, 146, 34)
+            { CornerRadius = 9, IsGradient = false, ColorA = CardBg, ColorB = CardBg, BorderCol = CardBorder, TextCol = TextMain, Font = new Font("Segoe UI", 8.6f, FontStyle.Bold) };
+
+            var stylePs5 = new RoundButton("PS5", 348, 13, 66, 32)
+            { CornerRadius = 8, IsGradient = true, ColorA = Accent, ColorB = AccentB, TextCol = AccentText, Font = new Font("Segoe UI", 8.2f, FontStyle.Bold), Visible = false };
+            var styleXbox = new RoundButton("Xbox", 420, 13, 66, 32)
+            { CornerRadius = 8, IsGradient = false, ColorA = CardBg, ColorB = CardBg, BorderCol = CardBorder, TextCol = TextMain, Font = new Font("Segoe UI", 8.2f, FontStyle.Bold), Visible = false };
+            var styleSw = new RoundButton("Switch", 492, 13, 74, 32)
+            { CornerRadius = 8, IsGradient = false, ColorA = CardBg, ColorB = CardBg, BorderCol = CardBorder, TextCol = TextMain, Font = new Font("Segoe UI", 8.2f, FontStyle.Bold), Visible = false };
+
+            var resetBtn = CreateSecondaryButton(id ? "Reset Default" : "Reset", 614, 12, 110, 34);
+            var tableBtn = CreateSecondaryButton(id ? "Tabel Daftar" : "List View", 732, 12, 106, 34);
+            tableBtn.Click += (s, e) =>
+            {
+                _ctrlVisualPanel.Visible = false;
+                _ctrlTablePanel.Visible = true;
+                _ctrlTablePanel.BringToFront();
+            };
+
+            var canvas = new Panel { Location = new Point(22, 54), Size = new Size(816, 344), BackColor = CardBg, Cursor = Cursors.Hand };
+            _visualCanvas = canvas;
+            typeof(Panel).InvokeMember("DoubleBuffered",
+                System.Reflection.BindingFlags.SetProperty | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+                null, canvas, new object[] { true });
+
+            var infoBar = new Label
+            {
+                Location = new Point(22, 406), Size = new Size(816, 38),
+                BackColor = CardBg, ForeColor = TextMain,
+                Font = new Font("Segoe UI", 8.8f, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(12, 0, 12, 0),
+                Text = id ? "Arahkan kursor ke tombol untuk melihat fungsi. Klik tombol mana saja untuk ubah mapping PS2."
+                          : "Hover any button to see its PS2 function. Click any button to remap it directly."
+            };
+            var legendLbl = new Label
+            {
+                Location = new Point(22, 450), Size = new Size(816, 48),
+                BackColor = HeaderBg, ForeColor = TextMuted,
+                Font = new Font("Segoe UI", 7.8f),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(12, 0, 12, 0),
+                Text = id
+                    ? "DEFAULT:  WASD = Gerak  •  IJKL = Kamera  •  Space/Enter = X  •  E/MMB = O  •  LMB = □  •  RMB = △  •  Shift = L1  •  F = R1  •  Q = L2  •  R = R2  •  Esc = Start\r\nSISTEM (terkunci):  F1 Menu  •  F2 Look  •  F5 Save  •  F8 Screenshot  •  F9 Load  •  F11 Fullscreen  •  Menu Cepat Stick: Select + Start / Guide"
+                    : "DEFAULTS:  WASD = Move  •  IJKL = Camera  •  Space/Enter = X  •  E/MMB = O  •  LMB = □  •  RMB = △  •  Shift = L1  •  F = R1  •  Q = L2  •  R = R2  •  Esc = Start\r\nSYSTEM (locked):  F1 Menu  •  F2 Look  •  F5 Save  •  F8 Screenshot  •  F9 Load  •  F11 Fullscreen  •  Stick Quick Menu: Select + Start / Guide"
+            };
+
+            Action updateStylePills = () =>
+            {
+                stylePs5.Visible = styleXbox.Visible = styleSw.Visible = (mode == 1);
+                stylePs5.IsGradient = (_padStyle == 0); stylePs5.ColorA = _padStyle == 0 ? Accent : CardBg; stylePs5.ColorB = _padStyle == 0 ? AccentB : CardBg; stylePs5.TextCol = _padStyle == 0 ? AccentText : TextMain;
+                styleXbox.IsGradient = (_padStyle == 1); styleXbox.ColorA = _padStyle == 1 ? Accent : CardBg; styleXbox.ColorB = _padStyle == 1 ? AccentB : CardBg; styleXbox.TextCol = _padStyle == 1 ? AccentText : TextMain;
+                styleSw.IsGradient = (_padStyle == 2); styleSw.ColorA = _padStyle == 2 ? Accent : CardBg; styleSw.ColorB = _padStyle == 2 ? AccentB : CardBg; styleSw.TextCol = _padStyle == 2 ? AccentText : TextMain;
+                stylePs5.Invalidate(); styleXbox.Invalidate(); styleSw.Invalidate();
+            };
+            Action updateTabs = () =>
+            {
+                tabKb.IsGradient = (mode == 0); tabKb.ColorA = mode == 0 ? Accent : CardBg; tabKb.ColorB = mode == 0 ? AccentB : CardBg; tabKb.TextCol = mode == 0 ? AccentText : TextMain;
+                tabPad.IsGradient = (mode == 1); tabPad.ColorA = mode == 1 ? Accent : CardBg; tabPad.ColorB = mode == 1 ? AccentB : CardBg; tabPad.TextCol = mode == 1 ? AccentText : TextMain;
+                tabKb.Invalidate(); tabPad.Invalidate();
+                updateStylePills();
+                canvas.Invalidate();
+            };
+
+            tabKb.Click += (s, e) => { mode = 0; hovered = null; updateTabs(); };
+            tabPad.Click += (s, e) => { mode = 1; hovered = null; loadPadMap(); rebuildPadZones(); updateTabs(); };
+            stylePs5.Click += (s, e) => { _padStyle = 0; SaveSettings(); hovered = null; rebuildPadZones(); updateStylePills(); canvas.Invalidate(); };
+            styleXbox.Click += (s, e) => { _padStyle = 1; SaveSettings(); hovered = null; rebuildPadZones(); updateStylePills(); canvas.Invalidate(); };
+            styleSw.Click += (s, e) => { _padStyle = 2; SaveSettings(); hovered = null; rebuildPadZones(); updateStylePills(); canvas.Invalidate(); };
+
+            resetBtn.Click += (s, e) =>
+            {
+                if (mode == 0) { ResetDefaultKeys(); infoBar.Text = id ? "Mapping Keyboard & Mouse dikembalikan ke default." : "Keyboard & Mouse mapping reset to defaults."; }
+                else
+                {
+                    padMap["cross"] = "a"; padMap["circle"] = "b"; padMap["square"] = "x"; padMap["triangle"] = "y";
+                    padMap["l1"] = "leftshoulder"; padMap["r1"] = "rightshoulder";
+                    padMap["l2"] = "lefttrigger"; padMap["r2"] = "righttrigger";
+                    padMap["l3"] = "leftstick"; padMap["r3"] = "rightstick";
+                    padMap["select"] = "back"; padMap["start"] = "start";
+                    padMap["dpad_up"] = "dpup"; padMap["dpad_down"] = "dpdown";
+                    padMap["dpad_left"] = "dpleft"; padMap["dpad_right"] = "dpright";
+                    savePadMap();
+                    infoBar.Text = id ? "Mapping Stick / Gamepad dikembalikan ke default." : "Gamepad mapping reset to defaults.";
+                }
+                canvas.Invalidate();
+            };
+
+            Func<Point, VisualZone> hitTest = rawPt =>
+            {
+                float sx = canvas.Width / DesignW, sy = canvas.Height / DesignH;
+                var pt = new Point((int)(rawPt.X / sx), (int)(rawPt.Y / sy));
+                if (mode == 0)
+                {
+                    foreach (var z in kbZones) if (z.Rect.Contains(pt)) return z;
+                    var mPt = new Point(pt.X - 682, pt.Y);
+                    foreach (var z in mouseZones) if (z.Rect.Contains(mPt)) return z;
+                }
+                else
+                {
+                    foreach (var z in padZones) if (z.Rect.Contains(pt)) return z;
+                }
+                return null;
+            };
+
+            canvas.MouseMove += (s, e) =>
+            {
+                var z = hitTest(e.Location);
+                if (z != hovered)
+                {
+                    hovered = z;
+                    if (z != null)
+                    {
+                        if (z.IsReserved) infoBar.Text = "[" + z.KeyToken + "]  🔒  " + (id ? "Tombol sistem runtime: " : "System hotkey: ") + z.ReservedHint;
+                        else if (z.IsPad)
+                        {
+                            string cur = padMap.ContainsKey(z.KeyToken) ? padMap[z.KeyToken] : z.DefaultPadBtn;
+                            infoBar.Text = "PS2 " + ShortActionLabel(z.KeyToken) + "  ↔  " + PrettyPadButton(cur) +
+                                (id ? "   (default: " + PrettyPadButton(z.DefaultPadBtn) + ")  •  Klik untuk ubah"
+                                    : "   (default: " + PrettyPadButton(z.DefaultPadBtn) + ")  •  Click to remap");
+                        }
+                        else
+                        {
+                            var acts = FindActionsForToken(z.KeyToken);
+                            if (acts.Count > 0)
+                            {
+                                var names = new List<string>();
+                                foreach (var a in acts) names.Add(a.Label);
+                                infoBar.Text = "[" + z.KeyToken + "]  →  " + string.Join("  +  ", names.ToArray()) + (id ? "   •  Klik untuk ubah" : "   •  Click to remap");
+                            }
+                            else infoBar.Text = "[" + z.KeyToken + "]  →  " + (id ? "Belum dipakai  •  Klik untuk atur fungsi PS2" : "Unbound  •  Click to assign a PS2 action");
+                        }
+                    }
+                    canvas.Invalidate();
+                }
+            };
+
+            canvas.MouseClick += (s, e) =>
+            {
+                var z = hitTest(e.Location);
+                if (z == null) return;
+                if (z.IsReserved)
+                {
+                    infoBar.Text = id ? (z.KeyToken + " terkunci untuk sistem runtime (" + z.ReservedHint + ").") : (z.KeyToken + " is locked for runtime system (" + z.ReservedHint + ").");
+                    return;
+                }
+                var menu = new ContextMenuStrip { BackColor = HeaderBg, ForeColor = TextMain, ShowImageMargin = false };
+                if (z.IsPad)
+                {
+                    string[] sdlButtons = { "a", "b", "x", "y", "leftshoulder", "rightshoulder", "lefttrigger", "righttrigger", "leftstick", "rightstick", "back", "start", "dpup", "dpdown", "dpleft", "dpright" };
+                    string cur = padMap.ContainsKey(z.KeyToken) ? padMap[z.KeyToken] : z.DefaultPadBtn;
+                    menu.Items.Add(new ToolStripMenuItem("PS2 " + ShortActionLabel(z.KeyToken) + " ↔ ...") { Enabled = false });
+                    menu.Items.Add(new ToolStripSeparator());
+                    foreach (var b in sdlButtons)
+                    {
+                        string bCap = b;
+                        var item = new ToolStripMenuItem((b == cur ? "✓  " : "     ") + PrettyPadButton(b));
+                        item.Click += (ms, me) => { padMap[z.KeyToken] = bCap; savePadMap(); infoBar.Text = (id ? "Tersimpan: PS2 " : "Saved: PS2 ") + ShortActionLabel(z.KeyToken) + " ↔ " + PrettyPadButton(bCap); canvas.Invalidate(); };
+                        menu.Items.Add(item);
+                    }
+                }
+                else
+                {
+                    menu.Items.Add(new ToolStripMenuItem((id ? "Atur tombol [" : "Map key [") + z.KeyToken + "] → ...") { Enabled = false });
+                    menu.Items.Add(new ToolStripSeparator());
+                    var clearItem = new ToolStripMenuItem(id ? "✕  Kosongkan tombol ini (Unbind)" : "✕  Unbind this key");
+                    clearItem.Click += (ms, me) =>
+                    {
+                        foreach (var act in FindActionsForToken(z.KeyToken))
+                        {
+                            string cur = _keyMap.ContainsKey(act.Key) ? _keyMap[act.Key] : "";
+                            var remain = new List<string>();
+                            foreach (var p in cur.Split(',')) { string pt = p.Trim(); if (!string.IsNullOrEmpty(pt) && !string.Equals(pt, z.KeyToken, StringComparison.OrdinalIgnoreCase)) remain.Add(pt); }
+                            _keyMap[act.Key] = string.Join(", ", remain.ToArray());
+                        }
+                        RefreshKeyList(_keyList.SelectedIndices.Count > 0 ? _keyList.SelectedIndices[0] : -1);
+                        SaveKeysIni();
+                        infoBar.Text = "[" + z.KeyToken + "] " + (id ? "dikosongkan." : "unbound.");
+                        canvas.Invalidate();
+                    };
+                    menu.Items.Add(clearItem);
+                    menu.Items.Add(new ToolStripSeparator());
+                    var existingForKey = FindActionsForToken(z.KeyToken);
+                    if (existingForKey.Count > 0)
+                    {
+                        var warnNames = new List<string>();
+                        foreach (var ea in existingForKey) warnNames.Add(ShortActionLabel(ea.Key));
+                        menu.Items.Add(new ToolStripMenuItem((id ? "⚠ Sedang dipakai: " : "⚠ Currently bound: ") + string.Join(", ", warnNames.ToArray())) { Enabled = false });
+                        menu.Items.Add(new ToolStripSeparator());
+                    }
+                    foreach (var act in KeyActions)
+                    {
+                        var aCap = act;
+                        var item = new ToolStripMenuItem(aCap.Label + "  (" + ShortActionLabel(aCap.Key) + ")");
+                        item.Click += (ms, me) =>
+                        {
+                            string prevActs = "";
+                            var conflicts = FindActionsForToken(z.KeyToken);
+                            if (conflicts.Count > 0 && (conflicts.Count > 1 || conflicts[0].Key != aCap.Key))
+                            {
+                                var cn = new List<string>();
+                                foreach (var c in conflicts) if (c.Key != aCap.Key) cn.Add(ShortActionLabel(c.Key));
+                                if (cn.Count > 0) prevActs = (id ? "  •  ⚠ juga dipakai: " : "  •  ⚠ also bound to: ") + string.Join(", ", cn.ToArray());
+                            }
+                            _keyMap[aCap.Key] = z.KeyToken;
+                            RefreshKeyList(Array.IndexOf(KeyActions, aCap));
+                            SaveKeysIni();
+                            infoBar.Text = (id ? "Tersimpan: [" : "Saved: [") + z.KeyToken + "] → " + aCap.Label + prevActs;
+                            canvas.Invalidate();
+                        };
+                        menu.Items.Add(item);
+                    }
+                    menu.Items.Add(new ToolStripSeparator());
+                    var altMenu = new ToolStripMenuItem(id ? "+ Tambah sebagai tombol cadangan (Alt Key)" : "+ Add as alternate key");
+                    foreach (var act in KeyActions)
+                    {
+                        var aCap = act;
+                        var altItem = new ToolStripMenuItem(aCap.Label + "  (" + ShortActionLabel(aCap.Key) + ")");
+                        altItem.Click += (ms, me) =>
+                        {
+                            string cur = _keyMap.ContainsKey(aCap.Key) ? _keyMap[aCap.Key] : "";
+                            var parts = new List<string>();
+                            bool found = false;
+                            foreach (var p in cur.Split(',')) { string pt = p.Trim(); if (!string.IsNullOrEmpty(pt)) { parts.Add(pt); if (string.Equals(pt, z.KeyToken, StringComparison.OrdinalIgnoreCase)) found = true; } }
+                            if (!found) parts.Add(z.KeyToken);
+                            _keyMap[aCap.Key] = string.Join(", ", parts.ToArray());
+                            RefreshKeyList(Array.IndexOf(KeyActions, aCap));
+                            SaveKeysIni();
+                            infoBar.Text = (id ? "Ditambahkan: [" : "Added alt: [") + z.KeyToken + "] → " + aCap.Label + " (" + _keyMap[aCap.Key] + ")";
+                            canvas.Invalidate();
+                        };
+                        altMenu.DropDownItems.Add(altItem);
+                    }
+                    menu.Items.Add(altMenu);
+                }
+                menu.Show(canvas, e.Location);
+            };
+
+            Func<string, Color> groupTint = actKey =>
+            {
+                switch ((actKey ?? "").ToLowerInvariant())
+                {
+                    case "left_up": case "left_down": case "left_left": case "left_right": return Color.FromArgb(56, 189, 248);
+                    case "right_up": case "right_down": case "right_left": case "right_right": return Color.FromArgb(52, 211, 153);
+                    case "dpad_up": case "dpad_down": case "dpad_left": case "dpad_right": return Color.FromArgb(148, 163, 184);
+                    case "l1": case "r1": case "l2": case "r2": case "l3": case "r3": return Color.FromArgb(167, 139, 250);
+                    case "start": case "select": return Color.FromArgb(251, 191, 36);
+                    case "roll": case "rage": return Color.FromArgb(251, 146, 60);
+                    default: return Accent;
+                }
+            };
+
+            Action<Graphics, string, Font, Rectangle, Color> drawCentered = (gg, txt, fnt, rc, col) =>
+            {
+                if (string.IsNullOrEmpty(txt)) return;
+                using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                using (var br = new SolidBrush(col))
+                    gg.DrawString(txt, fnt, br, new RectangleF(rc.X, rc.Y, rc.Width, rc.Height), sf);
+            };
+
+            canvas.Paint += (s, e) =>
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                using (var bgGrad = new LinearGradientBrush(new Rectangle(0, 0, canvas.Width, canvas.Height), Color.FromArgb(20, 24, 34), Color.FromArgb(14, 17, 25), 90f))
+                    g.FillRectangle(bgGrad, 0, 0, canvas.Width, canvas.Height);
+                using (var border = new Pen(CardBorder, 1f))
+                    g.DrawRectangle(border, 0, 0, canvas.Width - 1, canvas.Height - 1);
+
+                var stScale = g.Save();
+                g.ScaleTransform(canvas.Width / DesignW, canvas.Height / DesignH);
+                using (var fKey = new Font("Segoe UI", 7.8f, FontStyle.Bold))
+                using (var fSub = new Font("Segoe UI", 6.2f, FontStyle.Bold))
+                using (var fTiny = new Font("Segoe UI", 6.0f, FontStyle.Bold))
+                using (var fBig = new Font("Segoe UI", 12.0f, FontStyle.Bold))
+                {
+                    if (mode == 0)
+                    {
+                        foreach (var z in kbZones)
+                        {
+                            var acts = FindActionsForToken(z.KeyToken);
+                            bool mapped = acts.Count > 0, isHov = (z == hovered);
+                            Color gt = mapped ? groupTint(acts[0].Key) : Accent;
+                            Color baseCol = z.IsReserved ? Color.FromArgb(66, 50, 18) : (mapped ? Color.FromArgb(isHov ? 235 : 185, gt.R / 2 + 24, gt.G / 2 + 24, gt.B / 2 + 30) : (isHov ? Color.FromArgb(50, 60, 82) : Color.FromArgb(30, 36, 50)));
+                            Color lipCol = z.IsReserved ? Color.FromArgb(42, 30, 10) : (mapped ? Color.FromArgb(200, gt.R / 3, gt.G / 3, gt.B / 3) : Color.FromArgb(18, 22, 32));
+                            Color rim = z.IsReserved ? WarnOrange : (isHov ? Color.White : (mapped ? gt : Color.FromArgb(52, 62, 82)));
+                            var lipRect = new Rectangle(z.Rect.X, z.Rect.Y + 3, z.Rect.Width, z.Rect.Height - 1);
+                            var topRect = new Rectangle(z.Rect.X, z.Rect.Y, z.Rect.Width, z.Rect.Height - 3);
+                            using (var lp = DeviceBadge.RoundedRect(lipRect, 6)) using (var lbr = new SolidBrush(lipCol)) g.FillPath(lbr, lp);
+                            using (var p = DeviceBadge.RoundedRect(topRect, 6)) using (var br = new SolidBrush(baseCol)) using (var pn = new Pen(rim, isHov ? 1.8f : (mapped || z.IsReserved ? 1.3f : 1f))) { g.FillPath(br, p); g.DrawPath(pn, p); }
+                            drawCentered(g, z.Display, fKey, new Rectangle(topRect.X, topRect.Y + (mapped || z.IsReserved ? 2 : 0), topRect.Width, mapped || z.IsReserved ? 20 : topRect.Height), Color.White);
+                            if (z.IsReserved) drawCentered(g, z.ReservedHint, fSub, new Rectangle(topRect.X, topRect.Y + 21, topRect.Width, 16), WarnOrange);
+                            else if (mapped) drawCentered(g, ShortActionLabel(acts[0].Key), fSub, new Rectangle(topRect.X, topRect.Y + 21, topRect.Width, 16), Color.FromArgb(245, 250, 255));
+                        }
+                        using (var sep = new Pen(CardBorder, 1f)) g.DrawLine(sep, 680, 16, 680, (int)DesignH - 16);
+                        int mx = 682;
+                        var mBody = new Rectangle(mx + 42, 14, 168, 254);
+                        using (var bp = DeviceBadge.RoundedRect(mBody, 70)) using (var bbr = new LinearGradientBrush(mBody, Color.FromArgb(30, 36, 52), Color.FromArgb(18, 22, 32), 90f)) using (var bpen = new Pen(Color.FromArgb(72, 86, 112), 1.8f)) { g.FillPath(bbr, bp); g.DrawPath(bpen, bp); }
+                        using (var pLine = new Pen(Color.FromArgb(52, 64, 86), 1.2f)) g.DrawArc(pLine, mx + 44, 96, 164, 48, 180, 180);
+                        foreach (var z in mouseZones)
+                        {
+                            var r = new Rectangle(z.Rect.X + mx, z.Rect.Y, z.Rect.Width, z.Rect.Height);
+                            var acts = FindActionsForToken(z.KeyToken);
+                            bool mapped = acts.Count > 0, isHov = (z == hovered);
+                            Color gt = mapped ? groupTint(acts[0].Key) : Accent;
+                            Color fill = mapped ? Color.FromArgb(isHov ? 235 : 185, gt.R / 2 + 24, gt.G / 2 + 24, gt.B / 2 + 30) : (isHov ? Color.FromArgb(52, 63, 84) : Color.FromArgb(32, 39, 54));
+                            Color rim = isHov ? Color.White : (mapped ? gt : Color.FromArgb(62, 74, 96));
+                            int rad = (z.KeyToken == "Middle Mouse") ? 12 : ((z.KeyToken == "Left Mouse" || z.KeyToken == "Right Mouse") ? 18 : 7);
+                            using (var p = DeviceBadge.RoundedRect(r, rad)) using (var br = new SolidBrush(fill)) using (var pn = new Pen(rim, isHov ? 1.8f : (mapped ? 1.3f : 1f))) { g.FillPath(br, p); g.DrawPath(pn, p); }
+                            if (z.KeyToken == "Middle Mouse")
+                            {
+                                drawCentered(g, "MMB", fTiny, new Rectangle(r.X, r.Y + 4, r.Width, 16), Color.White);
+                                if (mapped) drawCentered(g, ShortActionLabel(acts[0].Key).Replace(" ", "\n"), fTiny, new Rectangle(r.X - 2, r.Y + 20, r.Width + 4, 32), Color.White);
+                            }
+                            else if (z.KeyToken == "Mouse X1" || z.KeyToken == "Mouse X2")
+                            {
+                                drawCentered(g, z.Display, fTiny, new Rectangle(r.X, r.Y + 4, r.Width, 18), Color.White);
+                                if (mapped) drawCentered(g, ShortActionLabel(acts[0].Key), fTiny, new Rectangle(r.X - 2, r.Y + 22, r.Width + 4, 24), Color.FromArgb(245, 250, 255));
+                            }
+                            else
+                            {
+                                drawCentered(g, z.Display, fKey, new Rectangle(r.X, r.Y + (mapped ? 3 : 0), r.Width, mapped ? r.Height / 2 : r.Height), Color.White);
+                                if (mapped) drawCentered(g, ShortActionLabel(acts[0].Key), fSub, new Rectangle(r.X, r.Y + r.Height / 2 - 2, r.Width, r.Height / 2), Color.FromArgb(245, 250, 255));
+                            }
+                        }
+                        drawCentered(g, "MOUSE", fTiny, new Rectangle(mx + 14, 280, 212, 22), TextMuted);
+                    }
+                    else
+                    {
+                        Color shellTop = _padStyle == 0 ? Color.FromArgb(Math.Min(255, 195 + Accent.R / 4), Math.Min(255, 195 + Accent.G / 4), Math.Min(255, 200 + Accent.B / 4)) : Color.FromArgb(28 + Accent.R / 7, 30 + Accent.G / 7, 38 + Accent.B / 7);
+                        Color shellBot = _padStyle == 0 ? Color.FromArgb(Math.Min(255, 120 + AccentB.R / 3), Math.Min(255, 120 + AccentB.G / 3), Math.Min(255, 128 + AccentB.B / 3)) : Color.FromArgb(16 + AccentB.R / 9, 18 + AccentB.G / 9, 24 + AccentB.B / 9);
+                        using (var gp = new GraphicsPath())
+                        {
+                            if (_padStyle == 0)
+                            {
+                                gp.AddBezier(268, 60, 208, 60, 178, 92, 152, 174); gp.AddBezier(152, 174, 126, 256, 126, 302, 164, 308);
+                                gp.AddBezier(164, 308, 198, 314, 226, 286, 254, 244); gp.AddBezier(254, 244, 276, 216, 304, 232, 336, 244);
+                                gp.AddLine(336, 244, 580, 244); gp.AddBezier(580, 244, 612, 232, 640, 216, 662, 244);
+                                gp.AddBezier(662, 244, 690, 286, 718, 314, 752, 308); gp.AddBezier(752, 308, 790, 302, 790, 256, 764, 174);
+                                gp.AddBezier(764, 174, 738, 92, 708, 60, 648, 60); gp.AddLine(648, 60, 268, 60);
+                            }
+                            else if (_padStyle == 1)
+                            {
+                                gp.AddBezier(256, 58, 200, 62, 172, 108, 160, 194); gp.AddBezier(160, 194, 152, 254, 164, 300, 204, 304);
+                                gp.AddBezier(204, 304, 238, 308, 268, 268, 308, 236); gp.AddBezier(308, 236, 332, 226, 360, 236, 396, 236);
+                                gp.AddLine(396, 236, 520, 236); gp.AddBezier(520, 236, 556, 236, 584, 226, 608, 236);
+                                gp.AddBezier(608, 236, 648, 268, 678, 308, 712, 304); gp.AddBezier(712, 304, 752, 300, 764, 254, 756, 194);
+                                gp.AddBezier(756, 194, 744, 108, 716, 62, 660, 58); gp.AddBezier(660, 58, 560, 48, 356, 48, 256, 58);
+                            }
+                            else
+                            {
+                                gp.AddBezier(252, 60, 202, 64, 174, 108, 166, 192); gp.AddBezier(166, 192, 160, 252, 176, 300, 214, 302);
+                                gp.AddBezier(214, 302, 246, 304, 276, 262, 314, 234); gp.AddLine(314, 234, 602, 234);
+                                gp.AddBezier(602, 234, 640, 262, 670, 304, 702, 302); gp.AddBezier(702, 302, 740, 300, 756, 252, 750, 192);
+                                gp.AddBezier(750, 192, 742, 108, 714, 64, 664, 60); gp.AddLine(664, 60, 252, 60);
+                            }
+                            gp.CloseFigure();
+                            using (var gPen = new Pen(Color.FromArgb(72, Accent), 10f)) g.DrawPath(gPen, gp);
+                            using (var sbr = new LinearGradientBrush(new Rectangle(120, 48, 676, 270), shellTop, shellBot, 90f)) g.FillPath(sbr, gp);
+                            var oldClip = g.Save(); g.SetClip(gp);
+                            if (_padStyle == 0)
+                            {
+                                using (var collar = DeviceBadge.RoundedRect(new Rectangle(294, 146, 328, 152), 54)) using (var cBr = new SolidBrush(Color.FromArgb(24, 28, 36))) g.FillPath(cBr, collar);
+                                using (var tp = new GraphicsPath()) { tp.AddLine(388, 60, 528, 60); tp.AddLine(528, 60, 514, 134); tp.AddLine(514, 134, 402, 134); tp.CloseFigure(); using (var tpBr = new SolidBrush(Color.FromArgb(26, 30, 40))) g.FillPath(tpBr, tp); using (var lbL = new Pen(Accent, 3.2f)) using (var lbR = new Pen(AccentB, 3.2f)) { g.DrawLine(lbL, 388, 62, 402, 132); g.DrawLine(lbR, 528, 62, 514, 132); } }
+                                drawCentered(g, "PS5", fTiny, new Rectangle(402, 86, 112, 20), AccentSoft);
+                            }
+                            else if (_padStyle == 1)
+                            {
+                                using (var xbBg = new SolidBrush(Color.FromArgb(18, 22, 28))) using (var xbPen = new Pen(AccentB, 2.6f)) { g.FillEllipse(xbBg, 434, 68, 48, 48); g.DrawEllipse(xbPen, 434, 68, 48, 48); }
+                                drawCentered(g, "X", fBig, new Rectangle(434, 68, 48, 48), AccentSoft);
+                            }
+                            else
+                            {
+                                using (var jl = new SolidBrush(Color.FromArgb(205, Accent))) g.FillRectangle(jl, 140, 52, 92, 260);
+                                using (var jr = new SolidBrush(Color.FromArgb(205, AccentB))) g.FillRectangle(jr, 684, 52, 92, 260);
+                                using (var swHome = new SolidBrush(Color.FromArgb(24, 28, 36))) using (var swPen = new Pen(AccentSoft, 1.6f)) { g.FillEllipse(swHome, 442, 152, 32, 32); g.DrawEllipse(swPen, 442, 152, 32, 32); }
+                                drawCentered(g, "SW", fTiny, new Rectangle(434, 152, 48, 32), TextMain);
+                            }
+                            g.Restore(oldClip);
+                            using (var spen = new Pen(Color.FromArgb(215, AccentB), 2.2f)) g.DrawPath(spen, gp);
+                        }
+                        int dpX = _padStyle == 0 ? 220 : 316, dpY = _padStyle == 0 ? 96 : 178, dpSz = _padStyle == 0 ? 122 : 106;
+                        using (var dpBg = new SolidBrush(Color.FromArgb(20, 24, 34))) using (var dpPen = new Pen(Color.FromArgb(62, 74, 98), 1.4f)) { g.FillEllipse(dpBg, dpX, dpY, dpSz, dpSz); g.DrawEllipse(dpPen, dpX, dpY, dpSz, dpSz); }
+                        using (var fbBg = new SolidBrush(Color.FromArgb(20, 24, 34))) using (var fbPen = new Pen(Color.FromArgb(62, 74, 98), 1.4f)) { g.FillEllipse(fbBg, 570, 92, 136, 136); g.DrawEllipse(fbPen, 570, 92, 136, 136); }
+                        int lsWX = _padStyle == 0 ? 336 : 246, lsWY = _padStyle == 0 ? 190 : 100;
+                        foreach (var ptWell in new[] { new Point(lsWX, lsWY), new Point(498, 190) }) using (var wbr = new SolidBrush(Color.FromArgb(14, 18, 26))) using (var wpn = new Pen(Color.FromArgb(68, 82, 108), 2f)) { g.FillEllipse(wbr, ptWell.X, ptWell.Y, 84, 84); g.DrawEllipse(wpn, ptWell.X, ptWell.Y, 84, 84); }
+                        foreach (var z in padZones)
+                        {
+                            bool isHov = (z == hovered);
+                            bool isLive = false;
+                            if (_activePadMask != 0)
+                            {
+                                string tk = z.KeyToken;
+                                if (tk == "cross") isLive = (_activePadMask & (1 << 0)) != 0;
+                                else if (tk == "circle") isLive = (_activePadMask & (1 << 1)) != 0;
+                                else if (tk == "square") isLive = (_activePadMask & (1 << 2)) != 0;
+                                else if (tk == "triangle") isLive = (_activePadMask & (1 << 3)) != 0;
+                                else if (tk == "l1" || tk == "r1") isLive = (_activePadMask & (1 << 4)) != 0;
+                                else if (tk == "l2" || tk == "r2") isLive = (_activePadMask & (1 << 5)) != 0;
+                                else if (tk == "l3") isLive = (_activePadMask & ((1 << 6) | (1 << 7))) != 0;
+                                else if (tk == "r3") isLive = (_activePadMask & ((1 << 6) | (1 << 8))) != 0;
+                                else if (tk.StartsWith("dpad_")) isLive = (_activePadMask & (1 << 9)) != 0;
+                                else if (tk == "select" || tk == "start") isLive = (_activePadMask & (1 << 10)) != 0;
+                            }
+                            bool isFace = (z.KeyToken == "cross" || z.KeyToken == "circle" || z.KeyToken == "square" || z.KeyToken == "triangle");
+                            bool isStick = (z.KeyToken == "l3" || z.KeyToken == "r3");
+                            Color btnCol = Color.FromArgb(72, 84, 110);
+                            if (_padStyle == 1) { if (z.KeyToken == "cross") btnCol = Color.FromArgb(16, 185, 129); else if (z.KeyToken == "circle") btnCol = Color.FromArgb(239, 68, 68); else if (z.KeyToken == "square") btnCol = Color.FromArgb(59, 130, 246); else if (z.KeyToken == "triangle") btnCol = Color.FromArgb(245, 158, 11); }
+                            else if (_padStyle == 2) { if (isFace) btnCol = Color.FromArgb(148, 163, 184); }
+                            else { if (z.KeyToken == "cross") btnCol = Color.FromArgb(59, 130, 246); else if (z.KeyToken == "circle") btnCol = Color.FromArgb(244, 63, 94); else if (z.KeyToken == "square") btnCol = Color.FromArgb(217, 70, 239); else if (z.KeyToken == "triangle") btnCol = Color.FromArgb(16, 185, 129); }
+                            if (z.KeyToken == "l1" || z.KeyToken == "l2") btnCol = Accent;
+                            else if (z.KeyToken == "r1" || z.KeyToken == "r2") btnCol = AccentB;
+                            if (isLive) btnCol = OkGreen;
+                            Color fill = isLive ? Color.FromArgb(240, OkGreen) : (isHov ? Color.FromArgb(235, btnCol) : Color.FromArgb(isFace ? 185 : (isStick ? 220 : 165), btnCol.R / 2 + 12, btnCol.G / 2 + 12, btnCol.B / 2 + 18));
+                            Color rim = isLive ? Color.White : (isHov ? Color.White : btnCol);
+                            if (isFace || isStick)
+                            {
+                                using (var br = new SolidBrush(fill)) using (var pn = new Pen(rim, isLive || isHov ? 2.6f : 1.8f)) { g.FillEllipse(br, z.Rect); g.DrawEllipse(pn, z.Rect); }
+                                if (isStick) { var inner = new Rectangle(z.Rect.X + 14, z.Rect.Y + 14, z.Rect.Width - 28, z.Rect.Height - 28); using (var ibr = new SolidBrush(Color.FromArgb(28, 34, 48))) using (var ipn = new Pen(isLive ? OkGreen : Color.FromArgb(90, 108, 138), isLive ? 2f : 1.2f)) { g.FillEllipse(ibr, inner); g.DrawEllipse(ipn, inner); } }
+                            }
+                            else using (var p = DeviceBadge.RoundedRect(z.Rect, 7)) using (var br = new SolidBrush(fill)) using (var pn = new Pen(rim, isLive || isHov ? 2.2f : 1.2f)) { g.FillPath(br, p); g.DrawPath(pn, p); }
+                            drawCentered(g, z.Display, isFace ? fBig : fKey, z.Rect, Color.White);
+                        }
+                        string styleName = _padStyle == 0 ? "PS5 DualSense" : (_padStyle == 1 ? "Xbox Controller" : "Nintendo Switch Pro");
+                        string liveTag = _activePadMask != 0 ? "  •  ● LIVE" : "";
+                        drawCentered(g, styleName + liveTag + "  •  " + (id ? "Klik tombol mana saja untuk ubah mapping" : "Click any button to remap"), fTiny, new Rectangle(200, 304, 516, 20), _activePadMask != 0 ? OkGreen : AccentSoft);
+                    }
+                }
+                g.Restore(stScale);
+            };
+
+            host.Controls.AddRange(new Control[] { tabKb, tabPad, stylePs5, styleXbox, styleSw, resetBtn, tableBtn, canvas, infoBar, legendLbl });
+            return host;
         }
 
         private void ShowPadRemapDialog()
@@ -2188,6 +2969,8 @@ namespace Ps2NativeLauncher
                 dlg.MinimizeBox = false;
                 dlg.BackColor = BgDark;
                 dlg.ForeColor = TextMain;
+                dlg.KeyPreview = true;
+                dlg.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) dlg.Close(); };
 
                 var boxes = new List<ComboBox>();
                 for (int i = 0; i < padDefs.Length; i++)
@@ -2254,6 +3037,8 @@ namespace Ps2NativeLauncher
                 dlg.MinimizeBox = false;
                 dlg.BackColor = BgDark;
                 dlg.ForeColor = TextMain;
+                dlg.KeyPreview = true;
+                dlg.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) dlg.Close(); };
 
                 var tb = new TextBox
                 {
@@ -2954,6 +3739,7 @@ namespace Ps2NativeLauncher
             {
                 _activePadMask = padMask;
                 if (_padTable != null) _padTable.Invalidate();
+                if (_visualCanvas != null && _ctrlVisualPanel != null && _ctrlVisualPanel.Visible) _visualCanvas.Invalidate();
             }
 
             bool kbFresh = (DateTime.UtcNow - _lastKeyTime).TotalSeconds < 3.0;
@@ -3596,11 +4382,12 @@ namespace Ps2NativeLauncher
 
         private void ShowSaveStatesDialog()
         {
+            bool id = IsId;
             string quickDir = ResolveSafe(_manifest.quickDir ?? "saves\\states");
             Directory.CreateDirectory(quickDir);
             using (var dlg = new Form())
             {
-                dlg.Text = (_manifest.title ?? "Game") + " - Save States";
+                dlg.Text = (_manifest.title ?? "Game") + (id ? " - Save State" : " - Save States");
                 dlg.Size = new Size(520, 360);
                 dlg.StartPosition = FormStartPosition.CenterParent;
                 dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -3616,9 +4403,9 @@ namespace Ps2NativeLauncher
                     BackColor = InputBg, ForeColor = TextMain, BorderStyle = BorderStyle.FixedSingle
                 };
                 ApplyDarkScroll(lv);
-                lv.Columns.Add("State File", 220);
-                lv.Columns.Add("Saved", 145);
-                lv.Columns.Add("Size", 82);
+                lv.Columns.Add(id ? "File State" : "State File", 220);
+                lv.Columns.Add(id ? "Disimpan" : "Saved", 145);
+                lv.Columns.Add(id ? "Ukuran" : "Size", 82);
 
                 Action reload = () =>
                 {
@@ -3637,7 +4424,7 @@ namespace Ps2NativeLauncher
                 reload();
                 dlg.Controls.Add(lv);
 
-                var loadBtn = new RoundButton("Load & Play", 16, 270, 140, 36)
+                var loadBtn = new RoundButton(id ? "Muat & Main" : "Load & Play", 16, 270, 140, 36)
                 { CornerRadius = 8, IsGradient = true, ColorA = Accent, ColorB = AccentB, TextCol = AccentText, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold) };
                 loadBtn.Click += (s, e) =>
                 {
@@ -3647,20 +4434,27 @@ namespace Ps2NativeLauncher
                     LaunchGame(stateFile);
                 };
 
-                var delBtn = CreateSecondaryButton("Delete", 166, 270, 96, 36);
+                var delBtn = CreateSecondaryButton(id ? "Hapus" : "Delete", 166, 270, 96, 36);
                 delBtn.Click += (s, e) =>
                 {
                     if (lv.SelectedItems.Count == 0) return;
                     string stateFile = lv.SelectedItems[0].Tag as string;
+                    string fname = Path.GetFileName(stateFile ?? "");
+                    var confirm = MessageBox.Show(dlg,
+                        id ? ("Hapus save state '" + fname + "' secara permanen?") : ("Permanently delete save state '" + fname + "'?"),
+                        dlg.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (confirm != DialogResult.Yes) return;
                     try { if (File.Exists(stateFile)) File.Delete(stateFile); } catch { }
                     reload();
                 };
 
-                var openBtn = CreateSecondaryButton("Open Folder", 272, 270, 112, 36);
+                var openBtn = CreateSecondaryButton(id ? "Buka Folder" : "Open Folder", 272, 270, 112, 36);
                 openBtn.Click += (s, e) => OpenFolder(quickDir);
 
-                var closeBtn = CreateSecondaryButton("Close", 394, 270, 94, 36);
+                var closeBtn = CreateSecondaryButton(id ? "Tutup" : "Close", 394, 270, 94, 36);
                 closeBtn.Click += (s, e) => dlg.Close();
+                dlg.KeyPreview = true;
+                dlg.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) dlg.Close(); };
 
                 dlg.Controls.AddRange(new Control[] { loadBtn, delBtn, openBtn, closeBtn });
                 dlg.ShowDialog(this);
@@ -3711,7 +4505,8 @@ namespace Ps2NativeLauncher
                 else
                 {
                     string serBadge = !string.IsNullOrEmpty(_detectedIsoSerial) ? ("  (" + _detectedIsoSerial + " ✓)") : "";
-                    _isoStatus.Text = (id ? "Disc siap: " : "Disc ready: ") + Path.GetFileName(iso) + serBadge;
+                    string ptBadge = ReadHubPlaytimeBadge();
+                    _isoStatus.Text = (id ? "Disc siap: " : "Disc ready: ") + Path.GetFileName(iso) + serBadge + ptBadge;
                     _isoStatus.ForeColor = OkGreen;
                 }
                 _playBtn.Enabled = true;
@@ -3775,6 +4570,39 @@ namespace Ps2NativeLauncher
                 File.WriteAllText(usp, _json.Serialize(d), new UTF8Encoding(false));
             }
             catch { }
+        }
+
+        private string ReadHubPlaytimeBadge()
+        {
+            try
+            {
+                string root = GetHubRootDir();
+                if (string.IsNullOrEmpty(root)) return "";
+                string usp = Path.Combine(root, ".hub_user_state.json");
+                if (!File.Exists(usp)) return "";
+                var d = _json.DeserializeObject(File.ReadAllText(usp, Encoding.UTF8)) as Dictionary<string, object>;
+                if (d == null || !d.ContainsKey("stats")) return "";
+                var stats = d["stats"] as Dictionary<string, object>;
+                if (stats == null) return "";
+                string key = !string.IsNullOrWhiteSpace(_manifest.serial)
+                    ? _manifest.serial.Trim().ToUpperInvariant()
+                    : Regex.Replace((_manifest.title ?? "GAME").ToUpperInvariant(), "[^A-Z0-9]", "");
+                foreach (var kv in stats)
+                {
+                    if (!string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase)) continue;
+                    var entry = kv.Value as Dictionary<string, object>;
+                    if (entry == null || !entry.ContainsKey("playSeconds")) return "";
+                    long sec = 0;
+                    long.TryParse(Convert.ToString(entry["playSeconds"]), out sec);
+                    if (sec <= 0) return "";
+                    if (sec < 60) return IsId ? ("  •  " + sec + " dtk") : ("  •  " + sec + "s");
+                    if (sec < 3600) return "  •  " + (sec / 60) + "m";
+                    long h = sec / 3600, m = (sec % 3600) / 60;
+                    return IsId ? ("  •  " + h + "j " + m + "m") : ("  •  " + h + "h " + m + "m");
+                }
+            }
+            catch { }
+            return "";
         }
 
         private void RecordHubPlaytime(long elapsedSec)
@@ -3872,6 +4700,7 @@ namespace Ps2NativeLauncher
             if (_lblSpeed != null) _lblSpeed.Text = id ? "Kecepatan EE:" : "EE CPU Speed:";
             if (_lblPace != null) _lblPace.Text = id ? "Batas FPS:" : "Frame Pace:";
             if (_lblPreset != null) _lblPreset.Text = "Preset:";
+            if (_resetGfxBtn != null) _resetGfxBtn.Text = id ? "Reset Grafis" : "Reset Defaults";
             if (_multitapChk != null) _multitapChk.Text = id ? "Aktifkan Multitap (hingga 4 Stick di Port 1)" : "Enable Multitap (up to 4 Sticks on Port 1)";
             if (_perfHintLbl != null) _perfHintLbl.Text = id ? "Default/60Hz + Smooth Motion = sinkron 120Hz+." : "Default/60Hz + NVIDIA Smooth Motion = 120Hz+ synced.";
 
@@ -3897,7 +4726,7 @@ namespace Ps2NativeLauncher
             if (_mouseBox != null) _mouseBox.Invalidate();
             if (_stickCardLbl != null) _stickCardLbl.Text = id ? "Stick / Controller" : "Controller / Gamepad";
             if (_padTable != null) _padTable.Invalidate();
-            if (_tipBox != null) _tipBox.Invalidate();
+            if (_visualMapBtn != null) _visualMapBtn.Text = id ? "Peta Visual (KB / Mouse / Stick)..." : "Visual Map (KB / Mouse / Pad)...";
             if (_remapPadBtn != null) _remapPadBtn.Text = id ? "Atur Tombol Stick / Controller..." : "Remap Controller Buttons...";
 
             // Cheats page
@@ -3963,6 +4792,7 @@ namespace Ps2NativeLauncher
                 _lang = s.language.ToLowerInvariant();
             else
                 _lang = "id";
+            _padStyle = (s.padStyle >= 0 && s.padStyle <= 2) ? s.padStyle : 0;
 
             if (string.IsNullOrWhiteSpace(s.isoPath) || !File.Exists(ResolveSafe(s.isoPath)))
             {
@@ -4022,7 +4852,8 @@ namespace Ps2NativeLauncher
                 pace = _paceBox.Text,
                 usePatches = _patchChk.Checked,
                 multitap = _multitapChk.Checked,
-                language = _lang
+                language = _lang,
+                padStyle = _padStyle
             };
             try { File.WriteAllText(_settingsPath, _json.Serialize(s), new UTF8Encoding(false)); } catch { }
         }
@@ -4082,7 +4913,8 @@ namespace Ps2NativeLauncher
             }
 
             Directory.CreateDirectory(gameDir);
-            Directory.CreateDirectory(Path.GetDirectoryName(memcard));
+            string memParent = Path.GetDirectoryName(memcard);
+            if (!string.IsNullOrEmpty(memParent)) Directory.CreateDirectory(memParent);
             Directory.CreateDirectory(quickDir);
             UpdateKeysIniLook(gameDir);
 
@@ -4162,32 +4994,70 @@ namespace Ps2NativeLauncher
             if (_multitapChk.Checked) psi.EnvironmentVariables["PS2_MULTITAP"] = "1";
             else psi.EnvironmentVariables.Remove("PS2_MULTITAP");
 
-            try
+            _statusLbl.Text = IsId ? "Membuka game..." : "Launching game...";
+            _playBtn.Enabled = false;
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
             {
-                _statusLbl.Text = IsId ? "Sedang menjalankan game..." : "Running game...";
-                _playBtn.Enabled = false;
-                DateTime launchUtc = DateTime.UtcNow;
-                var proc = Process.Start(psi);
-                if (proc == null) throw new InvalidOperationException("Failed to start ps2run.exe");
-                proc.EnableRaisingEvents = true;
-                proc.Exited += (s, e) => BeginInvoke((Action)(() =>
+                try
                 {
-                    int code = proc.ExitCode;
-                    proc.Dispose();
-                    long elapsed = Math.Max(1L, (long)(DateTime.UtcNow - launchUtc).TotalSeconds);
-                    RecordHubPlaytime(elapsed);
-                    _playBtn.Enabled = true;
-                    _statusLbl.Text = code == 0
-                        ? (IsId ? "Game ditutup dengan normal." : "Game closed cleanly.")
-                        : (IsId ? "Game keluar dengan kode " + code + " (cek log)." : "Game exited with code " + code + " (check log).");
-                }));
-            }
-            catch (Exception ex)
-            {
-                _playBtn.Enabled = true;
-                _statusLbl.Text = "Launch failed: " + ex.Message;
-                MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+                    DateTime launchUtc = DateTime.UtcNow;
+                    var proc = Process.Start(psi);
+                    if (proc == null) throw new InvalidOperationException("Failed to start ps2run.exe");
+                    if (!IsDisposed)
+                    {
+                        try
+                        {
+                            BeginInvoke((Action)(() =>
+                            {
+                                if (!IsDisposed) _statusLbl.Text = IsId ? "Sedang menjalankan game..." : "Running game...";
+                            }));
+                        }
+                        catch { }
+                    }
+                    proc.EnableRaisingEvents = true;
+                    proc.Exited += (s, e) =>
+                    {
+                        int code = 0;
+                        try { code = proc.ExitCode; } catch { }
+                        try { proc.Dispose(); } catch { }
+                        long elapsed = Math.Max(1L, (long)(DateTime.UtcNow - launchUtc).TotalSeconds);
+                        RecordHubPlaytime(elapsed);
+                        if (!IsDisposed)
+                        {
+                            try
+                            {
+                                BeginInvoke((Action)(() =>
+                                {
+                                    if (IsDisposed) return;
+                                    _playBtn.Enabled = true;
+                                    _statusLbl.Text = code == 0
+                                        ? (IsId ? "Game ditutup dengan normal." : "Game closed cleanly.")
+                                        : (IsId ? "Game keluar dengan kode " + code + " (cek folder saves/game)." : "Game exited with code " + code + " (check saves/game folder).");
+                                    RefreshIsoStatus();
+                                }));
+                            }
+                            catch { }
+                        }
+                    };
+                }
+                catch (Exception ex)
+                {
+                    if (!IsDisposed)
+                    {
+                        try
+                        {
+                            BeginInvoke((Action)(() =>
+                            {
+                                if (IsDisposed) return;
+                                _playBtn.Enabled = true;
+                                _statusLbl.Text = "Launch failed: " + ex.Message;
+                                MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            }));
+                        }
+                        catch { }
+                    }
+                }
+            });
         }
 
         private static string Quote(string val)

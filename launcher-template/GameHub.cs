@@ -902,7 +902,7 @@ namespace Ps2NativeHub
         private string _activeFilter = "all";
         private HubButton _fltAll, _fltFav, _fltInstalled, _fltUpdates, _sortBtn;
 
-        private const string AppVersion = "v1.3.0";
+        private const string AppVersion = "v1.3.1";
         private const string ReleasesApiUrl = "https://api.github.com/repos/RickyDzm/PS-2-NATIVE-PC/releases?per_page=50";
         private readonly string _rootDir;
         private readonly string _gamesDir;
@@ -2926,8 +2926,23 @@ namespace Ps2NativeHub
                     if (rem != null) matchedBaseKeys.Add(StripVersionKey(rem.Tag));
 
                     bool hasUpdate = false;
-                    if (rem != null && lv != null && !string.IsNullOrEmpty(lv.updatedAt))
-                        hasUpdate = !string.Equals(rem.UpdatedAt, lv.updatedAt, StringComparison.OrdinalIgnoreCase) || (rem.Size > 0 && lv.size > 0 && rem.Size != lv.size);
+                    if (rem != null && lv != null)
+                    {
+                        bool tagDiff = !string.IsNullOrEmpty(rem.Tag) && !string.IsNullOrEmpty(lv.tag) &&
+                                       !string.Equals(rem.Tag, lv.tag, StringComparison.OrdinalIgnoreCase);
+                        bool sizeDiff = (rem.Size > 0 && lv.size > 0 && rem.Size != lv.size);
+                        bool timeDiff = false;
+                        if (!string.IsNullOrEmpty(rem.UpdatedAt) && !string.IsNullOrEmpty(lv.updatedAt))
+                        {
+                            DateTime dtRem, dtLoc;
+                            if (DateTime.TryParse(rem.UpdatedAt, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out dtRem) &&
+                                DateTime.TryParse(lv.updatedAt, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out dtLoc))
+                                timeDiff = (dtRem - dtLoc).TotalSeconds > 5;
+                            else
+                                timeDiff = !string.Equals(rem.UpdatedAt, lv.updatedAt, StringComparison.OrdinalIgnoreCase);
+                        }
+                        hasUpdate = tagDiff || sizeDiff || timeDiff;
+                    }
 
                     Image banner = null;
                     foreach (var bn in new[] { "banner.jpg", "banner.png" })
