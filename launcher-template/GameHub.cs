@@ -1201,7 +1201,7 @@ namespace Ps2NativeHub
                 Serial = "SLUS-21215",
                 Tag = "TWR",
                 ReleaseTag = "the-warriors-v1.2.2",
-                SizeLabel = "54.0 MB",
+                SizeLabel = "53.0 MB",
                 DownloadUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.2.2/The.Warriors.v1.2.2.zip",
                 ReleaseUrl = "https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.2.2",
                 AccentA = Color.FromArgb(225, 29, 72),
