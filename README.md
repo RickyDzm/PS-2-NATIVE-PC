@@ -5,7 +5,7 @@
 # Up — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/up-v1.2.2"><img src="https://img.shields.io/badge/Version-v1.2.2-38bdf8?style=for-the-badge" alt="Version v1.2.2" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/up-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-38bdf8?style=for-the-badge" alt="Version v1.3.0" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21864-f59e0b?style=for-the-badge" alt="Serial SLUS-21864" />
   <img src="https://img.shields.io/badge/CRC-F78D6593-475569?style=for-the-badge" alt="CRC F78D6593" />
   <img src="https://img.shields.io/badge/Built--In-4_ABC_Codes-10b981?style=for-the-badge" alt="4 ABC Codes" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/up-v1.2.2/Up.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(35.61_MB)-38bdf8?style=for-the-badge" alt="Download Up.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/up-v1.3.0/Up.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(35.62_MB)-38bdf8?style=for-the-badge" alt="Download Up.v1.2.2.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.2.2`)
+## ✨ Fitur Utama Launcher (`v1.3.0`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -78,7 +78,7 @@ Masuk ke **Main Menu → Bonuses → Cheats** → gulir ke 4 slot bertanda **`AB
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Up.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/up-v1.2.2/Up.v1.2.2.zip)** (`35.60 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/up-v1.2.2).
+1. Unduh & ekstrak **[`Up.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/up-v1.3.0/Up.v1.3.0.zip)** (`35.62 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/up-v1.3.0).
 2. Jalankan **`Up Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Disney-Pixar Up (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
