@@ -8,7 +8,7 @@
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-incredibles-v1.2.2"><img src="https://img.shields.io/badge/Version-v1.2.2-dc2626?style=for-the-badge" alt="Version v1.2.2" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--20905-0ea5e9?style=for-the-badge" alt="Serial SLUS-20905" />
   <img src="https://img.shields.io/badge/CRC-EBDB6E4B-475569?style=for-the-badge" alt="CRC EBDB6E4B" />
-  <img src="https://img.shields.io/badge/Built--In-3+32_Secrets-10b981?style=for-the-badge" alt="3+32_Secrets" />
+  <img src="https://img.shields.io/badge/Built--In-5_Cheats_+_32_Secrets-10b981?style=for-the-badge" alt="5 Cheats + 32 Secrets" />
   <img src="https://img.shields.io/badge/Platform-Windows_64--bit-334155?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64-bit" />
 </p>
 
@@ -50,7 +50,7 @@
 
 ## 🛡️ Daftar Cheat & Patch Bawaan
 
-> 3 cheat raw `.pnach` terverifikasi: `Widescreen Hack 16:9`, `Infinite Health For Incredi-Ball`, dan `Infinite Incredi-Meter For Dash` (lulus tes live **2400 frame / 0 error**). Ditambah **32 cheat bawaan game** (Pause > `Secrets`, case-sensitive, tercantum di `cheats.pnach`).
+> 5 cheat raw `.pnach` terverifikasi: `Widescreen Hack 16:9`, `Infinite Health (All Characters)`, `Infinite Incredi-Meter (All Characters)`, `Infinite Health For Incredi-Ball`, dan `Infinite Incredi-Meter For Dash` (termasuk 2 hasil dekripsi `OmniConvertCS` CB v7+). Ditambah **32 cheat bawaan game** (Pause > `Secrets`, case-sensitive, tercantum di `cheats.pnach`).
 
 Semua cheat bisa diatur langsung lewat tab **Cheats** di Launcher (lengkap dengan `Enable/Disable All`, editor kode, dan import `.pnach`) atau di-toggle saat bermain lewat **F1 Quick Menu**.
 
