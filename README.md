@@ -5,7 +5,7 @@
 # Ratatouille — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ratatouille-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-d97706?style=for-the-badge" alt="Version v1.3.0" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ratatouille-v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-d97706?style=for-the-badge" alt="Version v1.3.1" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21541-0ea5e9?style=for-the-badge" alt="Serial SLUS-21541" />
   <img src="https://img.shields.io/badge/CRC-7A07717B-475569?style=for-the-badge" alt="CRC 7A07717B" />
   <img src="https://img.shields.io/badge/Built--In-19_Secret_Codes-10b981?style=for-the-badge" alt="19 Secret Codes" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ratatouille-v1.3.0/Ratatouille.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(33.35_MB)-d97706?style=for-the-badge" alt="Download Ratatouille.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ratatouille-v1.3.1/Ratatouille.v1.3.1.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.1_(33.36_MB)-d97706?style=for-the-badge" alt="Download Ratatouille.v1.3.1.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.1/PS2.Native.Hub.v1.3.1.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.1-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.3.0`)
+## ✨ Fitur Utama Launcher (`v1.3.1`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -91,7 +91,7 @@ Masuk ke **Main Menu → Extras → Gusteau's Shop → Secrets**, pilih slot **C
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Ratatouille.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ratatouille-v1.3.0/Ratatouille.v1.3.0.zip)** (`33.35 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ratatouille-v1.3.0).
+1. Unduh & ekstrak **[`Ratatouille.v1.3.1.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ratatouille-v1.3.1/Ratatouille.v1.3.1.zip)** (`33.36 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ratatouille-v1.3.1).
 2. Jalankan **`Ratatouille Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **Disney-Pixar Ratatouille (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
