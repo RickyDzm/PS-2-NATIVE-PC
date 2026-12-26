@@ -15,7 +15,7 @@ Jalan langsung tanpa emulator terpisah · **Bring Your Own Disc** (`.iso` / `.bi
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_ALL--IN--ONE_HUB-v1.2.2_(293.7_KB)-ea580c?style=for-the-badge" alt="Download Hub v1.2.2" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_ALL--IN--ONE_HUB-v1.2.2_(295.5_KB)-ea580c?style=for-the-badge" alt="Download Hub v1.2.2" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases"><img src="https://img.shields.io/badge/📦_LIHAT_SEMUA_RELEASES-GitHub-1e293b?style=for-the-badge&logo=github" alt="All Releases" /></a>
 </p>
@@ -30,7 +30,7 @@ Jalan langsung tanpa emulator terpisah · **Bring Your Own Disc** (`.iso` / `.bi
 
 Kelola semua game portabel dalam **satu aplikasi modern**: deteksi otomatis folder `Games\`, filter **All / Installed / Updates**, pencarian cepat, dan cek pembaruan otomatis dari GitHub.
 
-> **Cara pasang Hub:** Unduh **[PS2.Native.Hub.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip)** (`293.7 KB`), ekstrak di folder induk tempat `Games\` berada, lalu jalankan `PS2 Native Hub.exe`. ([Halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ps2-native-hub-v1.2.2))
+> **Cara pasang Hub:** Unduh **[PS2.Native.Hub.v1.2.2.zip](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip)** (`295.5 KB`), ekstrak di folder induk tempat `Games\` berada, lalu jalankan `PS2 Native Hub.exe`. ([Halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/ps2-native-hub-v1.2.2))
 
 ---
 

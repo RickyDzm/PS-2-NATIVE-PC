@@ -556,6 +556,8 @@ namespace Ps2NativeHub
         private readonly List<GameEntry> _allGames = new List<GameEntry>();
         private List<RemoteRelease> _remoteReleases = new List<RemoteRelease>();
         private string _hubUpdateUrl;
+        private RemoteRelease _hubUpdateRelease;
+        private bool _hubUpdating;
         private FlowLayoutPanel _grid;
         private TextBox _searchBox;
         private Label _countLbl;
@@ -652,7 +654,9 @@ namespace Ps2NativeHub
             };
             _hubUpdateBtn.Click += (s, e) =>
             {
-                if (!string.IsNullOrEmpty(_hubUpdateUrl))
+                if (_hubUpdateRelease != null && !string.IsNullOrEmpty(_hubUpdateRelease.DownloadUrl))
+                    StartHubSelfUpdate();
+                else if (!string.IsNullOrEmpty(_hubUpdateUrl))
                     try { Process.Start(new ProcessStartInfo { FileName = _hubUpdateUrl, UseShellExecute = true }); } catch { }
             };
 
@@ -1308,6 +1312,7 @@ namespace Ps2NativeHub
         private void ApplyHubUpdateBadge()
         {
             _hubUpdateUrl = null;
+            _hubUpdateRelease = null;
             DateTime localUtc = DateTime.MinValue;
             try { localUtc = File.GetLastWriteTimeUtc(Application.ExecutablePath); } catch { }
             foreach (var r in _remoteReleases)
@@ -1318,24 +1323,160 @@ namespace Ps2NativeHub
                     localUtc != DateTime.MinValue && remoteUtc > localUtc.AddMinutes(10))
                 {
                     _hubUpdateUrl = r.HtmlUrl;
+                    _hubUpdateRelease = r;
                 }
                 break;
             }
             if (_hubUpdateBtn != null) _hubUpdateBtn.Visible = !string.IsNullOrEmpty(_hubUpdateUrl);
         }
 
+        private void StartHubSelfUpdate()
+        {
+            if (_hubUpdating || _hubUpdateRelease == null || string.IsNullOrEmpty(_hubUpdateRelease.DownloadUrl)) return;
+            _hubUpdating = true;
+            _hubUpdateBtn.Enabled = false;
+            _hubUpdateBtn.Text = "Updating...";
+
+            string tempZip = Path.Combine(Path.GetTempPath(), "ps2hub_self_update.zip");
+            string tempDir = Path.Combine(Path.GetTempPath(), "ps2hub_self_update_dir");
+            string exePath = Application.ExecutablePath;
+            string exeDir = Path.GetDirectoryName(exePath) ?? _rootDir;
+            try { ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls; } catch { }
+
+            var wc = new WebClient();
+            wc.Headers.Add("User-Agent", "PS2NativeHub-RickyDzm/1.0");
+            wc.DownloadProgressChanged += (s, ev) =>
+            {
+                if (IsDisposed) return;
+                BeginInvoke((Action)(() =>
+                {
+                    if (IsDisposed) return;
+                    _hubUpdateBtn.Text = "Hub " + ev.ProgressPercentage + "%";
+                }));
+            };
+            wc.DownloadFileCompleted += (s, ev) =>
+            {
+                wc.Dispose();
+                if (ev.Error != null || ev.Cancelled)
+                {
+                    try { if (File.Exists(tempZip)) File.Delete(tempZip); } catch { }
+                    if (!IsDisposed)
+                    {
+                        BeginInvoke((Action)(() =>
+                        {
+                            _hubUpdating = false;
+                            _hubUpdateBtn.Enabled = true;
+                            _hubUpdateBtn.Text = "Hub Update";
+                            if (ev.Error != null)
+                                MessageBox.Show("Update Hub gagal: " + ev.Error.Message + "\n\nMembuka halaman release di browser.",
+                                    "PS2 Native PC Hub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            if (!string.IsNullOrEmpty(_hubUpdateUrl))
+                                try { Process.Start(new ProcessStartInfo { FileName = _hubUpdateUrl, UseShellExecute = true }); } catch { }
+                        }));
+                    }
+                    return;
+                }
+
+                Task.Run(() =>
+                {
+                    try
+                    {
+                        if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
+                        Directory.CreateDirectory(tempDir);
+                        ZipFile.ExtractToDirectory(tempZip, tempDir);
+                        string newExe = Path.Combine(tempDir, "PS2 Native Hub.exe");
+                        if (!File.Exists(newExe))
+                        {
+                            var found = Directory.GetFiles(tempDir, "PS2 Native Hub.exe", SearchOption.AllDirectories);
+                            if (found.Length > 0) newExe = found[0];
+                        }
+                        if (!File.Exists(newExe) || new FileInfo(newExe).Length < 50000)
+                            throw new Exception("File PS2 Native Hub.exe tidak ditemukan di dalam ZIP.");
+
+                        string newLogo = Path.Combine(Path.GetDirectoryName(newExe) ?? tempDir, "creator_logo.png");
+                        string dstLogo = Path.Combine(exeDir, "creator_logo.png");
+                        string batPath = Path.Combine(Path.GetTempPath(), "ps2hub_apply_update.bat");
+                        var sb = new StringBuilder();
+                        sb.AppendLine("@echo off");
+                        sb.AppendLine("ping -n 3 127.0.0.1 >nul");
+                        sb.AppendLine(":retry");
+                        sb.AppendLine("copy /y \"" + newExe + "\" \"" + exePath + "\" >nul 2>nul");
+                        sb.AppendLine("if errorlevel 1 (");
+                        sb.AppendLine("  ping -n 2 127.0.0.1 >nul");
+                        sb.AppendLine("  goto retry");
+                        sb.AppendLine(")");
+                        if (File.Exists(newLogo))
+                            sb.AppendLine("copy /y \"" + newLogo + "\" \"" + dstLogo + "\" >nul 2>nul");
+                        sb.AppendLine("start \"\" \"" + exePath + "\"");
+                        sb.AppendLine("del /q \"" + tempZip + "\" >nul 2>nul");
+                        sb.AppendLine("rmdir /s /q \"" + tempDir + "\" >nul 2>nul");
+                        sb.AppendLine("del /q \"%~f0\" >nul 2>nul");
+                        File.WriteAllText(batPath, sb.ToString(), Encoding.Default);
+
+                        BeginInvoke((Action)(() =>
+                        {
+                            try
+                            {
+                                Process.Start(new ProcessStartInfo
+                                {
+                                    FileName = "cmd.exe",
+                                    Arguments = "/c \"" + batPath + "\"",
+                                    CreateNoWindow = true,
+                                    UseShellExecute = false
+                                });
+                                Application.Exit();
+                            }
+                            catch (Exception ex)
+                            {
+                                _hubUpdating = false;
+                                _hubUpdateBtn.Enabled = true;
+                                _hubUpdateBtn.Text = "Hub Update";
+                                MessageBox.Show("Gagal menjalankan updater: " + ex.Message, "PS2 Native PC Hub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            }
+                        }));
+                    }
+                    catch (Exception ex)
+                    {
+                        try { if (File.Exists(tempZip)) File.Delete(tempZip); } catch { }
+                        if (!IsDisposed)
+                        {
+                            BeginInvoke((Action)(() =>
+                            {
+                                _hubUpdating = false;
+                                _hubUpdateBtn.Enabled = true;
+                                _hubUpdateBtn.Text = "Hub Update";
+                                MessageBox.Show("Update Hub gagal: " + ex.Message, "PS2 Native PC Hub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            }));
+                        }
+                    }
+                });
+            };
+            wc.DownloadFileAsync(new Uri(_hubUpdateRelease.DownloadUrl), tempZip);
+        }
+
         private RemoteRelease FindRemoteFor(string serial, string title, string releaseTag)
         {
             string baseFromTag = StripVersionKey(releaseTag);
             string baseFromTitle = NormalizeKey(title);
-            foreach (var r in _remoteReleases)
+            // Pass 1: exact release tag match (prevents "madagascar" colliding with "madagascar-2")
+            if (!string.IsNullOrEmpty(baseFromTag))
             {
-                if (r.Tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase)) continue;
-                string rb = StripVersionKey(r.Tag);
-                if (!string.IsNullOrEmpty(baseFromTag) && string.Equals(rb, baseFromTag, StringComparison.OrdinalIgnoreCase))
-                    return r;
-                if (!string.IsNullOrEmpty(baseFromTitle) && (string.Equals(rb, baseFromTitle, StringComparison.OrdinalIgnoreCase) || baseFromTitle.StartsWith(rb) || rb.StartsWith(baseFromTitle)))
-                    return r;
+                foreach (var r in _remoteReleases)
+                {
+                    if (r.Tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (string.Equals(StripVersionKey(r.Tag), baseFromTag, StringComparison.OrdinalIgnoreCase))
+                        return r;
+                }
+            }
+            // Pass 2: exact normalized title match fallback
+            if (!string.IsNullOrEmpty(baseFromTitle))
+            {
+                foreach (var r in _remoteReleases)
+                {
+                    if (r.Tag.StartsWith("ps2-native-hub", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (string.Equals(StripVersionKey(r.Tag), baseFromTitle, StringComparison.OrdinalIgnoreCase))
+                        return r;
+                }
             }
             return null;
         }
@@ -1391,6 +1532,7 @@ namespace Ps2NativeHub
                     else if (ser.Contains("SLUS-20905")) { a = Color.FromArgb(185, 28, 28); b = Color.FromArgb(250, 204, 21); }
                     else if (ser.Contains("SLUS-21938")) { a = Color.FromArgb(16, 185, 129); b = Color.FromArgb(132, 204, 22); }
                     else if (ser.Contains("SLUS-20904")) { a = Color.FromArgb(20, 184, 166); b = Color.FromArgb(250, 204, 21); }
+                    else if (ser.Contains("SLUS-21928")) { a = Color.FromArgb(16, 185, 129); b = Color.FromArgb(245, 158, 11); }
 
                     string titleText = string.IsNullOrWhiteSpace(m.title) ? Path.GetFileName(dir) : m.title;
                     string knownTag = lv != null ? lv.tag : "";
