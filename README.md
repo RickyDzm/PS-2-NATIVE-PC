@@ -5,7 +5,7 @@
 # Madagascar — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-v1.2.2"><img src="https://img.shields.io/badge/Version-v1.2.2-f59e0b?style=for-the-badge" alt="Version v1.2.2" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-f59e0b?style=for-the-badge" alt="Version v1.3.0" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21015-0ea5e9?style=for-the-badge" alt="Serial SLUS-21015" />
   <img src="https://img.shields.io/badge/CRC-E1F4BD26-475569?style=for-the-badge" alt="CRC E1F4BD26" />
   <img src="https://img.shields.io/badge/Built--In-WS+3_Codes-10b981?style=for-the-badge" alt="WS+3 Codes" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.2.2/Madagascar.v1.2.2.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.2.2_(31.21_MB)-f59e0b?style=for-the-badge" alt="Download Madagascar.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.3.0/Madagascar.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(31.22_MB)-f59e0b?style=for-the-badge" alt="Download Madagascar.v1.2.2.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.2.2/PS2.Native.Hub.v1.2.2.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.2.2-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.2.2`)
+## ✨ Fitur Utama Launcher (`v1.3.0`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -55,7 +55,7 @@
 | :--- | :--- | :--- |
 | **Widescreen 16:9 Zoom (v3.01)** *(Arapapa)* | `2014b3e0` | Unique AOB hit (`3c013f00` → `3c013f21`) |
 
-> **Catatan keamanan:** Patch 60 FPS v1.00 (`0x004b0304`) **tidak cocok** di revisi `v3.01` (alamat tersebut berisi string `"out of memory"`) — sengaja tidak dipasang agar game tidak crash.
+> **Catatan keamanan:** Patch 60 FPS v1.00 (`0x004b0304`) **tidak cocok** di revisi `v1.3.0` (alamat tersebut berisi string `"out of memory"`) — sengaja tidak dipasang agar game tidak crash.
 
 ### 2. 3 Cheat Tombol Bawaan Game (Masukkan saat bermain tanpa pause)
 | Cheat | Tombol |
@@ -83,7 +83,7 @@
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`Madagascar.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.2.2/Madagascar.v1.2.2.zip)** (`31.20 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-v1.2.2).
+1. Unduh & ekstrak **[`Madagascar.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/madagascar-v1.3.0/Madagascar.v1.3.0.zip)** (`31.22 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/madagascar-v1.3.0).
 2. Jalankan **`Madagascar Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **DreamWorks Madagascar (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
