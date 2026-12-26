@@ -38,7 +38,7 @@
 
 | Kategori | Detail |
 | :--- | :--- |
-| **🎨 Tema & Ikon** | Tema **Spooky Swamp Emerald Mist → Lantern Amber**, banner sinematik `1344×756`, ikon 3D 6-ukuran tertanam di launcher & `ps2run.exe`. |
+| **🎨 Tema & Ikon** | Tema **Spooky Swamp Emerald Mist → Lantern Amber**, banner sinematik `1344×752`, ikon 3D 6-ukuran tertanam di launcher & `ps2run.exe`. |
 | **⚙️ Spesifikasi Build** | `SLUS-21928` (`NTSC-U`, `VER 1.01`), `CRC 38E42973`, ELF `4A3A316D`, `123` unit C++ + **`69` program VU** (`32` jump targets). |
 | **📊 Hasil Uji** | Round 1 lulus **3.600 frame / 0 missing code** · uji lanjutan **7.200 frame / `7.082` gambar baru ≈ 60 FPS** (`EXIT=0`). |
 | **🎮 Kontrol & Grafis** | Auto-detect `SDL2` (XInput / DualShock / USB), remap Keyboard/Mouse/Stick visual, `DX12 / Vulkan`, internal scale `1x–4x (4K)`, `F1` Quick Menu. |
