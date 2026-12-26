@@ -5,7 +5,7 @@
 # The Warriors — Native PC Port
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.3.0"><img src="https://img.shields.io/badge/Version-v1.3.0-b91c1c?style=for-the-badge" alt="Version v1.3.0" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.3.1"><img src="https://img.shields.io/badge/Version-v1.3.1-b91c1c?style=for-the-badge" alt="Version v1.3.1" /></a>
   <img src="https://img.shields.io/badge/Serial-SLUS--21215-0ea5e9?style=for-the-badge" alt="Serial SLUS-21215" />
   <img src="https://img.shields.io/badge/CRC-B99A75DE-475569?style=for-the-badge" alt="CRC B99A75DE" />
   <img src="https://img.shields.io/badge/Built--In-18_Cheats-10b981?style=for-the-badge" alt="18_Cheats" />
@@ -13,9 +13,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.3.0/The.Warriors.v1.3.0.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.0_(52.97_MB)-b91c1c?style=for-the-badge" alt="Download The.Warriors.v1.2.2.zip" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.3.1/The.Warriors.v1.3.1.zip"><img src="https://img.shields.io/badge/⬇_DOWNLOAD_LAUNCHER-v1.3.1_(53.02_MB)-b91c1c?style=for-the-badge" alt="Download The.Warriors.v1.3.1.zip" /></a>
   &nbsp;
-  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.0/PS2.Native.Hub.v1.3.0.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.0-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
+  <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/ps2-native-hub-v1.3.1/PS2.Native.Hub.v1.3.1.zip"><img src="https://img.shields.io/badge/🎮_ALL--IN--ONE_HUB-v1.3.1-1e293b?style=for-the-badge" alt="All-in-One Hub" /></a>
   &nbsp;
   <a href="https://github.com/RickyDzm/PS-2-NATIVE-PC/tree/main"><img src="https://img.shields.io/badge/←_SEMUA_GAME-Main_Repo-475569?style=for-the-badge" alt="Main Repo" /></a>
 </p>
@@ -34,7 +34,7 @@
 
 ---
 
-## ✨ Fitur Utama Launcher (`v1.3.0`)
+## ✨ Fitur Utama Launcher (`v1.3.1`)
 
 | Kategori | Detail |
 | :--- | :--- |
@@ -71,7 +71,7 @@ Semua cheat bisa diatur langsung lewat tab **Cheats** di Launcher (lengkap denga
 
 ## 🚀 Cara Memainkan
 
-1. Unduh & ekstrak **[`The.Warriors.v1.2.2.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.3.0/The.Warriors.v1.3.0.zip)** (`52.97 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.3.0).
+1. Unduh & ekstrak **[`The.Warriors.v1.3.1.zip`](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/download/the-warriors-v1.3.1/The.Warriors.v1.3.1.zip)** (`53.02 MB`) dari [halaman Release](https://github.com/RickyDzm/PS-2-NATIVE-PC/releases/tag/the-warriors-v1.3.1).
 2. Jalankan **`The Warriors Launcher.exe`**, klik **Browse ISO...**, lalu pilih file ISO PS2 **The Warriors (USA)** milik sendiri.
 3. Klik **PLAY GAME** dan nikmati permainan.
 
